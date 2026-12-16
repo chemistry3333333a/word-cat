@@ -96,3 +96,5 @@
 .lb-tile.in { background: var(--g-l, #dcfaf5); border-color: var(--g, #14b8a6); }
 .lb-tile.used { display: none; }
 .lb-correct { font-size: 16px; color: var(--red-d); }
+.lb-ko.big { font-size: 20px; padding: 14px 12px; line-height: 1.4; }
+.lb-tile.fixed { opacity: .75; cursor: default; }

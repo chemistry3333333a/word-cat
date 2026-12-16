@@ -149,3 +149,17 @@ export function buildTiles(tokens, rng = Math.random) {
 export function checkOrder(picked, tokens) {
   return picked.length === tokens.length && picked.every((t, i) => t === tokens[i]);
 }
+
+// 문장 만들기(어려움): 문장에 없는 한 단어짜리 헷갈리는 조각
+export function decoyWords(tokens, pool, n = 2, rng = Math.random) {
+  const have = new Set(tokens.map(t => t.toLowerCase()));
+  const out = [];
+  for (const w of shuffle(pool, rng)) {
+    if (out.length >= n) break;
+    const v = (w.en || '').trim();
+    if (!/^[A-Za-z']+$/.test(v) || have.has(v.toLowerCase())) continue;
+    have.add(v.toLowerCase());
+    out.push(v);
+  }
+  return out;
+}

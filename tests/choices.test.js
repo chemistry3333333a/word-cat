@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seededRng, shuffle, makeChoices, letterTiles, wordSearch, blankSentence, oxQuestions, checkSpelling, sentenceChoices, heardChoices, sentenceTokens, buildTiles, checkOrder } from '../js/core/choices.js';
+import { seededRng, shuffle, makeChoices, letterTiles, wordSearch, blankSentence, oxQuestions, checkSpelling, sentenceChoices, heardChoices, sentenceTokens, buildTiles, checkOrder, decoyWords } from '../js/core/choices.js';
 
 const W = (en, ko) => ({ key: en, en, ko: [ko] });
 const pool = [W('apple', '사과'), W('river', '강'), W('brave', '용감한'), W('quiet', '조용한'), W('heavy', '무거운'), W('fruit', '사과'), W('sky', '하늘')];
@@ -73,4 +73,12 @@ test('buildTiles: same tokens, shuffled out of order when possible', () => {
 test('checkOrder compares token text (duplicates ok)', () => {
   assert.equal(checkOrder(['the', 'cat', 'saw', 'the', 'dog'], ['the', 'cat', 'saw', 'the', 'dog']), true);
   assert.equal(checkOrder(['the', 'dog', 'saw', 'the', 'cat'], ['the', 'cat', 'saw', 'the', 'dog']), false);
+});
+
+test('decoyWords: single words not already in the sentence', () => {
+  const mk = en => ({ key: en, en, ko: [en] });
+  const pool = ['eat', 'Bread', 'ice cream', 'cat', 'dog', 'sun', 'cat'].map(mk);
+  const out = decoyWords(['I', 'eat', 'bread'], pool, 2, seededRng(4));
+  assert.equal(out.length, 2); assert.equal(new Set(out).size, 2);
+  for (const x of out) { assert.ok(!['eat', 'bread', 'ice cream'].includes(x.toLowerCase()), x); assert.ok(!x.includes(' ')); }
 });

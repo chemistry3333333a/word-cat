@@ -16,5 +16,7 @@ export const GAME_MODULES = {
   O: () => import('./listen-sentence.js'),
   P: () => import('./listen-word.js'),
   Q: () => import('./listen-build.js'),
+  R: () => import('./build-easy.js'),
+  S: () => import('./build-hard.js'),
   I: () => import('./boss.js'),
 };

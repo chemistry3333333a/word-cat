@@ -345,5 +345,4 @@ html, body {
 }
 .play .qz-prompt { background: #fff; border-radius: 22px; padding: 20px 12px 18px; margin: 4px 0 6px; }
 .g-listen { --g: #14b8a6; --g-d: #0f8f82; --g-l: #dcfaf5; }
-.group-btn.g-listen { grid-column: span 2; flex-direction: row; justify-content: center; gap: 10px; }
-.group-btn.g-listen .e { margin-bottom: 0; width: 40px; height: 40px; font-size: 22px; }
+.g-build { --g: #6366f1; --g-d: #4f46e5; --g-l: #e8e9ff; }

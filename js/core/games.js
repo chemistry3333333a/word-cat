@@ -23,6 +23,8 @@ export const GAMES = {
   O: g('O', '문장 듣고 뜻', 'listen', '👂', { needs: ['sentence'], roundSize: 6, voice: true }),
   P: g('P', '들린 단어 고르기', 'listen', '🦻', { needs: ['ex'], roundSize: 8, voice: true }),
   Q: g('Q', '문장 만들기', 'listen', '🧩', { needs: ['build'], roundSize: 6, voice: true }),
+  R: g('R', '문장 조립', 'build', '🧱', { needs: ['buildShort'], roundSize: 6 }),
+  S: g('S', '헷갈리는 조각', 'build', '🧩', { needs: ['build'], roundSize: 6 }),
   I: g('I', '오답 보스전', 'event', '🐲', { roundSize: 12, timeLimit: 90 }),
 };
 
@@ -32,6 +34,7 @@ export const GROUPS = [
   { id: 'speed', name: '스피드', emoji: '⚡' },
   { id: 'spell', name: '철자', emoji: '✏️' },
   { id: 'listen', name: '듣기', emoji: '🎧' },
+  { id: 'build', name: '문장 만들기', emoji: '🧱' },
 ];
 
 const NEED_TEST = {
@@ -40,9 +43,10 @@ const NEED_TEST = {
   pos: w => !!w.pos && w.pos !== 'other',
   short: w => w.en.replace(/[^A-Za-z]/g, '').length <= 6,
   sentence: w => !!(w.ex && w.ex.trim() && w.exKo && w.exKo.trim()),
-  build: w => { const n = sentenceTokens(w.ex).length; return n >= 3 && n <= 9; },
+  build: w => { const n = sentenceTokens(w.ex).length; return n >= 3 && n <= 9 && !!(w.exKo || '').trim(); },
+  buildShort: w => { const n = sentenceTokens(w.ex).length; return n >= 3 && n <= 6 && !!(w.exKo || '').trim(); },
 };
-const NEED_REASON = { ex: '이 단어장엔 예문이 없어', emoji: '그림이 있는 단어가 부족해', pos: '품사 정보가 부족해', short: '짧은 단어가 부족해', sentence: '예문이 있는 단어가 부족해', build: '알맞은 길이의 예문이 부족해' };
+const NEED_REASON = { ex: '이 단어장엔 예문이 없어', emoji: '그림이 있는 단어가 부족해', pos: '품사 정보가 부족해', short: '짧은 단어가 부족해', sentence: '예문이 있는 단어가 부족해', build: '알맞은 길이의 예문이 부족해', buildShort: '짧은 예문이 부족해' };
 
 export function eligibleWords(gameId, words) {
   const needs = GAMES[gameId].needs;
@@ -112,7 +116,7 @@ export function quickStartGame(state, basicIndex, today, rng = Math.random, opts
     const l = pickGame({ mode: 'group', group: 'learn' }, av, rng);
     if (l) return l;
   }
-  const groups = shuffle(['quiz', 'speed', 'spell', 'listen'], rng);
+  const groups = shuffle(['quiz', 'speed', 'spell', 'listen', 'build'], rng);
   for (const gr of groups) { const id = pickGame({ mode: 'group', group: gr }, av, rng); if (id) return id; }
   return pickGame({ mode: 'group', group: 'learn' }, av, rng);
 }
