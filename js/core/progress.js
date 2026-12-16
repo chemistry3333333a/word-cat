@@ -6,9 +6,9 @@ export function emptyDay() {
 }
 
 export function ensureDay(state, today) {
-  if (!state.days[today]) state.days[today] = emptyDay();
-  else state.days[today] = { ...emptyDay(), ...state.days[today] };
-  return state.days[today];
+  const d = state.days[today] || (state.days[today] = {});
+  for (const [k, v] of Object.entries(emptyDay())) if (d[k] === undefined) d[k] = v;
+  return d;
 }
 
 export function getProgress(state, key) {

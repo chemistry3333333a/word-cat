@@ -1,0 +1,72 @@
+import { dayOfWeek, isWeekend, weekKey } from './date.js';
+import { applyAnswer, ensureDay } from './progress.js';
+import { markGoalIfMet } from './goals.js';
+
+export const LEARN_GAMES = ['E', 'K'];
+export const CHEST_STARS = 30;
+export const DOUBLE_XP_DAY = 3; // 수요일
+
+const scored = r => r.answers.filter(a => a.kind === 'answer' || a.kind === 'known');
+
+export function accuracy(result) {
+  const a = scored(result);
+  if (!a.length) return 1;
+  return a.reduce((s, x) => s + (x.correct ? (x.hint ? 0.5 : 1) : 0), 0) / a.length;
+}
+
+export function starsFor(result) {
+  const acc = accuracy(result);
+  return acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
+}
+
+export function xpFor(result, today) {
+  const base = scored(result).filter(a => a.correct).length * 2 + 10;
+  return dayOfWeek(today) === DOUBLE_XP_DAY ? base * 2 : base;
+}
+
+export function levelFromXp(xp) {
+  let level = 1, rest = xp;
+  while (rest >= 50 * level) { rest -= 50 * level; level++; }
+  return { level, into: rest, need: 50 * level };
+}
+
+export function applyRound(state, result, today) {
+  const isLearnGame = LEARN_GAMES.includes(result.gameId);
+  const day = ensureDay(state, today);
+  const before = levelFromXp(state.stats.xp).level;
+  for (const a of result.answers) applyAnswer(state, a, today, { isLearnGame });
+
+  const sc = scored(result);
+  day.rounds += 1;
+  day.seconds += Math.round(result.seconds || 0);
+  day.correct += sc.filter(a => a.correct).length;
+  day.total += sc.length;
+  day.games[result.gameId] = (day.games[result.gameId] || 0) + 1;
+
+  const stars = starsFor(result);
+  const xp = xpFor(result, today);
+  state.stats.stars += stars;
+  state.stats.xp += xp;
+  day.xp += xp;
+
+  const goal = markGoalIfMet(state, today);
+  const levelUp = levelFromXp(state.stats.xp).level > before;
+  return { stars, xp, levelUp, goal };
+}
+
+export function activeEvents(state, today) {
+  return {
+    doubleXp: dayOfWeek(today) === DOUBLE_XP_DAY,
+    bossOpen: isWeekend(today),
+    bossBeaten: state.stats.bossWins.includes(weekKey(today)),
+    chestReady: state.stats.chests.some(c => !c.opened),
+  };
+}
+
+export function openChest(state) {
+  const c = state.stats.chests.find(x => !x.opened);
+  if (!c) return null;
+  c.opened = true;
+  state.stats.stars += CHEST_STARS;
+  return { stars: CHEST_STARS };
+}
