@@ -1,11 +1,27 @@
 import { initApp, app } from './app.js';
-import { startRouter } from './ui/router.js';
+import { startRouter, go } from './ui/router.js';
 import { h } from './ui/dom.js';
+import { onboardingScreen } from './ui/screens/onboarding.js';
+import { homeScreen } from './ui/screens/home.js';
+import { gameListScreen } from './ui/screens/gamelist.js';
+import { playScreen } from './ui/screens/play.js';
+import { resultScreen } from './ui/screens/result.js';
+import { avatarScreen } from './ui/screens/avatar.js';
+import { adminScreen } from './ui/screens/admin/index.js';
 
-const placeholder = name => el => el.append(h('div', { class: 'screen' }, h('h2', {}, name), h('p', { class: 'muted' }, `단어 ${app.basicIndex.size}개 로드됨`)));
+// 캐릭터를 고르기 전에는 첫 실행 화면으로
+const gated = fn => (el, params, query) => {
+  if (!app.state.profile.character) { onboardingScreen(el); return; }
+  return fn(el, params, query);
+};
 
 const routes = {
-  home: placeholder('홈'),
+  home: gated(homeScreen),
+  games: gated(gameListScreen),
+  'play/:id': gated(playScreen),
+  result: gated(resultScreen),
+  avatar: gated(avatarScreen),
+  'admin/:page': gated(adminScreen),
 };
 
 async function main() {
@@ -14,4 +30,8 @@ async function main() {
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   if ('serviceWorker' in navigator && !local) navigator.serviceWorker.register('sw.js');
 }
-main();
+main().catch(err => {
+  console.error(err);
+  document.getElementById('app').replaceChildren(h('div', { class: 'screen center' }, h('h2', {}, '앗, 문제가 생겼어 😿'), h('p', { class: 'muted' }, String(err))));
+});
+export { go };
