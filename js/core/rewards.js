@@ -5,6 +5,16 @@ import { markGoalIfMet } from './goals.js';
 export const LEARN_GAMES = ['E', 'K'];
 export const CHEST_STARS = 30;
 export const DOUBLE_XP_DAY = 3; // 수요일
+export const LOWER_IS_BETTER = ['B'];
+
+function updateBest(state, result) {
+  if (typeof result.score !== 'number') return false;
+  const best = state.stats.best;
+  const prev = best[result.gameId];
+  const better = prev === undefined || (LOWER_IS_BETTER.includes(result.gameId) ? result.score < prev : result.score > prev);
+  if (better) best[result.gameId] = result.score;
+  return better;
+}
 
 const scored = r => r.answers.filter(a => a.kind === 'answer' || a.kind === 'known');
 
@@ -49,9 +59,15 @@ export function applyRound(state, result, today) {
   state.stats.xp += xp;
   day.xp += xp;
 
+  const newBest = updateBest(state, result);
+  if (result.bossWin) {
+    const wk = weekKey(today);
+    if (!state.stats.bossWins.includes(wk)) { state.stats.bossWins.push(wk); state.stats.chests.push({ day: today, opened: false }); }
+  }
   const goal = markGoalIfMet(state, today);
   const levelUp = levelFromXp(state.stats.xp).level > before;
-  return { stars, xp, levelUp, goal };
+  result.newBest = newBest;
+  return { stars, xp, levelUp, goal, newBest };
 }
 
 export function activeEvents(state, today) {

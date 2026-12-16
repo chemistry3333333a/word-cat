@@ -56,3 +56,23 @@ test('chest ready and open', () => {
   assert.deepEqual(openChest(s), { stars: 30 }); assert.equal(s.stats.stars, 30);
   assert.equal(activeEvents(s, T).chestReady, false); assert.equal(openChest(s), null);
 });
+test('best time for B keeps lower', () => {
+  const s = createState(T);
+  assert.equal(applyRound(s, { ...res(6, 6), gameId: 'B', score: 30 }, T).newBest, true);
+  assert.equal(applyRound(s, { ...res(6, 6), gameId: 'B', score: 40 }, T).newBest, false);
+  assert.equal(applyRound(s, { ...res(6, 6), gameId: 'B', score: 20 }, T).newBest, true);
+  assert.equal(s.stats.best.B, 20);
+});
+test('best score for G keeps higher', () => {
+  const s = createState(T);
+  applyRound(s, { ...res(3, 3), gameId: 'G', score: 100 }, T);
+  assert.equal(applyRound(s, { ...res(3, 3), gameId: 'G', score: 50 }, T).newBest, false);
+  assert.equal(s.stats.best.G, 100);
+});
+test('no score → no best', () => { const s = createState(T); assert.equal(applyRound(s, res(3, 3), T).newBest, false); assert.deepEqual(s.stats.best, {}); });
+test('boss win records week and gives chest', () => {
+  const s = createState(T);
+  applyRound(s, { ...res(4, 4), gameId: 'I', bossWin: true }, '2026-12-19');
+  assert.deepEqual(s.stats.bossWins, ['2026-12-14']); assert.equal(s.stats.chests.length, 1);
+  assert.equal(activeEvents(s, '2026-12-20').bossBeaten, true);
+});
