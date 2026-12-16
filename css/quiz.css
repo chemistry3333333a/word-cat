@@ -1,1 +1,67 @@
-/* quiz — game-specific styles */
+/* quiz — game-specific styles (A H L N I) */
+.qz-body { display: flex; flex-direction: column; gap: 12px; }
+.qz-prompt { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0; }
+.qz-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.qz-ko { font-size: 26px; }
+
+/* H 문장 빈칸 */
+.qz-sentence {
+  background: var(--card); border: 2px solid var(--line); border-radius: var(--radius);
+  padding: 16px; font-size: 20px; font-weight: 700; line-height: 1.6; text-align: center; word-break: break-word;
+}
+.qz-blank { display: inline-block; min-width: 64px; border-bottom: 3px solid var(--blue); color: var(--blue-d); padding: 0 4px; }
+.qz-blank.ok { color: #2f7d00; border-color: var(--green); }
+.qz-blank.bad { color: var(--red-d); border-color: var(--red); }
+.qz-sentence .speak-btn { width: 36px; height: 36px; font-size: 16px; vertical-align: middle; }
+.qz-exko { text-align: center; color: var(--muted); font-size: 15px; }
+
+/* L 그림 */
+.qz-pic { margin: 6px 0; }
+.qz-pic-label { font-size: 16px; font-weight: 800; color: var(--muted); margin-top: 4px; }
+
+/* N 바구니 분류 */
+.qz-sort-stage { flex: 1; min-height: 190px; display: flex; align-items: center; justify-content: center; }
+.qz-sort-card {
+  background: var(--card); border: 2px solid var(--line); border-radius: 20px; box-shadow: 0 6px 0 var(--line);
+  padding: 18px 22px; min-width: 200px; max-width: 90%; text-align: center; touch-action: none; user-select: none;
+  cursor: grab; transition: transform .2s, opacity .2s; position: relative; z-index: 5;
+}
+.qz-sort-card.dragging { transition: none; cursor: grabbing; box-shadow: 0 10px 18px rgba(0,0,0,.15); }
+.qz-sort-card.in { opacity: 0; transform: scale(.4) !important; }
+.qz-sort-card.out { border-color: var(--red); }
+.qz-baskets { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); }
+.qz-baskets.n3 { grid-template-columns: repeat(3, 1fr); }
+.qz-baskets.n4 { grid-template-columns: repeat(2, 1fr); }
+.qz-basket {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 6px;
+  background: #fff3c4; border: 3px dashed var(--gold); border-radius: 18px; font: inherit; font-weight: 800; font-size: 16px;
+  color: var(--text); cursor: pointer; transition: transform .12s, background .12s;
+}
+.qz-basket .e { font-size: 28px; }
+.qz-basket.hover { transform: scale(1.06); background: var(--blue-l); border-color: var(--blue); border-style: solid; }
+.qz-basket.is-ok { background: var(--green-l); border-color: var(--green); border-style: solid; }
+.qz-basket.is-bad { background: var(--red-l); border-color: var(--red); border-style: solid; }
+
+/* I 보스전 */
+.qz-arena { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.qz-hp { position: relative; width: 100%; height: 22px; background: var(--line); border-radius: 11px; overflow: hidden; }
+.qz-hp i { display: block; height: 100%; width: 100%; background: var(--red); border-radius: 11px; transition: width .35s; }
+.qz-hp i.low { background: var(--gold-d); }
+.qz-hp-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.qz-boss { font-size: 96px; line-height: 1.1; user-select: none; transition: transform .6s, opacity .6s; }
+.qz-boss.hit { animation: qz-hit .35s; }
+@keyframes qz-hit {
+  0% { transform: scale(1); filter: none; }
+  30% { transform: scale(.85) rotate(-8deg); filter: brightness(2) saturate(0); }
+  60% { transform: scale(1.05) rotate(5deg); }
+  100% { transform: scale(1); filter: none; }
+}
+.qz-boss.dead { transform: scale(.2) rotate(180deg); opacity: 0; }
+.qz-dmg {
+  position: absolute; top: 40%; left: 50%; transform: translateX(-50%); font-size: 28px; font-weight: 900; color: var(--red);
+  pointer-events: none; animation: qz-dmg .8s forwards;
+}
+@keyframes qz-dmg { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -50px; } }
+.qz-boss-msg { text-align: center; font-size: 24px; font-weight: 900; padding: 24px 0; }
+.qz-boss-msg.win { color: #2f7d00; }
+.qz-boss-msg.lose { color: var(--red-d); }
