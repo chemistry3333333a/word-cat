@@ -1,0 +1,89 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { GAMES, GROUPS, eligibleWords, gameAvailability, buildRound, pickGame, quickStartGame } from '../js/core/games.js';
+import { createState } from '../js/core/store.js';
+import { buildBasicIndex } from '../js/core/words.js';
+import { getProgress, ensureDay } from '../js/core/progress.js';
+import { seededRng } from '../js/core/choices.js';
+
+const T = '2026-12-16', SAT = '2026-12-19';
+const W = (en, i) => ({ en, ko: [en + '뜻'], ex: `I see the ${en} now.`, exKo: '해석', pos: ['noun', 'verb', 'adj', 'adv'][i % 4], emoji: i % 2 ? '🍎' : '', stage: 'e5' });
+const ens = Array.from({ length: 40 }, (_, i) => 'word' + String.fromCharCode(97 + (i % 26)) + (i >= 26 ? 'x' : ''));
+const idx = buildBasicIndex({ e5: ens.map(W) });
+const learned = (s, keys) => keys.forEach(k => (s.progress[k] = { ...getProgress(s, k), status: 'learning', lastSeen: T }));
+
+test('GAMES has 14 with spec groups', () => {
+  assert.equal(Object.keys(GAMES).length, 14);
+  assert.deepEqual(['E', 'K'].map(i => GAMES[i].group), ['learn', 'learn']);
+  assert.deepEqual(['A', 'H', 'L', 'N'].map(i => GAMES[i].group), Array(4).fill('quiz'));
+  assert.deepEqual(['B', 'D', 'J', 'G'].map(i => GAMES[i].group), Array(4).fill('speed'));
+  assert.deepEqual(['C', 'F', 'M'].map(i => GAMES[i].group), Array(3).fill('spell'));
+  assert.equal(GAMES.I.group, 'event');
+  assert.deepEqual(GROUPS.map(g => g.id), ['learn', 'quiz', 'speed', 'spell']);
+});
+test('eligibleWords filters by needs', () => {
+  const ws = [...idx.values()].slice(0, 4);
+  assert.equal(eligibleWords('L', ws).length, 2);
+  assert.equal(eligibleWords('A', ws).length, 4);
+  assert.equal(eligibleWords('H', [{ ...ws[0], ex: 'no match here' }]).length, 0);
+});
+test('fresh state: only learn available, with reasons', () => {
+  const av = gameAvailability(createState(T), idx, T);
+  assert.equal(av.E.ok, true); assert.equal(av.K.ok, true);
+  assert.equal(av.A.ok, false); assert.equal(av.A.reason, '아직 배운 단어가 부족해');
+  assert.equal(av.I.ok, false); assert.equal(av.I.reason, '주말에 열려');
+});
+test('tiny custom list: quiz disabled with reason, no throw', () => {
+  const s = createState(T);
+  s.customWords = { aa: { key: 'aa', en: 'aa', ko: ['1'] }, bb: { key: 'bb', en: 'bb', ko: ['2'] }, cc: { key: 'cc', en: 'cc', ko: ['3'] } };
+  s.lists.t = { id: 't', name: 't', skipLearn: false, keys: ['aa', 'bb', 'cc'] }; s.settings.activeListId = 't'; s.settings.reviewScope = 'list';
+  learned(s, ['aa', 'bb', 'cc']);
+  const av = gameAvailability(s, idx, T);
+  assert.equal(av.A.ok, false); assert.equal(av.E.ok, false);
+});
+test('list without examples disables H with reason', () => {
+  const s = createState(T);
+  s.customWords = Object.fromEntries(['aa', 'bb', 'cc', 'dd', 'ee'].map(k => [k, { key: k, en: k, ko: [k] }]));
+  s.lists.t = { id: 't', name: 't', skipLearn: true, keys: Object.keys(s.customWords) }; s.settings.activeListId = 't'; s.settings.reviewScope = 'list';
+  const av = gameAvailability(s, idx, T);
+  assert.equal(av.A.ok, true); assert.equal(av.H.ok, false); assert.equal(av.H.reason, '이 단어장엔 예문이 없어');
+});
+test('newCap used up → learn disabled', () => {
+  const s = createState(T); ensureDay(s, T).newKeys = Array(20).fill('x');
+  assert.equal(gameAvailability(s, idx, T).E.reason, '오늘 새 단어는 다 배웠어!');
+});
+test('buildRound learn gives 8 new words', () => {
+  const r = buildRound('E', createState(T), idx, T, seededRng(1));
+  assert.equal(r.words.length, 8); assert.equal(r.gameId, 'E'); assert.ok(r.pool.length >= 30); assert.equal(r.today, T);
+});
+test('buildRound B gives 6, M gives up to 4 short words', () => {
+  const s = createState(T); learned(s, ens.slice(0, 20));
+  assert.equal(buildRound('B', s, idx, T, seededRng(2)).words.length, 6);
+  assert.equal(buildRound('D', s, idx, T, seededRng(2)).timeLimit, 60);
+  assert.ok(buildRound('M', s, idx, T, seededRng(2)).words.length <= 4);
+});
+test('boss: weekend with weekly wrong words', () => {
+  const s = createState(SAT); learned(s, ens.slice(0, 10));
+  for (const k of ens.slice(0, 5)) s.progress[k].lastWrongOn = '2026-12-17';
+  s.progress[ens[6]].lastWrongOn = '2026-12-10'; // 지난주
+  assert.equal(gameAvailability(s, idx, SAT).I.ok, true);
+  assert.equal(buildRound('I', s, idx, SAT, seededRng(3)).words.length, 5);
+  s.stats.bossWins = ['2026-12-14'];
+  assert.equal(gameAvailability(s, idx, SAT).I.reason, '이번 주 보스 처치 완료!');
+});
+test('pickGame group stays in group', () => {
+  const s = createState(T); learned(s, ens.slice(0, 20));
+  const av = gameAvailability(s, idx, T);
+  for (let i = 0; i < 20; i++) assert.equal(GAMES[pickGame({ mode: 'group', group: 'speed' }, av, seededRng(i))].group, 'speed');
+  for (let i = 0; i < 20; i++) assert.notEqual(pickGame({ mode: 'random' }, av, seededRng(i)), 'I');
+});
+test('pickGame returns null when nothing available', () => {
+  const av = Object.fromEntries(Object.keys(GAMES).map(k => [k, { ok: false }]));
+  assert.equal(pickGame({ mode: 'random' }, av, seededRng(1)), null);
+});
+test('quickStart prefers learn when new words left', () => {
+  const s = createState(T); learned(s, ens.slice(0, 20));
+  assert.equal(GAMES[quickStartGame(s, idx, T, seededRng(1))].group, 'learn');
+  ensureDay(s, T).newKeys = Array(20).fill('x');
+  assert.ok(['quiz', 'speed', 'spell'].includes(GAMES[quickStartGame(s, idx, T, seededRng(1))].group));
+});

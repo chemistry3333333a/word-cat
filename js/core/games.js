@@ -1,0 +1,107 @@
+import { weekKey } from './date.js';
+import { pickNewWords, pickReviewWords, reviewCandidates, remainingNewCap } from './progress.js';
+import { activeEvents } from './rewards.js';
+import { blankSentence, shuffle } from './choices.js';
+import { lookupWord } from './words.js';
+
+const g = (id, name, group, emoji, extra = {}) => ({ id, name, group, emoji, needs: [], minWords: 4, roundSize: 8, timeLimit: null, ...extra });
+
+export const GAMES = {
+  E: g('E', '암기 카드', 'learn', '🃏'),
+  K: g('K', '스와이프 점검', 'learn', '👉'),
+  A: g('A', '뜻 고르기', 'quiz', '🔤'),
+  H: g('H', '문장 빈칸', 'quiz', '📝', { needs: ['ex'] }),
+  L: g('L', '그림 맞히기', 'quiz', '🖼️', { needs: ['emoji'] }),
+  N: g('N', '바구니 분류', 'quiz', '🧺', { needs: ['pos'] }),
+  B: g('B', '짝맞추기', 'speed', '🔗', { minWords: 6, roundSize: 6 }),
+  D: g('D', '60초 O/X', 'speed', '⭕', { timeLimit: 60 }),
+  J: g('J', '스와이프 O/X', 'speed', '↔️', { timeLimit: 60 }),
+  G: g('G', '떨어지는 단어', 'speed', '🌧️'),
+  C: g('C', '철자 맞추기', 'spell', '🔡'),
+  F: g('F', '받아쓰기', 'spell', '🎧'),
+  M: g('M', '단어 찾기', 'spell', '🔍', { needs: ['short'], roundSize: 4 }),
+  I: g('I', '오답 보스전', 'event', '🐲', { roundSize: 12, timeLimit: 90 }),
+};
+
+export const GROUPS = [
+  { id: 'learn', name: '배우기', emoji: '📖' },
+  { id: 'quiz', name: '퀴즈', emoji: '🎯' },
+  { id: 'speed', name: '스피드', emoji: '⚡' },
+  { id: 'spell', name: '철자', emoji: '✏️' },
+];
+
+const NEED_TEST = {
+  ex: w => !!blankSentence(w.ex, w.en),
+  emoji: w => !!w.emoji,
+  pos: w => !!w.pos && w.pos !== 'other',
+  short: w => w.en.replace(/[^A-Za-z]/g, '').length <= 6,
+};
+const NEED_REASON = { ex: '이 단어장엔 예문이 없어', emoji: '그림이 있는 단어가 부족해', pos: '품사 정보가 부족해', short: '짧은 단어가 부족해' };
+
+export function eligibleWords(gameId, words) {
+  const needs = GAMES[gameId].needs;
+  return words.filter(w => needs.every(n => NEED_TEST[n](w)));
+}
+
+export function weeklyWrongWords(state, basicIndex, today) {
+  const wk = weekKey(today);
+  return Object.entries(state.progress)
+    .filter(([, p]) => p.lastWrongOn && weekKey(p.lastWrongOn) === wk)
+    .map(([k]) => lookupWord(state, k, basicIndex))
+    .filter(Boolean);
+}
+
+export function gameAvailability(state, basicIndex, today) {
+  const out = {};
+  const hasNew = pickNewWords(state, basicIndex, 1, today).length > 0;
+  const capLeft = remainingNewCap(state, today) > 0;
+  const cands = reviewCandidates(state, basicIndex);
+  const ev = activeEvents(state, today);
+  for (const game of Object.values(GAMES)) {
+    if (game.group === 'learn') {
+      out[game.id] = hasNew ? { ok: true } : { ok: false, reason: capLeft ? '새 단어가 없어' : '오늘 새 단어는 다 배웠어!' };
+    } else if (game.group === 'event') {
+      if (!ev.bossOpen) out[game.id] = { ok: false, reason: '주말에 열려' };
+      else if (ev.bossBeaten) out[game.id] = { ok: false, reason: '이번 주 보스 처치 완료!' };
+      else if (weeklyWrongWords(state, basicIndex, today).length < game.minWords) out[game.id] = { ok: false, reason: '이번 주 틀린 단어가 부족해' };
+      else out[game.id] = { ok: true };
+    } else if (cands.length < game.minWords) {
+      out[game.id] = { ok: false, reason: '아직 배운 단어가 부족해' };
+    } else if (eligibleWords(game.id, cands).length < game.minWords) {
+      out[game.id] = { ok: false, reason: NEED_REASON[game.needs[0]] };
+    } else out[game.id] = { ok: true };
+  }
+  return out;
+}
+
+export function buildRound(gameId, state, basicIndex, today, rng = Math.random) {
+  const game = GAMES[gameId];
+  let words;
+  if (game.group === 'learn') words = pickNewWords(state, basicIndex, game.roundSize, today);
+  else if (game.group === 'event') words = shuffle(weeklyWrongWords(state, basicIndex, today), rng).slice(0, game.roundSize);
+  else {
+    const ranked = pickReviewWords(state, basicIndex, Infinity, today, { rng });
+    words = eligibleWords(gameId, ranked).slice(0, game.roundSize);
+  }
+  const basic = [...basicIndex.values()];
+  const pool = shuffle(basic, rng).slice(0, 60).concat(words);
+  return { gameId, words, pool, timeLimit: game.timeLimit, today };
+}
+
+export function pickGame({ mode = 'random', group } = {}, availability, rng = Math.random) {
+  const ids = Object.values(GAMES)
+    .filter(x => x.group !== 'event' && availability[x.id]?.ok && (mode !== 'group' || x.group === group))
+    .map(x => x.id);
+  return ids.length ? ids[Math.floor(rng() * ids.length)] : null;
+}
+
+export function quickStartGame(state, basicIndex, today, rng = Math.random) {
+  const av = gameAvailability(state, basicIndex, today);
+  if (remainingNewCap(state, today) > 0) {
+    const l = pickGame({ mode: 'group', group: 'learn' }, av, rng);
+    if (l) return l;
+  }
+  const groups = shuffle(['quiz', 'speed', 'spell'], rng);
+  for (const gr of groups) { const id = pickGame({ mode: 'group', group: gr }, av, rng); if (id) return id; }
+  return pickGame({ mode: 'group', group: 'learn' }, av, rng);
+}

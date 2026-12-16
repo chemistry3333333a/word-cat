@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { seededRng, shuffle, makeChoices, letterTiles, wordSearch, blankSentence, oxQuestions, checkSpelling } from '../js/core/choices.js';
+
+const W = (en, ko) => ({ key: en, en, ko: [ko] });
+const pool = [W('apple', '사과'), W('river', '강'), W('brave', '용감한'), W('quiet', '조용한'), W('heavy', '무거운'), W('fruit', '사과'), W('sky', '하늘')];
+
+test('seededRng deterministic', () => { const a = seededRng(1), b = seededRng(1); assert.equal(a(), b()); });
+test('shuffle keeps items, new array', () => { const x = [1, 2, 3, 4]; const y = shuffle(x, seededRng(2)); assert.deepEqual([...y].sort(), x); assert.notEqual(x, y); });
+test('makeChoices includes answer, n items', () => {
+  const c = makeChoices(pool[0], pool, 4, 'ko', seededRng(3));
+  assert.equal(c.length, 4); assert.ok(c.includes('사과'));
+});
+test('makeChoices never duplicates meaning', () => {
+  for (let s = 0; s < 20; s++) { const c = makeChoices(pool[0], pool, 4, 'ko', seededRng(s)); assert.equal(new Set(c).size, c.length); }
+});
+test('makeChoices en field', () => assert.ok(makeChoices(pool[1], pool, 4, 'en', seededRng(4)).includes('river')));
+test('makeChoices small pool returns what it can', () => assert.equal(makeChoices(pool[0], pool.slice(0, 2), 4, 'ko', seededRng(5)).length, 2));
+test('letterTiles contains all letters plus extras', () => {
+  const t = letterTiles('look after', 3, seededRng(6));
+  assert.equal(t.length, 9 + 3);
+  for (const ch of 'lookafter') assert.ok(t.includes(ch));
+});
+test('wordSearch places words inside grid and cells spell word', () => {
+  const { grid, placed } = wordSearch(['brave', 'hope', 'huge', 'eye'], 6, seededRng(7));
+  assert.equal(grid.length, 6); assert.ok(grid.every(r => r.length === 6 && r.every(c => /^[A-Z]$/.test(c))));
+  assert.ok(placed.length >= 3);
+  for (const p of placed) {
+    assert.equal(p.cells.map(([r, c]) => grid[r][c]).join(''), p.en.toUpperCase());
+    const rows = new Set(p.cells.map(x => x[0])), cols = new Set(p.cells.map(x => x[1]));
+    assert.ok(rows.size === 1 || cols.size === 1);
+  }
+});
+test('wordSearch skips too long words', () => assert.equal(wordSearch(['elephant'], 6, seededRng(8)).placed.length, 0));
+test('blankSentence word boundary', () => assert.equal(blankSentence('Cats can catch mice.', 'cat'), null));
+test('blankSentence case-insensitive', () => assert.deepEqual(blankSentence('Apple is red.', 'apple'), { before: '', after: ' is red.' }));
+test('blankSentence phrase', () => assert.deepEqual(blankSentence('Please look after my dog.', 'look after'), { before: 'Please ', after: ' my dog.' }));
+test('oxQuestions count, mix, false meanings wrong', () => {
+  const qs = oxQuestions(pool.slice(0, 5), pool, 20, seededRng(9));
+  assert.equal(qs.length, 20);
+  const t = qs.filter(q => q.isTrue).length; assert.ok(t >= 6 && t <= 14, String(t));
+  for (const q of qs) if (!q.isTrue) assert.ok(!q.word.ko.includes(q.shownKo)); else assert.ok(q.word.ko.includes(q.shownKo));
+});
+test('checkSpelling', () => { assert.equal(checkSpelling('  Look   After ', 'look after'), true); assert.equal(checkSpelling('aple', 'apple'), false); });
