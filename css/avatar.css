@@ -1,1 +1,33 @@
-/* avatar — game-specific styles */
+/* avatar — 캐릭터 꾸미기 화면 */
+.avatar-svg { display: block; overflow: visible; }
+.avatar-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: radial-gradient(circle at 50% 45%, #fff 0%, #fff6d6 70%);
+  border: 2px solid var(--line); border-radius: var(--radius); padding: 10px 0 8px;
+}
+.avatar-big { width: 200px; height: 200px; max-width: 60vw; max-height: 60vw; }
+.avatar-name { font-weight: 800; color: var(--muted); font-size: 14px; }
+
+.slot-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.slot-tab {
+  border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px; background: var(--card);
+  padding: 6px 2px; font-weight: 800; font-size: 13px; color: var(--text); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.slot-tab .e { font-size: 20px; line-height: 1; }
+.slot-tab.on { border-color: var(--green); background: var(--green-l); color: var(--green-d); }
+
+.avatar-screen .item {
+  font-family: inherit; color: var(--text); cursor: pointer; border-bottom-width: 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 92px; justify-content: center;
+}
+.avatar-screen .item:active { transform: translateY(2px); border-bottom-width: 2px; }
+.avatar-screen .item .item-name { font-weight: 800; font-size: 13px; }
+.avatar-screen .item .item-status { font-size: 12px; font-weight: 700; color: var(--gold-d); }
+.avatar-screen .item.owned .item-status { color: var(--blue-d); }
+.avatar-screen .item.equipped .item-status { color: var(--green-d); }
+.avatar-screen .item.locked { background: #f4f1e8; }
+.avatar-screen .item.locked .ico { filter: grayscale(1); opacity: .45; }
+.avatar-screen .item.locked .item-status { color: var(--muted); }
+.avatar-screen .item.poor .item-status { color: var(--muted); }
+.avatar-help { font-size: 13px; margin: 0; }
