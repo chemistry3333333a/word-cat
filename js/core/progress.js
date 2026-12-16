@@ -77,6 +77,10 @@ export function remainingNewCap(state, today) {
   return Math.max(0, state.settings.goal.newCap - used);
 }
 
+export function newWordsLeft(state, basicIndex) {
+  return listWords(state, state.settings.activeListId, basicIndex).filter(w => isNew(state, w.key)).length;
+}
+
 export function pickNewWords(state, basicIndex, n, today) {
   const limit = Math.min(n, remainingNewCap(state, today));
   if (limit <= 0) return [];

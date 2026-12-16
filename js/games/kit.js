@@ -57,7 +57,9 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 // 카드 스와이프(좌/우/위). 임계 80px. 반환: 정리 함수
 export function swipeable(card, { onLeft, onRight, onUp }) {
   let sx = 0, sy = 0, dx = 0, dy = 0, active = false;
-  const down = e => { active = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; card.classList.add('dragging'); card.setPointerCapture?.(e.pointerId); };
+  const down = e => {
+    if (e.target.closest('button')) return; // 카드 안 🔊 버튼은 스와이프로 잡지 않는다
+    active = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; card.classList.add('dragging'); card.setPointerCapture?.(e.pointerId); };
   const move = e => {
     if (!active) return;
     dx = e.clientX - sx; dy = e.clientY - sy;

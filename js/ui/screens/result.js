@@ -8,7 +8,8 @@ import { GAMES } from '../../core/games.js';
 
 export function resultScreen(el) {
   const r = app.lastResult;
-  if (!r) { setTimeout(() => go('#home'), 0); return; }
+  if (!r) { setTimeout(() => go('#home', { replace: true }), 0); return; }
+  app.lastResult = null; // 뒤로 가기로 다시 열려도 축하 화면이 반복되지 않게
   const { result, outcome, gameId, words } = r;
   const byKey = new Map(words.map(w => [w.key, w]));
   const wrongKeys = [...new Set(result.answers.filter(a => a.kind === 'answer' && !a.correct).map(a => a.key))];
@@ -31,8 +32,8 @@ export function resultScreen(el) {
         h('b', {}, w.en), h('span', { class: 'muted grow' }, w.ko.join(', '))))) : null,
     h('div', { class: 'spacer' }),
     h('div', { class: 'row' },
-      h('button', { class: 'btn grow', onclick: () => go('#home') }, '홈으로'),
-      h('button', { class: 'btn btn-primary grow', onclick: () => go(`#play/${app.lastPlay || gameId}`) }, '한 판 더')));
+      h('button', { class: 'btn grow', onclick: () => go('#home', { replace: true }) }, '홈으로'),
+      h('button', { class: 'btn btn-primary grow', onclick: () => go(`#play/${app.lastPlay || gameId}`, { replace: true }) }, '한 판 더')));
   el.append(screen);
   sfx.play(outcome.stars === 3 ? 'win' : 'ok');
 

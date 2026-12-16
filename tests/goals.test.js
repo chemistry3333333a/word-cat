@@ -40,3 +40,21 @@ test('7th day gives chest', () => {
   const s = createState(T); s.stats.streak = 6; s.stats.lastGoalDay = '2026-12-15'; fill(s, T);
   assert.equal(markGoalIfMet(s, T).chest, true); assert.deepEqual(s.stats.chests, [{ day: T, opened: false }]);
 });
+
+import { buildBasicIndex } from '../js/core/words.js';
+const smallIdx = buildBasicIndex({ e5: ['aa', 'bb', 'cc', 'dd', 'ee'].map(en => ({ en, ko: [en], ex: '', exKo: '', pos: 'noun', emoji: '', stage: 'e5' })) });
+test('final review I2: small list caps targets so goal is reachable', () => {
+  const s = createState(T);
+  let p = dayProgress(s, T, smallIdx);
+  assert.deepEqual(p.parts.map(x => x.target), [5, 0]);
+  const d = ensureDay(s, T); d.newKeys = ['aa', 'bb', 'cc', 'dd', 'ee'];
+  for (const k of d.newKeys) s.progress[k] = { status: 'learning', right: 0, wrong: 0, confused: 0, lastSeen: T };
+  p = dayProgress(s, T, smallIdx);
+  assert.deepEqual(p.parts.map(x => x.target), [5, 5]); assert.equal(p.met, false);
+  d.reviewKeys = ['aa', 'bb', 'cc', 'dd', 'ee'];
+  assert.equal(dayProgress(s, T, smallIdx).met, true);
+});
+test('final review I2: newCap below newWords caps new target', () => {
+  const s = createState(T); s.settings.goal.newCap = 10;
+  assert.equal(dayProgress(s, T).parts[0].target, 10);
+});

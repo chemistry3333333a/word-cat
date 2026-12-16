@@ -26,18 +26,27 @@ export function createState(today = todayKey()) {
 
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+const kind = v => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
+
+// raw를 기본값 위에 깊게 병합. 기본값과 타입이 다른 값은 버린다(null 기본값 자리는 원시값 허용).
 function deepMerge(base, raw) {
   if (!isObj(raw)) return base;
   const out = { ...base };
   for (const [k, v] of Object.entries(raw)) {
-    out[k] = isObj(v) && isObj(base[k]) ? deepMerge(base[k], v) : v;
+    if (!(k in base)) out[k] = v;
+    else if (isObj(base[k])) { if (isObj(v)) out[k] = deepMerge(base[k], v); }
+    else if (base[k] === null) { if (v === null || !isObj(v)) out[k] = v; }
+    else if (kind(v) === kind(base[k])) out[k] = v;
   }
   return out;
 }
 
+const PROGRESS_DEFAULT = { status: 'new', right: 0, wrong: 0, confused: 0, lastSeen: null, learnedOn: null, lastWrongOn: null, skipped: false };
+
 export function migrate(raw) {
   const today = raw?.profile?.createdAt || todayKey();
   const merged = deepMerge(createState(today), raw);
+  for (const [k, p] of Object.entries(merged.progress)) merged.progress[k] = deepMerge(PROGRESS_DEFAULT, p);
   merged.version = VERSION;
   return merged;
 }

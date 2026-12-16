@@ -26,6 +26,7 @@ export function startRouter(routes, el) {
     if (typeof cleanup === 'function') { try { cleanup(); } catch (e) { console.error(e); } }
     cleanup = null;
     const r = parseRoute(location.hash, patterns);
+    document.querySelectorAll('.modal-back, .overlay-full').forEach(x => x.remove());
     el.replaceChildren();
     el.scrollTop = 0;
     window.scrollTo(0, 0);
@@ -36,8 +37,10 @@ export function startRouter(routes, el) {
   return render;
 }
 
-export function go(hash) {
+// replace: true면 기록을 남기지 않아 뒤로 가기로 게임/결과가 다시 열리지 않는다
+export function go(hash, { replace = false } = {}) {
   const h = hash.startsWith('#') ? hash : '#' + hash;
   if (location.hash === h) window.dispatchEvent(new HashChangeEvent('hashchange'));
+  else if (replace) location.replace(h);
   else location.hash = h;
 }

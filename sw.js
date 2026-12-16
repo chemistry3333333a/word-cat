@@ -1,5 +1,5 @@
-// 오프라인 캐시 (cache-first). 파일이 바뀌면 CACHE 버전을 올린다.
-const CACHE = 'eng-word-v1';
+// 오프라인 캐시 (cache-first). CACHE 이름은 파일 내용 해시 — 파일을 고친 뒤 npm run sw-version
+const CACHE = 'eng-word-df5ac4074c';
 const FILES = [
   './',
   'css/app.css',
@@ -64,7 +64,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

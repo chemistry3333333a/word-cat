@@ -42,3 +42,12 @@ test('backup roundtrip', () => {
   const r = parseBackup(serializeBackup(s));
   assert.equal(r.ok, true); assert.equal(r.state.stats.xp, 42);
 });
+test('final review M4: migrate rejects wrong-typed values', () => {
+  const m = migrate({ version: 1, settings: { goal: null, pin: '1234' }, lists: [], stats: { xp: 'x', chests: {} } });
+  assert.equal(m.settings.goal.newWords, 20); assert.equal(m.settings.pin, '1234');
+  assert.equal(m.lists.basic.builtin, true); assert.equal(m.stats.xp, 0); assert.deepEqual(m.stats.chests, []);
+});
+test('final review M4: migrate fills missing progress fields', () => {
+  const m = migrate({ version: 1, progress: { apple: { status: 'learning' } } });
+  assert.equal(m.progress.apple.wrong, 0); assert.equal(m.progress.apple.confused, 0);
+});

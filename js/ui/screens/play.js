@@ -23,7 +23,7 @@ export function playScreen(el, params) {
   const gameId = resolveGame(routeId);
   if (!gameId || !GAMES[gameId]) {
     toast(routeId === 'quick' ? '지금 할 수 있는 게임이 없어. 단어장을 확인해 줘!' : '지금은 이 게임을 할 수 없어');
-    setTimeout(() => go('#home'), 0);
+    setTimeout(() => go('#home', { replace: true }), 0);
     return;
   }
   const round = buildRound(gameId, app.state, app.basicIndex, app.today());
@@ -32,17 +32,17 @@ export function playScreen(el, params) {
 
   const ctx = {
     speak, stopSpeaking, sfx, hasVoice: hasEnglishVoice(), rng: Math.random,
-    quit: async () => { if (await confirmDialog('그만할까? 이번 판 기록은 저장되지 않아.', { ok: '그만하기', cancel: '계속하기' })) go('#home'); },
+    quit: async () => { if (await confirmDialog('그만할까? 이번 판 기록은 저장되지 않아.', { ok: '그만하기', cancel: '계속하기' })) go('#home', { replace: true }); },
   };
   const done = result => {
     if (finished) return;
     finished = true;
     const today = app.today();
-    const outcome = applyRound(app.state, result, today);
+    const outcome = applyRound(app.state, result, today, app.basicIndex);
     app.save();
     app.lastResult = { result, outcome, gameId, words: round.words };
     app.lastPlay = routeId;
-    go('#result');
+    go('#result', { replace: true });
   };
 
   GAME_MODULES[gameId]().then(mod => {
@@ -51,6 +51,11 @@ export function playScreen(el, params) {
     const area = h('div', { class: 'game' });
     holder.append(area);
     cleanup = mod.default.mount(area, round, ctx, done);
+  }).catch(err => {
+    console.error(err);
+    if (finished) return;
+    toast('게임을 불러오지 못했어. 다시 해 볼래?');
+    go('#home', { replace: true });
   });
 
   return () => {

@@ -25,7 +25,7 @@ function bubbleText(state, today, prog, ev) {
 export function homeScreen(el) {
   const { state } = app;
   const today = app.today();
-  const prog = dayProgress(state, today);
+  const prog = dayProgress(state, today, app.basicIndex);
   const ev = activeEvents(state, today);
   const lv = levelFromXp(state.stats.xp);
   const ch = state.profile.character;

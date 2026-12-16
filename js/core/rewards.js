@@ -40,7 +40,7 @@ export function levelFromXp(xp) {
   return { level, into: rest, need: 50 * level };
 }
 
-export function applyRound(state, result, today) {
+export function applyRound(state, result, today, basicIndex = null) {
   const isLearnGame = LEARN_GAMES.includes(result.gameId);
   const day = ensureDay(state, today);
   const before = levelFromXp(state.stats.xp).level;
@@ -64,7 +64,7 @@ export function applyRound(state, result, today) {
     const wk = weekKey(today);
     if (!state.stats.bossWins.includes(wk)) { state.stats.bossWins.push(wk); state.stats.chests.push({ day: today, opened: false }); }
   }
-  const goal = markGoalIfMet(state, today);
+  const goal = markGoalIfMet(state, today, basicIndex);
   const levelUp = levelFromXp(state.stats.xp).level > before;
   result.newBest = newBest;
   return { stars, xp, levelUp, goal, newBest };

@@ -21,7 +21,7 @@ export function goalsScreen(el) {
     } else {
       parts.push(row('하루 판 수', stepper(g.rounds, { min: 1, max: 20, unit: '판' }, v => { g.rounds = v; save(); })));
     }
-    parts.push(row('하루 새 단어 상한', stepper(g.newCap, { min: 0, max: 50, step: 5, unit: '개' }, v => { g.newCap = v; save(); })));
+    parts.push(row('하루 새 단어 상한', stepper(g.newCap, { min: 0, max: 50, step: 5, unit: '개' }, v => { g.newCap = v; if (g.newWords > v) g.newWords = v; save(); draw(); })));
     parts.push(h('div', { class: 'muted' }, '새 단어 상한까지 배우면 그날은 복습 게임만 나와요. 시험 기간엔 새 단어 0개, 복습 40개처럼 바꿔 보세요.'));
     body.replaceChildren(...parts);
   };

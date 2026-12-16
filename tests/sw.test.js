@@ -11,3 +11,9 @@ test('every app file is cached', () => {
   const app = ['index.html', 'manifest.webmanifest', ...['css', 'js', 'data', 'icons'].flatMap(walk)].filter(f => !f.endsWith('desktop.ini'));
   for (const f of app) assert.ok(listed.includes(f), `missing in sw.js: ${f}`);
 });
+import { computeCacheName } from '../scripts/sw-version.mjs';
+test('final review I3: CACHE name matches current file contents (run npm run sw-version after edits)', () => {
+  const m = readFileSync('sw.js', 'utf8').match(/const CACHE = '([^']+)'/);
+  assert.equal(m[1], computeCacheName());
+});
+test('final review I3: install bypasses HTTP cache', () => assert.match(readFileSync('sw.js', 'utf8'), /cache: 'reload'/));

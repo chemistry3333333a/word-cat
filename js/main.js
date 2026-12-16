@@ -28,7 +28,11 @@ async function main() {
   await initApp();
   startRouter(routes, document.getElementById('app'));
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  if ('serviceWorker' in navigator && !local) navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator && !local) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
+    navigator.serviceWorker.register('sw.js');
+  }
 }
 main().catch(err => {
   console.error(err);
