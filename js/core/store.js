@@ -8,7 +8,7 @@ export function createState(today = todayKey()) {
     version: VERSION,
     profile: { name: '', character: null, createdAt: today },
     settings: {
-      pin: null, sound: true, vibrate: true,
+      pin: null, sound: true, vibrate: true, autoSpeak: true,
       goal: { mode: 'words', newWords: 20, reviewWords: 20, minutes: 15, rounds: 5, newCap: 20 },
       activeListId: 'basic', reviewScope: 'mix', basicStartStage: 'e5', lastBackupAt: null,
     },

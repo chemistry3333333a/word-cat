@@ -51,3 +51,8 @@ test('final review M4: migrate fills missing progress fields', () => {
   const m = migrate({ version: 1, progress: { apple: { status: 'learning' } } });
   assert.equal(m.progress.apple.wrong, 0); assert.equal(m.progress.apple.confused, 0);
 });
+test('auto speak: on by default, kept on migrate of old state', () => {
+  assert.equal(createState('2026-12-16').settings.autoSpeak, true);
+  assert.equal(migrate({ version: 1, settings: { pin: '1' } }).settings.autoSpeak, true);
+  assert.equal(migrate({ version: 1, settings: { autoSpeak: false } }).settings.autoSpeak, false);
+});

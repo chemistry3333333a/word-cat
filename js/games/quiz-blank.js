@@ -47,8 +47,9 @@ export default {
         blank.textContent = w.en;
         blank.classList.add(ok ? 'ok' : 'bad');
         rec.answer(w.key, ok);
+        if (!ok) ctx.say(w.en);
         if (ok && ctx.hasVoice) {
-          ctx.speak(parts ? w.ex : w.en);
+          ctx.say(parts ? w.ex : w.en);
           const sb = speakBtn(ctx, parts ? w.ex : w.en);
           if (sb) sentence.append(' ', sb);
         }

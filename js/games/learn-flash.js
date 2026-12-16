@@ -58,7 +58,7 @@ export default {
       });
       cardHolder.replaceChildren(flip);
       updateBar();
-      if (ctx.hasVoice) later(() => ctx.speak(w.en), 250);
+      later(() => ctx.say(w.en), 250);
     }
 
     function judge(known) {

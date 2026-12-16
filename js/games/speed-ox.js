@@ -70,6 +70,7 @@ export default {
     function show() {
       q = session.next();
       wordEl.textContent = q.word.en;
+      ctx.say(q.word.en);
       meanEl.textContent = `= ${q.shownKo} ?`;
       card.classList.remove('is-ok', 'is-bad');
     }

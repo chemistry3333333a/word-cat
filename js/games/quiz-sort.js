@@ -56,6 +56,7 @@ export default {
         h('div', { class: 'qz-row' }, h('div', { class: 'q-word' }, w.en), speakBtn(ctx, w.en)),
         h('div', { class: 'q-sub' }, koText(w)));
       stage.replaceChildren(card);
+      ctx.say(w.en);
       locked = false;
       detachDrag = dragify(card);
     }

@@ -34,6 +34,7 @@ export default {
         h('div', { class: 'q-word' }, q.word.en),
         h('div', { class: 'ox-meaning' }, `= ${q.shownKo} ?`));
       area.append(card);
+      ctx.say(q.word.en);
       busy = false;
       const c = card;
       unswipe = swipeable(c, {

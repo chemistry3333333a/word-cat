@@ -38,6 +38,7 @@ export default {
     function tap(t) {
       if (finished || t.done) return;
       ctx.sfx.play('tap');
+      if (t.side === 'en') ctx.say(t.word.en);
       if (!first) { first = t; t.el.classList.add('is-picked'); return; }
       if (first === t) { t.el.classList.remove('is-picked'); first = null; return; }
       if (first.side === t.side) { // 같은 쪽을 또 누르면 선택만 바꾼다
@@ -54,6 +55,7 @@ export default {
         for (const x of [en, ko]) { x.el.classList.add('is-ok', 'pop'); x.el.disabled = true; }
         later(() => { en.el.classList.add('gone'); ko.el.classList.add('gone'); }, 300);
         ctx.sfx.play('ok');
+        ctx.say(en.word.en);
         if (!mistaken.has(en.word.key)) rec.answer(en.word.key, true);
         matched += 1;
         bar.setProgress(matched / total);

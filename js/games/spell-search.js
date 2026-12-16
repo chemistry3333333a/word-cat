@@ -88,7 +88,7 @@ export default {
         hit.chip.classList.add('done');
         hit.chip.textContent = `${hit.chip.textContent} = ${hit.en}`;
         ctx.sfx.play('ok');
-        if (ctx.hasVoice) ctx.speak(hit.en);
+        ctx.say(hit.en);
         const n = targets.filter(t => t.found).length;
         bar.setProgress(n / targets.length);
         if (n === targets.length) finish();

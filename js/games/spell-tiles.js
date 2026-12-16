@@ -72,7 +72,7 @@ export default {
         rec.answer(w.key, ok);
         slotsEl.classList.add(ok ? 'ls-ok' : 'ls-bad');
         if (!ok) slotsEl.classList.add('shake');
-        if (ok && ctx.hasVoice) ctx.speak(w.en);
+        ctx.say(w.en);
         await feedback(ctx, ok, w.en);
         if (!alive) return;
         idx += 1;

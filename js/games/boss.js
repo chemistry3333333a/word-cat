@@ -48,7 +48,7 @@ export default {
       body.replaceChildren(
         h('div', { class: 'qz-row' }, h('div', { class: 'q-word' }, w.en), speakBtn(ctx, w.en)),
         h('div', { class: 'choices' }, buttons));
-      if (ctx.hasVoice) ctx.speak(w.en);
+      ctx.say(w.en);
 
       async function pickAnswer(text) {
         if (locked || !alive || ended) return;

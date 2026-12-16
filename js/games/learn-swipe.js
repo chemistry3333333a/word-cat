@@ -54,7 +54,7 @@ export default {
         onUp: favDone.has(w.key) ? undefined : () => handle('up'),
       });
       updateBar();
-      if (ctx.hasVoice) later(() => ctx.speak(w.en), 200);
+      later(() => ctx.say(w.en), 200);
     }
 
     function byButton(dir) {

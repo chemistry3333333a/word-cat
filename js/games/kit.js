@@ -3,7 +3,7 @@
 // 게임 모듈 계약:
 //   export default { id: 'A', mount(el, round, ctx, done) { ...; return cleanup } }
 //   round = { gameId, words: Word[], pool: Word[], timeLimit: null|60|90, today }
-//   ctx   = { speak(text, {rate}), stopSpeaking(), sfx: {play(name), vibrate(ms)}, hasVoice: boolean, rng: () => number, quit() }
+//   ctx   = { speak(text, {rate}), say(text) — 자동 읽기(설정 따름), stopSpeaking(), sfx: {play(name), vibrate(ms)}, hasVoice: boolean, rng: () => number, quit() }
 //   done(result) — result = { gameId, answers:[{key, correct, kind:'answer'|'known'|'confused'|'fav', hint?}], seconds, score?, bossWin? }
 //   mount은 정리 함수(타이머·rAF·이벤트 해제)를 돌려준다.
 import { h, confirmDialog } from '../ui/dom.js';

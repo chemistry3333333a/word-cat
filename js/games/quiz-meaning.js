@@ -36,7 +36,7 @@ export default {
             h('div', { class: 'q-sub' }, '이 뜻의 영어 단어는?'),
             h('div', { class: 'q-word qz-ko' }, koText(w)));
       body.replaceChildren(prompt, h('div', { class: 'choices' }, buttons));
-      if (toKo && ctx.hasVoice) ctx.speak(w.en);
+      if (toKo) ctx.say(w.en);
 
       async function pickAnswer(text) {
         if (locked || !alive) return;
@@ -47,7 +47,7 @@ export default {
           else if (b.textContent === text) b.classList.add('is-bad');
         });
         rec.answer(w.key, ok);
-        if (!toKo && ctx.hasVoice) ctx.speak(w.en);
+        ctx.say(w.en);
         await feedback(ctx, ok, toKo ? `${w.en} = ${right}` : `${right} (${koText(w)})`);
         if (!alive) return;
         i += 1;

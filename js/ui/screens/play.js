@@ -32,6 +32,8 @@ export function playScreen(el, params) {
 
   const ctx = {
     speak, stopSpeaking, sfx, hasVoice: hasEnglishVoice(), rng: Math.random,
+    // 자동 읽기: 영어가 화면에 나오거나 맞혔을 때 (관리자 설정에서 끌 수 있음)
+    say(text, opts) { if (app.state.settings.autoSpeak !== false) speak(text, opts); },
     quit: async () => { if (await confirmDialog('그만할까? 이번 판 기록은 저장되지 않아.', { ok: '그만하기', cancel: '계속하기' })) go('#home', { replace: true }); },
   };
   const done = result => {

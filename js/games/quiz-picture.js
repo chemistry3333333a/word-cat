@@ -39,7 +39,7 @@ export default {
           else if (b.textContent === text) b.classList.add('is-bad');
         });
         rec.answer(w.key, ok);
-        if (ctx.hasVoice) ctx.speak(w.en);
+        ctx.say(w.en);
         pic.append(h('div', { class: 'qz-pic-label' }, `${w.en} · ${koText(w)}`));
         await feedback(ctx, ok, `${w.en} (${koText(w)})`);
         if (!alive) return;

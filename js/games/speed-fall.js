@@ -81,6 +81,7 @@ export default {
         score += 10 + (combo - 1);
         mult *= SPEEDUP;
         record(word.key, true);
+        ctx.say(word.en);
         ctx.sfx.play(combo > 0 && combo % 5 === 0 ? 'combo' : 'ok');
         b.classList.add('is-ok');
         block.classList.add('hit');
@@ -105,6 +106,7 @@ export default {
       for (const x of buttons) if (x.textContent === word.en) x.classList.add('is-ok');
       block.classList.add('miss');
       block.textContent = `${koOf(word)} = ${word.en}`;
+      ctx.say(word.en);
       later(spawn, 1100);
     }
 
