@@ -1,1 +1,42 @@
 /* speed — game-specific styles */
+
+/* B 짝맞추기 */
+.match-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.match-tile { min-height: 64px; padding: 8px 4px; font-size: 16px; font-weight: 800; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.2; transition: opacity .25s, transform .25s; }
+.match-tile.ko { font-size: 15px; color: var(--blue-d); }
+.match-tile.gone { opacity: 0; transform: scale(.85); pointer-events: none; }
+
+/* D·J O/X 공통 */
+.ox-score { text-align: center; font-weight: 900; font-size: 18px; }
+.ox-card {
+  background: var(--card); border: 2px solid var(--line); border-radius: 20px; box-shadow: 0 6px 0 var(--line);
+  padding: 28px 16px; text-align: center; transition: background .15s, border-color .15s;
+}
+.ox-card.is-ok { background: var(--green-l); border-color: var(--green); }
+.ox-card.is-bad { background: var(--red-l); border-color: var(--red); }
+.ox-meaning { font-size: 24px; font-weight: 800; color: var(--blue-d); text-align: center; word-break: keep-all; }
+.ox-hint { text-align: center; font-weight: 700; color: var(--red-d); min-height: 22px; font-size: 15px; }
+.ox-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; }
+.ox-btn { font-size: 44px; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 8px; }
+.ox-btn small { font-size: 15px; font-weight: 800; }
+.ox-o { background: var(--green-l); border-color: var(--green); }
+.ox-x { background: var(--red-l); border-color: var(--red); }
+
+/* G 떨어지는 단어 */
+.fall-info { justify-content: space-between; align-items: center; }
+.fall-info .combo { min-height: 0; }
+.fall-area {
+  position: relative; flex: 1; min-height: 300px; overflow: hidden;
+  background: linear-gradient(var(--blue-l), var(--card)); border: 2px solid var(--line); border-radius: 18px;
+  border-bottom: 5px solid var(--red);
+}
+.fall-block {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, 0); max-width: 90%;
+  background: var(--card); border: 2px solid var(--blue); border-radius: 14px; box-shadow: 0 4px 0 var(--blue-d);
+  padding: 10px 16px; font-size: 20px; font-weight: 900; color: var(--blue-d); text-align: center; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; will-change: transform;
+}
+.fall-block.hit { background: var(--green-l); border-color: var(--green); color: #2f7d00; box-shadow: 0 4px 0 var(--green-d); }
+.fall-block.miss { background: var(--red-l); border-color: var(--red); color: var(--red-d); box-shadow: 0 4px 0 var(--red-d); }
+.fall-block.over { white-space: normal; border-color: var(--gold); box-shadow: 0 4px 0 var(--gold-d); color: var(--text); }
+.fall-choices .btn { font-size: 18px; padding: 14px 8px; overflow-wrap: anywhere; }
