@@ -14,7 +14,7 @@ for (const st of STAGES) {
   test(`${st} schema`, () => {
     const arr = load(st);
     assert.ok(Array.isArray(arr));
-    assert.ok(arr.length >= 300 && arr.length <= 400, `${st} length ${arr.length}`);
+    assert.ok(arr.length >= 480 && arr.length <= 520, `${st} length ${arr.length}`);
     for (const w of arr) {
       assert.match(w.en, /^[A-Za-z][A-Za-z' -]*$/, `bad en: ${w.en}`);
       assert.ok(Array.isArray(w.ko) && w.ko.length >= 1 && w.ko.length <= 2, `ko: ${w.en}`);
@@ -48,7 +48,7 @@ test('no duplicate keys across stages', () => {
   }
 });
 
-test('total at least 1200 words', () => {
+test('total at least 1950 words', () => {
   const total = STAGES.reduce((s, st) => s + load(st).length, 0);
-  assert.ok(total >= 1200, `total ${total}`);
+  assert.ok(total >= 1950, `total ${total}`);
 });
