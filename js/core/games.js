@@ -55,11 +55,13 @@ export function gameAvailability(state, basicIndex, today) {
   const out = {};
   const hasNew = pickNewWords(state, basicIndex, 1, today).length > 0;
   const capLeft = remainingNewCap(state, today) > 0;
+  const bonusNew = !capLeft && pickNewWords(state, basicIndex, 1, today, { bonus: true }).length > 0;
   const cands = reviewCandidates(state, basicIndex);
   const ev = activeEvents(state, today);
   for (const game of Object.values(GAMES)) {
     if (game.group === 'learn') {
-      out[game.id] = hasNew ? { ok: true } : { ok: false, reason: capLeft ? '새 단어가 없어' : '오늘 새 단어는 다 배웠어!' };
+      // 하루 상한을 채워도 직접 고르면 보너스로 더 배울 수 있다(랜덤·바로 시작에서는 빠짐)
+      out[game.id] = hasNew ? { ok: true } : bonusNew ? { ok: true, bonus: true } : { ok: false, reason: '새 단어가 없어' };
     } else if (game.group === 'event') {
       if (!ev.bossOpen) out[game.id] = { ok: false, reason: '주말에 열려' };
       else if (ev.bossBeaten) out[game.id] = { ok: false, reason: '이번 주 보스 처치 완료!' };
@@ -77,7 +79,7 @@ export function gameAvailability(state, basicIndex, today) {
 export function buildRound(gameId, state, basicIndex, today, rng = Math.random) {
   const game = GAMES[gameId];
   let words;
-  if (game.group === 'learn') words = pickNewWords(state, basicIndex, game.roundSize, today);
+  if (game.group === 'learn') words = pickNewWords(state, basicIndex, game.roundSize, today, { bonus: remainingNewCap(state, today) === 0 });
   else if (game.group === 'event') words = shuffle(weeklyWrongWords(state, basicIndex, today), rng).slice(0, game.roundSize);
   else {
     const ranked = pickReviewWords(state, basicIndex, Infinity, today, { rng });
@@ -90,7 +92,7 @@ export function buildRound(gameId, state, basicIndex, today, rng = Math.random) 
 
 export function pickGame({ mode = 'random', group } = {}, availability, rng = Math.random) {
   const ids = Object.values(GAMES)
-    .filter(x => x.group !== 'event' && availability[x.id]?.ok && (mode !== 'group' || x.group === group))
+    .filter(x => x.group !== 'event' && availability[x.id]?.ok && !availability[x.id].bonus && (mode !== 'group' || x.group === group))
     .map(x => x.id);
   return ids.length ? ids[Math.floor(rng() * ids.length)] : null;
 }

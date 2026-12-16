@@ -81,8 +81,9 @@ export function newWordsLeft(state, basicIndex) {
   return listWords(state, state.settings.activeListId, basicIndex).filter(w => isNew(state, w.key)).length;
 }
 
-export function pickNewWords(state, basicIndex, n, today) {
-  const limit = Math.min(n, remainingNewCap(state, today));
+// bonus: 아이가 상한을 넘겨 스스로 더 배우려 할 때(상한 무시)
+export function pickNewWords(state, basicIndex, n, today, { bonus = false } = {}) {
+  const limit = bonus ? n : Math.min(n, remainingNewCap(state, today));
   if (limit <= 0) return [];
   const out = [];
   for (const w of listWords(state, state.settings.activeListId, basicIndex)) {

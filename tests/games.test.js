@@ -48,9 +48,16 @@ test('list without examples disables H with reason', () => {
   const av = gameAvailability(s, idx, T);
   assert.equal(av.A.ok, true); assert.equal(av.H.ok, false); assert.equal(av.H.reason, '이 단어장엔 예문이 없어');
 });
-test('newCap used up → learn disabled', () => {
+test('newCap used up → learn stays open as bonus, only when chosen directly', () => {
   const s = createState(T); ensureDay(s, T).newKeys = Array(20).fill('x');
-  assert.equal(gameAvailability(s, idx, T).E.reason, '오늘 새 단어는 다 배웠어!');
+  const av = gameAvailability(s, idx, T);
+  assert.deepEqual(av.E, { ok: true, bonus: true });
+  assert.equal(pickGame({ mode: 'group', group: 'learn' }, av, seededRng(1)), null);
+  assert.equal(buildRound('E', s, idx, T, seededRng(1)).words.length, 8);
+});
+test('no new words left at all → learn disabled', () => {
+  const s = createState(T); learned(s, ens); ensureDay(s, T).newKeys = Array(20).fill('x');
+  assert.equal(gameAvailability(s, idx, T).E.ok, false);
 });
 test('buildRound learn gives 8 new words', () => {
   const r = buildRound('E', createState(T), idx, T, seededRng(1));
