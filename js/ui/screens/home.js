@@ -22,6 +22,8 @@ function bubbleText(state, today, prog, ev) {
   return `${rest.label} ${rest.left}${unit} 남았어!`;
 }
 
+const GOAL_ICON = { '새 단어': '🌱', '복습': '🔁', '시간': '⏱', '판 수': '🎮' };
+
 export function homeScreen(el) {
   const { state } = app;
   const today = app.today();
@@ -41,19 +43,19 @@ export function homeScreen(el) {
   if (ev.doubleXp) banners.push(h('div', { class: 'banner blue' }, '⚡ 오늘은 경험치 2배 데이!'));
 
   el.append(h('div', { class: 'screen' },
-    h('div', { class: 'topbar' },
-      h('span', { class: 'stat' }, `🔥 ${currentStreak(state, today)}일`),
-      h('span', { class: 'stat' }, `⭐ ${availableStars(state)}`),
-      h('span', { class: 'stat' }, `Lv.${lv.level}`),
+    h('div', { class: 'topbar home-top' },
+      h('span', { class: 'pill streak' }, `🔥 ${currentStreak(state, today)}일`),
+      h('span', { class: 'pill' }, `⭐ ${availableStars(state)}`),
+      h('span', { class: 'pill lv' }, `Lv.${lv.level}`),
       adminBtn),
-    h('div', { class: 'hero' }, avatar, h('div', { class: 'bubble grow' }, bubbleText(state, today, prog, ev))),
-    h('div', { class: 'card col' },
+    h('div', { class: 'hero' }, h('div', { class: 'home-stage' }, avatar), h('div', { class: 'bubble grow' }, bubbleText(state, today, prog, ev))),
+    h('div', { class: `card col goal-card${prog.met ? ' met' : ''}` },
       h('div', { class: 'row' }, h('b', { class: 'grow' }, prog.met ? '오늘 목표 달성! ✅' : '오늘의 목표'), h('span', { class: 'muted' }, `Lv.${lv.level} · ${lv.into}/${lv.need} XP`)),
       prog.parts.map(p => h('div', {},
-        h('div', { class: 'bar-label' }, h('span', {}, p.label), h('span', {}, `${p.done} / ${p.target}`)),
+        h('div', { class: 'bar-label' }, h('span', {}, `${GOAL_ICON[p.label] || '🎯'} ${p.label}`), h('span', {}, `${p.done} / ${p.target}`)),
         h('div', { class: 'bar' }, h('i', { style: { width: `${p.target ? Math.min(100, (p.done / p.target) * 100) : 100}%` } }))))),
     banners,
-    h('button', { class: 'btn btn-primary btn-big', onclick: () => go('#play/quick') }, '▶ 바로 시작'),
-    h('div', { class: 'grid2' }, GROUPS.map(g => h('button', { class: 'btn group-btn', onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'e' }, g.emoji), g.name))),
+    h('button', { class: 'btn btn-primary btn-big start-btn', onclick: () => go('#play/quick') }, '▶ 바로 시작'),
+    h('div', { class: 'grid2' }, GROUPS.map(g => h('button', { class: `btn group-btn g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'e' }, g.emoji), g.name))),
     h('button', { class: 'btn', onclick: () => go('#games') }, '🎮 모든 게임 보기')));
 }

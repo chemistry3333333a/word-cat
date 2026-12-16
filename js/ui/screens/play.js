@@ -27,7 +27,7 @@ export function playScreen(el, params) {
     return;
   }
   const round = buildRound(gameId, app.state, app.basicIndex, app.today());
-  const holder = h('div', { class: 'screen' });
+  const holder = h('div', { class: `screen play g-${GAMES[gameId].group}` });
   el.append(holder);
 
   const ctx = {
@@ -49,7 +49,7 @@ export function playScreen(el, params) {
 
   GAME_MODULES[gameId]().then(mod => {
     if (finished || !holder.isConnected) return;
-    holder.append(h('div', { class: 'muted center' }, `${GAMES[gameId].emoji} ${GAMES[gameId].name}`));
+    holder.append(h('div', { class: 'game-title' }, `${GAMES[gameId].emoji} ${GAMES[gameId].name}`));
     const area = h('div', { class: 'game' });
     holder.append(area);
     cleanup = mod.default.mount(area, round, ctx, done);
