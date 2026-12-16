@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seededRng, shuffle, makeChoices, letterTiles, wordSearch, blankSentence, oxQuestions, checkSpelling, sentenceChoices } from '../js/core/choices.js';
+import { seededRng, shuffle, makeChoices, letterTiles, wordSearch, blankSentence, oxQuestions, checkSpelling, sentenceChoices, heardChoices, sentenceTokens, buildTiles, checkOrder } from '../js/core/choices.js';
 
 const W = (en, ko) => ({ key: en, en, ko: [ko] });
 const pool = [W('apple', '사과'), W('river', '강'), W('brave', '용감한'), W('quiet', '조용한'), W('heavy', '무거운'), W('fruit', '사과'), W('sky', '하늘')];
@@ -50,4 +50,27 @@ test('sentenceChoices: 4 distinct Korean sentences incl. the answer', () => {
   const out = sentenceChoices(ans, pool, 4, seededRng(3));
   assert.equal(out.length, 4); assert.equal(new Set(out).size, 4);
   assert.ok(out.includes('나는 사과를 먹는다.')); assert.ok(!out.includes(''));
+});
+
+test('heardChoices: answer + 3 words that are NOT in the sentence', () => {
+  const mk = en => ({ key: en, en, ko: [en] });
+  const ans = { key: 'bread', en: 'bread', ex: 'I eat bread every morning.' };
+  const pool = ['eat', 'morning', 'cat', 'dog', 'sun', 'bread', 'every'].map(mk);
+  const out = heardChoices(ans, pool, 4, seededRng(2));
+  assert.equal(out.length, 4); assert.ok(out.includes('bread'));
+  for (const x of ['eat', 'morning', 'every']) assert.ok(!out.includes(x), x);
+});
+test('sentenceTokens: words without end punctuation, commas dropped', () => {
+  assert.deepEqual(sentenceTokens('It was cold. However, we played outside.'), ['It', 'was', 'cold', 'However', 'we', 'played', 'outside']);
+  assert.deepEqual(sentenceTokens("Don't run in the hall!"), ["Don't", 'run', 'in', 'the', 'hall']);
+});
+test('buildTiles: same tokens, shuffled out of order when possible', () => {
+  const t = ['I', 'eat', 'bread', 'every', 'morning'];
+  const s = buildTiles(t, seededRng(1));
+  assert.deepEqual([...s].sort(), [...t].sort());
+  assert.notDeepEqual(s, t);
+});
+test('checkOrder compares token text (duplicates ok)', () => {
+  assert.equal(checkOrder(['the', 'cat', 'saw', 'the', 'dog'], ['the', 'cat', 'saw', 'the', 'dog']), true);
+  assert.equal(checkOrder(['the', 'dog', 'saw', 'the', 'cat'], ['the', 'cat', 'saw', 'the', 'dog']), false);
 });

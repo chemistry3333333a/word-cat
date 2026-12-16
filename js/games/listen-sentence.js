@@ -1,17 +1,9 @@
 // O 문장 듣고 뜻 — 영어 예문을 듣고 알맞은 우리말 해석 고르기 (4지선다)
 // 👀 글자 보기를 누르고 맞히면 힌트(0.5점)로 기록한다.
-import { h, topBar, feedback, recorder } from './kit.js';
+import { h, topBar, feedback, recorder, highlightWord as highlighted } from './kit.js';
 import { sentenceChoices } from '../core/choices.js';
 
 const koText = w => (w.ko || []).map(s => s.trim()).filter(Boolean).slice(0, 2).join(', ');
-const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-// 예문에서 표제어를 굵게 표시한 노드들
-function highlighted(ex, en) {
-  const first = en.trim().split(' ')[0];
-  const parts = ex.split(new RegExp(`\\b(${escapeRe(first)}\\w*)\\b`, 'i'));
-  return parts.map((p, i) => (i % 2 ? h('b', { class: 'ls-hl' }, p) : p));
-}
 
 export default {
   id: 'O',

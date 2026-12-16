@@ -13,7 +13,8 @@ const idx = buildBasicIndex({ e5: ens.map(W) });
 const learned = (s, keys) => keys.forEach(k => (s.progress[k] = { ...getProgress(s, k), status: 'learning', lastSeen: T }));
 
 test('GAMES has 15 with spec groups', () => {
-  assert.equal(Object.keys(GAMES).length, 15);
+  assert.equal(Object.keys(GAMES).length, 17);
+  assert.deepEqual(['O', 'P', 'Q'].map(i => GAMES[i].group), ['listen', 'listen', 'listen']);
   assert.equal(GAMES.O.group, 'listen');
   assert.deepEqual(['E', 'K'].map(i => GAMES[i].group), ['learn', 'learn']);
   assert.deepEqual(['A', 'H', 'L', 'N'].map(i => GAMES[i].group), Array(4).fill('quiz'));
@@ -107,4 +108,16 @@ test('listen O: needs sentences and an English voice', () => {
 });
 test('listen O: words without example sentences are not eligible', () => {
   assert.equal(eligibleWords('O', [{ ...[...idx.values()][0], exKo: '' }]).length, 0);
+});
+
+test('listen P/Q: eligible words and voice gate', () => {
+  const s = createState(T); learned(s, ens.slice(0, 10));
+  const av = gameAvailability(s, idx, T);
+  assert.equal(av.P.ok, true); assert.equal(av.Q.ok, true);
+  assert.equal(gameAvailability(s, idx, T, { hasVoice: false }).Q.ok, false);
+  const w = [...idx.values()][0];
+  assert.equal(eligibleWords('Q', [{ ...w, ex: 'Hi.' }]).length, 0);
+  assert.equal(eligibleWords('Q', [{ ...w, ex: 'one two three four five six seven eight nine ten.' }]).length, 0);
+  assert.equal(eligibleWords('P', [{ ...w, ex: 'No headword here.' }]).length, 0);
+  assert.equal(buildRound('Q', s, idx, T, seededRng(1)).words.length, 6);
 });

@@ -83,3 +83,16 @@
 .ls-word { font-size: 14px; color: var(--muted); margin-top: 4px; }
 .play .choices .ls-choice { font-size: 16px; text-align: left; line-height: 1.4; padding: 14px 16px; }
 @media (prefers-reduced-motion: reduce) { .ls-play { animation: none; } }
+
+/* Q 문장 만들기 */
+.lb-ko { font-size: 15px; font-weight: 700; color: var(--g-d, #0f8f82); background: var(--g-l, #dcfaf5); padding: 8px 12px; border-radius: 12px; text-align: center; }
+.lb-answer {
+  min-height: 64px; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; padding: 12px;
+  background: #fff; border-radius: 18px; border: 2px dashed var(--g, #14b8a6);
+}
+.lb-placeholder { color: var(--muted); font-size: 14px; margin: auto; }
+.lb-pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.lb-tile { font-size: 18px; padding: 10px 12px; border-radius: 12px; }
+.lb-tile.in { background: var(--g-l, #dcfaf5); border-color: var(--g, #14b8a6); }
+.lb-tile.used { display: none; }
+.lb-correct { font-size: 16px; color: var(--red-d); }

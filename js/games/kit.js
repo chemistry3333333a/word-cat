@@ -122,3 +122,21 @@ export function recorder(gameId) {
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export { h, confirmDialog };
+
+// 예문에서 표제어를 강조한 노드 배열 (듣기 게임 공통)
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function highlightWord(ex, en) {
+  const first = en.trim().split(' ')[0];
+  const parts = ex.split(new RegExp(`\\b(${escRe(first)}\\w*)\\b`, 'i'));
+  return parts.map((p, i) => (i % 2 ? h('b', { class: 'ls-hl' }, p) : p));
+}
+
+// 큰 🔊 + 🐢 천천히 (듣기 게임 공통). 반환: { el, tools }
+export function listenControls(ctx, text) {
+  const play = rate => ctx.speak(text, { rate });
+  return {
+    play,
+    big: h('button', { class: 'ls-play', 'aria-label': '다시 듣기', onclick: () => play(0.9) }, '🔊'),
+    slow: h('button', { class: 'btn btn-small', onclick: () => play(0.6) }, '🐢 천천히'),
+  };
+}

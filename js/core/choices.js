@@ -115,3 +115,37 @@ export function sentenceChoices(answer, pool, n = 4, rng = Math.random) {
   }
   return shuffle(out, rng);
 }
+
+// 듣기: 들린 단어 — 정답 + 문장에 나오지 않는 다른 단어 보기
+export function heardChoices(answer, pool, n = 4, rng = Math.random) {
+  const ex = (answer.ex || '').toLowerCase();
+  const inSentence = en => new RegExp(`\\b${esc(en.toLowerCase())}\\b`).test(ex);
+  const seen = new Set([answer.en.toLowerCase()]);
+  const out = [answer.en];
+  for (const w of shuffle(pool, rng)) {
+    if (out.length >= n) break;
+    const v = (w.en || '').trim();
+    if (!v || seen.has(v.toLowerCase()) || inSentence(v)) continue;
+    seen.add(v.toLowerCase());
+    out.push(v);
+  }
+  return shuffle(out, rng);
+}
+
+// 문장 만들기: 단어 조각(앞뒤 문장부호 제거, 아포스트로피는 유지)
+export function sentenceTokens(ex) {
+  return (ex || '').split(/\s+/).map(t => t.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '')).filter(Boolean);
+}
+
+export function buildTiles(tokens, rng = Math.random) {
+  if (tokens.length < 2 || new Set(tokens).size < 2) return [...tokens];
+  for (let i = 0; i < 10; i++) {
+    const s = shuffle(tokens, rng);
+    if (!checkOrder(s, tokens)) return s;
+  }
+  return [...tokens].reverse();
+}
+
+export function checkOrder(picked, tokens) {
+  return picked.length === tokens.length && picked.every((t, i) => t === tokens[i]);
+}

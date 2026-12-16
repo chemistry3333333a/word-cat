@@ -1,7 +1,7 @@
 import { weekKey } from './date.js';
 import { pickNewWords, pickReviewWords, reviewCandidates, remainingNewCap } from './progress.js';
 import { activeEvents } from './rewards.js';
-import { blankSentence, shuffle } from './choices.js';
+import { blankSentence, shuffle, sentenceTokens } from './choices.js';
 import { lookupWord } from './words.js';
 
 const g = (id, name, group, emoji, extra = {}) => ({ id, name, group, emoji, needs: [], minWords: 4, roundSize: 8, timeLimit: null, ...extra });
@@ -21,6 +21,8 @@ export const GAMES = {
   F: g('F', '받아쓰기', 'spell', '🎧'),
   M: g('M', '단어 찾기', 'spell', '🔍', { needs: ['short'], roundSize: 4 }),
   O: g('O', '문장 듣고 뜻', 'listen', '👂', { needs: ['sentence'], roundSize: 6, voice: true }),
+  P: g('P', '들린 단어 고르기', 'listen', '🦻', { needs: ['ex'], roundSize: 8, voice: true }),
+  Q: g('Q', '문장 만들기', 'listen', '🧩', { needs: ['build'], roundSize: 6, voice: true }),
   I: g('I', '오답 보스전', 'event', '🐲', { roundSize: 12, timeLimit: 90 }),
 };
 
@@ -38,8 +40,9 @@ const NEED_TEST = {
   pos: w => !!w.pos && w.pos !== 'other',
   short: w => w.en.replace(/[^A-Za-z]/g, '').length <= 6,
   sentence: w => !!(w.ex && w.ex.trim() && w.exKo && w.exKo.trim()),
+  build: w => { const n = sentenceTokens(w.ex).length; return n >= 3 && n <= 9; },
 };
-const NEED_REASON = { ex: '이 단어장엔 예문이 없어', emoji: '그림이 있는 단어가 부족해', pos: '품사 정보가 부족해', short: '짧은 단어가 부족해', sentence: '예문이 있는 단어가 부족해' };
+const NEED_REASON = { ex: '이 단어장엔 예문이 없어', emoji: '그림이 있는 단어가 부족해', pos: '품사 정보가 부족해', short: '짧은 단어가 부족해', sentence: '예문이 있는 단어가 부족해', build: '알맞은 길이의 예문이 부족해' };
 
 export function eligibleWords(gameId, words) {
   const needs = GAMES[gameId].needs;
