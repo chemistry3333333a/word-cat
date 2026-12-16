@@ -100,3 +100,18 @@ const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
 export function checkSpelling(input, en) {
   return norm(input) === norm(en);
 }
+
+// 듣기: 정답 문장 해석(exKo) + 다른 단어 예문 해석 보기
+export function sentenceChoices(answer, pool, n = 4, rng = Math.random) {
+  const right = (answer.exKo || '').trim();
+  const seen = new Set([right]);
+  const out = [right];
+  for (const w of shuffle(pool, rng)) {
+    if (out.length >= n) break;
+    const v = (w.exKo || '').trim();
+    if (!v || seen.has(v) || w.key === answer.key) continue;
+    seen.add(v);
+    out.push(v);
+  }
+  return shuffle(out, rng);
+}

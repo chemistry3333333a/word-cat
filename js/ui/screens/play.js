@@ -10,8 +10,9 @@ import { sfx } from '../sfx.js';
 function resolveGame(id) {
   const { state, basicIndex } = app;
   const today = app.today();
-  if (id === 'quick') return quickStartGame(state, basicIndex, today);
-  const av = gameAvailability(state, basicIndex, today);
+  const opts = { hasVoice: hasEnglishVoice() };
+  if (id === 'quick') return quickStartGame(state, basicIndex, today, Math.random, opts);
+  const av = gameAvailability(state, basicIndex, today, opts);
   if (id === 'random') return pickGame({ mode: 'random' }, av);
   if (id.startsWith('group-')) return pickGame({ mode: 'group', group: id.slice(6) }, av);
   return av[id]?.ok ? id : null;

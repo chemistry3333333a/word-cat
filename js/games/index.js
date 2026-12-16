@@ -13,5 +13,6 @@ export const GAME_MODULES = {
   C: () => import('./spell-tiles.js'),
   F: () => import('./spell-dictation.js'),
   M: () => import('./spell-search.js'),
+  O: () => import('./listen-sentence.js'),
   I: () => import('./boss.js'),
 };

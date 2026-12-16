@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seededRng, shuffle, makeChoices, letterTiles, wordSearch, blankSentence, oxQuestions, checkSpelling } from '../js/core/choices.js';
+import { seededRng, shuffle, makeChoices, letterTiles, wordSearch, blankSentence, oxQuestions, checkSpelling, sentenceChoices } from '../js/core/choices.js';
 
 const W = (en, ko) => ({ key: en, en, ko: [ko] });
 const pool = [W('apple', '사과'), W('river', '강'), W('brave', '용감한'), W('quiet', '조용한'), W('heavy', '무거운'), W('fruit', '사과'), W('sky', '하늘')];
@@ -42,3 +42,12 @@ test('oxQuestions count, mix, false meanings wrong', () => {
   for (const q of qs) if (!q.isTrue) assert.ok(!q.word.ko.includes(q.shownKo)); else assert.ok(q.word.ko.includes(q.shownKo));
 });
 test('checkSpelling', () => { assert.equal(checkSpelling('  Look   After ', 'look after'), true); assert.equal(checkSpelling('aple', 'apple'), false); });
+
+test('sentenceChoices: 4 distinct Korean sentences incl. the answer', () => {
+  const mk = (en, exKo) => ({ key: en, en, ko: [en], ex: 'x', exKo });
+  const ans = mk('a', '나는 사과를 먹는다.');
+  const pool = [mk('b', '그는 달린다.'), mk('c', '나는 사과를 먹는다.'), mk('d', ''), mk('e', '비가 온다.'), mk('f', '하늘이 파랗다.'), mk('g', '그는 달린다.')];
+  const out = sentenceChoices(ans, pool, 4, seededRng(3));
+  assert.equal(out.length, 4); assert.equal(new Set(out).size, 4);
+  assert.ok(out.includes('나는 사과를 먹는다.')); assert.ok(!out.includes(''));
+});

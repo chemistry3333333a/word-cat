@@ -65,3 +65,21 @@
 .qz-boss-msg { text-align: center; font-size: 24px; font-weight: 900; padding: 24px 0; }
 .qz-boss-msg.win { color: #2f7d00; }
 .qz-boss-msg.lose { color: var(--red-d); }
+
+/* O 문장 듣고 뜻 */
+.ls-prompt { gap: 10px; }
+.ls-play {
+  width: 92px; height: 92px; border-radius: 50%; border: none; cursor: pointer; font-size: 42px;
+  background: radial-gradient(circle at 40% 35%, #5eead4, var(--g, #14b8a6)); color: #fff;
+  box-shadow: 0 5px 0 var(--g-d, #0f8f82), 0 10px 22px rgba(20, 184, 166, .3);
+  animation: ls-pulse 2s ease-in-out infinite;
+}
+.ls-play:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--g-d, #0f8f82); animation: none; }
+@keyframes ls-pulse { 50% { box-shadow: 0 5px 0 var(--g-d, #0f8f82), 0 0 0 12px rgba(20, 184, 166, .15); } }
+.ls-tools { justify-content: center; }
+.ls-text { font-size: 19px; font-weight: 700; line-height: 1.5; text-align: center; padding: 0 6px; word-break: break-word; }
+.ls-text.hidden { font-size: 13px; font-weight: 600; color: var(--muted); }
+.ls-hl { color: var(--g-d, #0f8f82); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.ls-word { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.play .choices .ls-choice { font-size: 16px; text-align: left; line-height: 1.4; padding: 14px 16px; }
+@media (prefers-reduced-motion: reduce) { .ls-play { animation: none; } }

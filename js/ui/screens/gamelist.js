@@ -3,9 +3,10 @@ import { h } from '../dom.js';
 import { go } from '../router.js';
 import { GAMES, GROUPS, gameAvailability } from '../../core/games.js';
 import { listWords } from '../../core/words.js';
+import { hasEnglishVoice } from '../tts.js';
 
 export function gameListScreen(el, params, query) {
-  const av = gameAvailability(app.state, app.basicIndex, app.today());
+  const av = gameAvailability(app.state, app.basicIndex, app.today(), { hasVoice: hasEnglishVoice() });
   const only = query.group;
   const listName = app.state.lists[app.state.settings.activeListId]?.name || '기본 단어장';
   const groups = GROUPS.filter(g => !only || g.id === only);

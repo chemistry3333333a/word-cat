@@ -12,14 +12,15 @@ const ens = Array.from({ length: 40 }, (_, i) => 'word' + String.fromCharCode(97
 const idx = buildBasicIndex({ e5: ens.map(W) });
 const learned = (s, keys) => keys.forEach(k => (s.progress[k] = { ...getProgress(s, k), status: 'learning', lastSeen: T }));
 
-test('GAMES has 14 with spec groups', () => {
-  assert.equal(Object.keys(GAMES).length, 14);
+test('GAMES has 15 with spec groups', () => {
+  assert.equal(Object.keys(GAMES).length, 15);
+  assert.equal(GAMES.O.group, 'listen');
   assert.deepEqual(['E', 'K'].map(i => GAMES[i].group), ['learn', 'learn']);
   assert.deepEqual(['A', 'H', 'L', 'N'].map(i => GAMES[i].group), Array(4).fill('quiz'));
   assert.deepEqual(['B', 'D', 'J', 'G'].map(i => GAMES[i].group), Array(4).fill('speed'));
   assert.deepEqual(['C', 'F', 'M'].map(i => GAMES[i].group), Array(3).fill('spell'));
   assert.equal(GAMES.I.group, 'event');
-  assert.deepEqual(GROUPS.map(g => g.id), ['learn', 'quiz', 'speed', 'spell']);
+  assert.deepEqual(GROUPS.map(g => g.id), ['learn', 'quiz', 'speed', 'spell', 'listen']);
 });
 test('eligibleWords filters by needs', () => {
   const ws = [...idx.values()].slice(0, 4);
@@ -92,5 +93,18 @@ test('quickStart prefers learn when new words left', () => {
   const s = createState(T); learned(s, ens.slice(0, 20));
   assert.equal(GAMES[quickStartGame(s, idx, T, seededRng(1))].group, 'learn');
   ensureDay(s, T).newKeys = Array(20).fill('x');
-  assert.ok(['quiz', 'speed', 'spell'].includes(GAMES[quickStartGame(s, idx, T, seededRng(1))].group));
+  assert.ok(['quiz', 'speed', 'spell', 'listen'].includes(GAMES[quickStartGame(s, idx, T, seededRng(1))].group));
+});
+
+test('listen O: needs sentences and an English voice', () => {
+  const s = createState(T); learned(s, ens.slice(0, 10));
+  assert.equal(gameAvailability(s, idx, T).O.ok, true);
+  assert.deepEqual(gameAvailability(s, idx, T, { hasVoice: false }).O, { ok: false, reason: '이 기기엔 영어 음성이 없어' });
+  const r = buildRound('O', s, idx, T, seededRng(1));
+  assert.equal(r.words.length, 6);
+  assert.ok(r.words.every(w => w.ex && w.exKo));
+  assert.notEqual(pickGame({ mode: 'group', group: 'listen' }, gameAvailability(s, idx, T, { hasVoice: false }), seededRng(1)), 'O');
+});
+test('listen O: words without example sentences are not eligible', () => {
+  assert.equal(eligibleWords('O', [{ ...[...idx.values()][0], exKo: '' }]).length, 0);
 });

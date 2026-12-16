@@ -20,6 +20,7 @@ export const GAMES = {
   C: g('C', '철자 맞추기', 'spell', '🔡'),
   F: g('F', '받아쓰기', 'spell', '🎧'),
   M: g('M', '단어 찾기', 'spell', '🔍', { needs: ['short'], roundSize: 4 }),
+  O: g('O', '문장 듣고 뜻', 'listen', '👂', { needs: ['sentence'], roundSize: 6, voice: true }),
   I: g('I', '오답 보스전', 'event', '🐲', { roundSize: 12, timeLimit: 90 }),
 };
 
@@ -28,6 +29,7 @@ export const GROUPS = [
   { id: 'quiz', name: '퀴즈', emoji: '🎯' },
   { id: 'speed', name: '스피드', emoji: '⚡' },
   { id: 'spell', name: '철자', emoji: '✏️' },
+  { id: 'listen', name: '듣기', emoji: '🎧' },
 ];
 
 const NEED_TEST = {
@@ -35,8 +37,9 @@ const NEED_TEST = {
   emoji: w => !!w.emoji,
   pos: w => !!w.pos && w.pos !== 'other',
   short: w => w.en.replace(/[^A-Za-z]/g, '').length <= 6,
+  sentence: w => !!(w.ex && w.ex.trim() && w.exKo && w.exKo.trim()),
 };
-const NEED_REASON = { ex: '이 단어장엔 예문이 없어', emoji: '그림이 있는 단어가 부족해', pos: '품사 정보가 부족해', short: '짧은 단어가 부족해' };
+const NEED_REASON = { ex: '이 단어장엔 예문이 없어', emoji: '그림이 있는 단어가 부족해', pos: '품사 정보가 부족해', short: '짧은 단어가 부족해', sentence: '예문이 있는 단어가 부족해' };
 
 export function eligibleWords(gameId, words) {
   const needs = GAMES[gameId].needs;
@@ -51,7 +54,8 @@ export function weeklyWrongWords(state, basicIndex, today) {
     .filter(Boolean);
 }
 
-export function gameAvailability(state, basicIndex, today) {
+// hasVoice: 영어 음성이 없는 기기에선 듣기 게임을 막는다
+export function gameAvailability(state, basicIndex, today, { hasVoice = true } = {}) {
   const out = {};
   const hasNew = pickNewWords(state, basicIndex, 1, today).length > 0;
   const capLeft = remainingNewCap(state, today) > 0;
@@ -59,7 +63,9 @@ export function gameAvailability(state, basicIndex, today) {
   const cands = reviewCandidates(state, basicIndex);
   const ev = activeEvents(state, today);
   for (const game of Object.values(GAMES)) {
-    if (game.group === 'learn') {
+    if (game.voice && !hasVoice) {
+      out[game.id] = { ok: false, reason: '이 기기엔 영어 음성이 없어' };
+    } else if (game.group === 'learn') {
       // 하루 상한을 채워도 직접 고르면 보너스로 더 배울 수 있다(랜덤·바로 시작에서는 빠짐)
       out[game.id] = hasNew ? { ok: true } : bonusNew ? { ok: true, bonus: true } : { ok: false, reason: '새 단어가 없어' };
     } else if (game.group === 'event') {
@@ -97,13 +103,13 @@ export function pickGame({ mode = 'random', group } = {}, availability, rng = Ma
   return ids.length ? ids[Math.floor(rng() * ids.length)] : null;
 }
 
-export function quickStartGame(state, basicIndex, today, rng = Math.random) {
-  const av = gameAvailability(state, basicIndex, today);
+export function quickStartGame(state, basicIndex, today, rng = Math.random, opts = {}) {
+  const av = gameAvailability(state, basicIndex, today, opts);
   if (remainingNewCap(state, today) > 0) {
     const l = pickGame({ mode: 'group', group: 'learn' }, av, rng);
     if (l) return l;
   }
-  const groups = shuffle(['quiz', 'speed', 'spell'], rng);
+  const groups = shuffle(['quiz', 'speed', 'spell', 'listen'], rng);
   for (const gr of groups) { const id = pickGame({ mode: 'group', group: gr }, av, rng); if (id) return id; }
   return pickGame({ mode: 'group', group: 'learn' }, av, rng);
 }
