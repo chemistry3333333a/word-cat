@@ -1,0 +1,89 @@
+<style>
+.phone{width:220px;height:400px;margin:0 auto;border:3px solid #333;border-radius:26px;padding:14px 12px;background:#fffdf7;font-family:sans-serif;display:flex;flex-direction:column;gap:8px;color:#222;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;font-size:12px;color:#666}
+.q{font-size:24px;font-weight:bold;text-align:center;margin:6px 0 2px}
+.small{font-size:12px;text-align:center;color:#777}
+.btn{border:2px solid #ddd;border-bottom-width:4px;border-radius:12px;padding:8px;text-align:center;font-size:14px;background:#fff}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.stack{flex:1;position:relative;margin:4px 0}
+.sc{position:absolute;inset:10px 14px;border:2px solid #ddd;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #ddd}
+.sc.back{transform:rotate(-4deg);background:#f4f4f4}
+.sc.front{transform:rotate(8deg) translateX(28px)}
+.side{position:absolute;top:45%;font-size:12px;font-weight:bold;padding:6px 4px;border-radius:8px;color:#fff;writing-mode:vertical-rl}
+.L{left:-4px;background:#ff4b4b}.R{right:-4px;background:#58cc02}
+.bins{display:flex;gap:6px}.bins div{flex:1;border:2px dashed #aaa;border-radius:10px;text-align:center;padding:8px 2px;font-size:12px}
+.emoji{font-size:70px;text-align:center}
+.ws{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;font-weight:bold;font-size:15px;text-align:center}
+.ws span{background:#fff;border:1px solid #ddd;border-radius:5px;padding:4px 0}
+.ws .h{background:#ffe08a;border-color:#f5b800}
+.chip{display:inline-block;border:2px solid #ddd;border-radius:20px;padding:3px 9px;margin:2px;font-size:13px;background:#fff}
+</style>
+
+<h2>추가 단어 게임 후보 5가지 (2차)</h2>
+<p class="subtitle">A~I는 모두 넣기로 했어요. 이번 후보는 카드를 좌우로 넘기는 스와이프 게임 2개와 새로운 게임 3개입니다.</p>
+
+<div class="cards" data-multiselect>
+  <div class="card" data-choice="j" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>⏱ 0:38</span><span>콤보 x5</span></div>
+      <div class="stack">
+        <div class="side L">← 틀려요</div><div class="side R">맞아요 →</div>
+        <div class="sc back"></div>
+        <div class="sc front"><div class="q">🔊 decide</div><div style="color:#1cb0f6;font-size:18px">결정하다</div></div>
+      </div>
+      <div class="small">카드를 밀어서 판단해요</div>
+    </div></div>
+    <div class="card-body"><h3>J. 스와이프 O/X</h3><p>영어와 뜻이 적힌 카드가 맞으면 오른쪽, 틀리면 왼쪽으로 밉니다. D(60초 O/X)를 손맛 있게 바꾼 버전이라, D 대신 쓰거나 둘 다 둘 수 있어요.</p></div>
+  </div>
+
+  <div class="card" data-choice="k" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>복습 정리</span><span>14/30</span></div>
+      <div class="stack">
+        <div class="side L">← 헷갈려</div><div class="side R">외웠어 →</div>
+        <div class="sc back"></div>
+        <div class="sc front"><div class="q">🔊 although</div><div class="small">뜻이 떠오르나요?</div></div>
+      </div>
+      <div class="small">위로 밀면 ⭐ 즐겨찾기</div>
+    </div></div>
+    <div class="card-body"><h3>K. 스와이프 자가 점검</h3><p>단어만 보고 뜻이 떠오르면 오른쪽, 헷갈리면 왼쪽으로 밉니다. 왼쪽으로 보낸 단어는 다음 게임에 더 자주 나와요. E(암기 카드)의 빠른 버전이에요.</p></div>
+  </div>
+
+  <div class="card" data-choice="l" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>그림 퀴즈</span><span>⭐ 5/10</span></div>
+      <div class="emoji">🌂</div>
+      <div class="small">이 그림은 영어로?</div>
+      <div class="row"><div class="btn">raincoat</div><div class="btn">umbrella</div></div>
+      <div class="row"><div class="btn">puddle</div><div class="btn">cloud</div></div>
+    </div></div>
+    <div class="card-body"><h3>L. 그림 보고 맞히기</h3><p>이모지 그림을 보고 영어 단어를 고릅니다. 한국어를 거치지 않고 바로 떠올리는 연습이 돼요. 그림으로 나타내기 쉬운 단어에만 씁니다.</p></div>
+  </div>
+
+  <div class="card" data-choice="m" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>단어 찾기</span><span>2/4 찾음</span></div>
+      <div class="ws">
+        <span class="h">B</span><span class="h">R</span><span class="h">A</span><span class="h">V</span><span class="h">E</span><span>K</span>
+        <span>Q</span><span>T</span><span>L</span><span>M</span><span>O</span><span>S</span>
+        <span>W</span><span class="h">H</span><span>U</span><span>G</span><span>E</span><span>N</span>
+        <span>P</span><span class="h">O</span><span>J</span><span>X</span><span>Z</span><span>O</span>
+        <span>A</span><span class="h">P</span><span>F</span><span>I</span><span>D</span><span>W</span>
+        <span>C</span><span class="h">E</span><span>R</span><span>Y</span><span>T</span><span>U</span>
+      </div>
+      <div><span class="chip" style="text-decoration:line-through">용감한</span><span class="chip" style="text-decoration:line-through">희망</span><span class="chip">거대한</span><span class="chip">눈</span></div>
+    </div></div>
+    <div class="card-body"><h3>M. 단어 찾기</h3><p>글자판에서 한글 뜻에 맞는 영어 단어를 손가락으로 그어 찾습니다. 철자를 보는 눈을 기르는 퍼즐로, 쉬어 가는 판으로 좋아요.</p></div>
+  </div>
+
+  <div class="card" data-choice="n" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>분류하기</span><span>6/12</span></div>
+      <div class="q" style="margin-top:20px">🔊 quickly</div>
+      <div class="small">어느 바구니에 넣을까요? (끌어서 넣기)</div>
+      <div style="flex:1"></div>
+      <div class="bins"><div>🏷️<br>명사</div><div>🏃<br>동사</div><div>🎨<br>형용사</div><div style="border-color:#58cc02;background:#e9f9d9">⚡<br>부사</div></div>
+    </div></div>
+    <div class="card-body"><h3>N. 바구니 분류</h3><p>단어를 끌어서 품사 바구니에 넣습니다. 반대말 짝, 주제별(음식/장소/감정) 같은 바구니로 바꿔 쓸 수도 있어요. 중학교 문법의 기초가 돼요.</p></div>
+  </div>
+</div>

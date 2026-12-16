@@ -1,0 +1,71 @@
+<style>
+.phone{width:220px;height:420px;margin:0 auto;border:3px solid #333;border-radius:26px;padding:14px 12px;font-family:sans-serif;display:flex;flex-direction:column;gap:9px;position:relative;overflow:hidden}
+.t{display:flex;justify-content:space-between;font-size:13px;font-weight:bold}
+.pb{height:12px;border-radius:6px;overflow:hidden}.pb i{display:block;height:100%}
+.big{border-radius:16px;padding:14px;text-align:center;font-weight:bold;font-size:18px}
+.lab{font-size:12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.g div{border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;font-weight:bold}
+/* A */
+.a{background:#fffbea;color:#333}
+.a .pb{background:#eee}.a .pb i{background:#58cc02}
+.a .big{background:#58cc02;color:#fff;box-shadow:0 5px 0 #46a302}
+.a .g div{background:#fff;border:2px solid #eee;border-bottom-width:4px}
+.mascot{font-size:56px;text-align:center;line-height:1}
+.bubble{background:#fff;border:2px solid #eee;border-radius:12px;padding:6px;font-size:12px;text-align:center}
+/* B */
+.b{background:#111a2e;color:#fff}
+.b .pb{background:#2a3550}.b .pb i{background:linear-gradient(90deg,#00e0ff,#a855f7)}
+.b .big{background:linear-gradient(90deg,#a855f7,#00b4ff);box-shadow:0 0 14px #a855f7aa}
+.b .g div{background:#1c2742;border:1px solid #33416a}
+.lv{text-align:center;font-size:40px;font-weight:900;background:linear-gradient(90deg,#00e0ff,#a855f7);-webkit-background-clip:text;color:transparent}
+/* C */
+.c{background:#f6f7fb;color:#222}
+.c .pb{background:#e4e6ee}.c .pb i{background:#4f6bff}
+.c .big{background:#4f6bff;color:#fff}
+.c .g div{background:#fff;box-shadow:0 1px 3px #0001}
+.ring{width:110px;height:110px;margin:4px auto;border-radius:50%;background:conic-gradient(#4f6bff 0 60%,#e4e6ee 60% 100%);display:flex;align-items:center;justify-content:center}
+.ring div{width:84px;height:84px;border-radius:50%;background:#f6f7fb;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold}
+</style>
+
+<h2>홈 화면은 어떤 분위기가 좋을까요?</h2>
+<p class="subtitle">세 가지 모두 들어 있는 정보는 같아요: 오늘 목표 진행률, 연속 출석, 레벨, 바로 시작 버튼, 게임 묶음. 분위기만 달라요.</p>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone a">
+      <div class="t"><span>🔥 12일</span><span>⭐ 340</span><span>Lv.7</span></div>
+      <div class="mascot">🦊</div>
+      <div class="bubble">오늘 복습 단어가 8개 남았어!</div>
+      <div class="lab">새 단어 12/20</div><div class="pb"><i style="width:60%"></i></div>
+      <div class="lab">복습 12/20</div><div class="pb"><i style="width:60%"></i></div>
+      <div class="big">▶ 바로 시작</div>
+      <div class="g"><div>📖 배우기</div><div>⚡ 스피드</div><div>🎯 퀴즈</div><div>✏️ 철자</div></div>
+    </div></div>
+    <div class="card-body"><h3>A. 귀여운 캐릭터형</h3><p>밝은 색에 캐릭터가 말을 걸고, 레벨이 오르면 캐릭터가 성장하거나 옷이 바뀌어요. 듀오링고 쪽 느낌이에요.</p></div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone b">
+      <div class="t"><span>🔥 12</span><span>💎 340</span></div>
+      <div class="lv">LV.7</div>
+      <div class="lab" style="text-align:center;color:#8ea0c8">다음 레벨까지 120 XP</div>
+      <div class="lab">새 단어 12/20</div><div class="pb"><i style="width:60%"></i></div>
+      <div class="lab">복습 12/20</div><div class="pb"><i style="width:60%"></i></div>
+      <div class="big">▶ START</div>
+      <div class="g"><div>📖 배우기</div><div>⚡ 스피드</div><div>🎯 퀴즈</div><div>✏️ 철자</div></div>
+    </div></div>
+    <div class="card-body"><h3>B. 게임 화면형</h3><p>어두운 배경에 네온 색이라 모바일 게임 같은 느낌이에요. 5~6학년이 "애기 같다"고 느끼지 않을 쪽이에요.</p></div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone c">
+      <div class="t"><span>🔥 12일 연속</span><span>Lv.7</span></div>
+      <div class="ring"><div><span style="font-size:22px">60%</span><span style="font-size:11px;color:#888">오늘 목표</span></div></div>
+      <div class="lab" style="text-align:center">새 단어 12/20 · 복습 12/20</div>
+      <div class="big">바로 시작</div>
+      <div class="g"><div>📖 배우기</div><div>⚡ 스피드</div><div>🎯 퀴즈</div><div>✏️ 철자</div></div>
+    </div></div>
+    <div class="card-body"><h3>C. 깔끔한 학습앱형</h3><p>차분한 색에 오늘 목표가 동그라미로 차오르는 방식이에요. 클래스카드나 일프로연산 쪽 느낌이에요.</p></div>
+  </div>
+</div>

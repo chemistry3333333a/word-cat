@@ -1,0 +1,74 @@
+<style>
+.phone{width:220px;height:400px;margin:0 auto;border:3px solid #333;border-radius:26px;padding:14px 12px;background:#fffdf7;font-family:sans-serif;display:flex;flex-direction:column;gap:8px;color:#222;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;font-size:12px;color:#666}
+.q{font-size:26px;font-weight:bold;text-align:center;margin:10px 0 4px}
+.small{font-size:12px;text-align:center;color:#777}
+.btn{border:2px solid #ddd;border-bottom-width:4px;border-radius:12px;padding:9px;text-align:center;font-size:14px;background:#fff}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.flash{flex:1;border:2px solid #ddd;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #ddd;margin:6px 0}
+.input{border:2px solid #1cb0f6;border-radius:10px;padding:10px;font-size:18px;text-align:center;letter-spacing:2px}
+.fall{position:absolute;background:#ffe08a;border-radius:10px;padding:5px 10px;font-weight:bold;font-size:14px}
+.ground{position:absolute;bottom:0;left:0;right:0;height:120px;background:#eaf6ff;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sent{font-size:15px;line-height:1.6;text-align:center;margin:12px 0}
+.blank{display:inline-block;min-width:60px;border-bottom:3px solid #1cb0f6}
+.boss{font-size:46px;text-align:center}
+.hp{height:10px;background:#eee;border-radius:5px;overflow:hidden}.hp i{display:block;height:100%;background:#ff4b4b}
+</style>
+
+<h2>추가 단어 게임 후보 5가지</h2>
+<p class="subtitle">앞의 A~D 4개는 모두 넣기로 했어요. 아래는 추가 후보입니다(E는 클래스카드식 암기 카드). 넣고 싶은 걸 골라 주세요.</p>
+
+<div class="cards" data-multiselect>
+  <div class="card" data-choice="e" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>암기 12/30</span><span>남은 카드 18</span></div>
+      <div class="flash"><div class="q">🔊 borrow</div><div class="small">탭하면 뒤집혀요</div><div style="margin-top:14px;color:#1cb0f6;font-size:18px">빌리다</div><div class="small" style="margin-top:6px">Can I borrow your pen?</div></div>
+      <div class="row"><div class="btn" style="border-color:#ff4b4b">😵 몰라요</div><div class="btn" style="border-color:#58cc02">😎 알아요</div></div>
+    </div></div>
+    <div class="card-body"><h3>E. 암기 카드</h3><p>카드를 뒤집어 뜻과 예문을 확인하고 "알아요/몰라요"를 누릅니다. 모르는 카드는 다시 나오고, 처음 배우는 단어는 여기서 시작해요.</p></div>
+  </div>
+
+  <div class="card" data-choice="f" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>받아쓰기</span><span>⭐ 4/10</span></div>
+      <div class="q" style="font-size:40px">🔊</div><div class="small">듣고 영어로 써요 (뜻 힌트: 날씨)</div>
+      <div class="input">weath_</div>
+      <div class="row"><div class="btn">🐢 천천히</div><div class="btn">💡 힌트</div></div>
+      <div class="btn" style="background:#58cc02;color:#fff;border-color:#46a302">확인</div>
+    </div></div>
+    <div class="card-body"><h3>F. 받아쓰기</h3><p>발음만 듣고 키보드로 철자를 씁니다. C보다 어려운 단계로, 힌트를 쓰면 별을 덜 받아요.</p></div>
+  </div>
+
+  <div class="card" data-choice="g" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>❤️❤️🤍</span><span>점수 1,240</span></div>
+      <div class="fall" style="top:50px;left:20px">기억하다</div>
+      <div class="fall" style="top:110px;left:110px">준비된</div>
+      <div class="fall" style="top:170px;left:50px">가끔</div>
+      <div class="ground"><div class="btn">ready</div><div class="btn">sometimes</div><div class="btn">remember</div><div class="btn">enough</div></div>
+    </div></div>
+    <div class="card-body"><h3>G. 떨어지는 단어</h3><p>위에서 떨어지는 뜻이 바닥에 닿기 전에 맞는 영어 단어를 누릅니다. 갈수록 빨라지는 아케이드 게임이에요.</p></div>
+  </div>
+
+  <div class="card" data-choice="h" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>문장 속 단어</span><span>⭐ 2/8</span></div>
+      <div class="sent">🔊 I was so <span class="blank"></span> that I fell asleep on the bus.</div>
+      <div class="small">(나는 너무 피곤해서 버스에서 잠들었다)</div>
+      <div class="btn">hungry</div><div class="btn" style="border-color:#58cc02;background:#e9f9d9">tired ✓</div><div class="btn">angry</div>
+    </div></div>
+    <div class="card-body"><h3>H. 문장 빈칸</h3><p>예문 속 빈칸에 맞는 단어를 고릅니다. 단어를 문장 안에서 익히게 되고, 나중에 "문장 만들기"로 이어져요.</p></div>
+  </div>
+
+  <div class="card" data-choice="i" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>🐉 주간 보스</span><span>⏱ 1:30</span></div>
+      <div class="boss">🐲</div>
+      <div class="hp"><i style="width:45%"></i></div><div class="small">보스 HP 45% · 내가 틀린 단어로만 공격!</div>
+      <div class="q" style="font-size:20px">🔊 through</div>
+      <div class="row"><div class="btn">~을 통해</div><div class="btn">생각하다</div></div>
+      <div class="row"><div class="btn">던지다</div><div class="btn">비록</div></div>
+    </div></div>
+    <div class="card-body"><h3>I. 오답 보스전</h3><p>이번 주에 틀렸던 단어만 모아 보스를 공격합니다. 맞히면 데미지가 들어가고, 이기면 보물상자를 받아요. 주말 이벤트용이에요.</p></div>
+  </div>
+</div>

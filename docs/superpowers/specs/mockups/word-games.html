@@ -1,0 +1,64 @@
+<style>
+.phone{width:220px;height:400px;margin:0 auto;border:3px solid #333;border-radius:26px;padding:14px 12px;background:#fffdf7;font-family:sans-serif;display:flex;flex-direction:column;gap:8px;color:#222}
+.top{display:flex;justify-content:space-between;font-size:12px;color:#666}
+.bar{height:8px;background:#eee;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#58cc02}
+.q{font-size:26px;font-weight:bold;text-align:center;margin:10px 0 4px}
+.small{font-size:12px;text-align:center;color:#777}
+.btn{border:2px solid #ddd;border-bottom-width:4px;border-radius:12px;padding:9px;text-align:center;font-size:14px;background:#fff}
+.btn.ok{border-color:#58cc02;background:#e9f9d9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tile{display:inline-block;width:30px;height:34px;line-height:34px;text-align:center;border:2px solid #ccc;border-bottom-width:4px;border-radius:8px;margin:2px;font-weight:bold;background:#fff}
+.slot{display:inline-block;width:30px;height:34px;border-bottom:3px solid #999;margin:2px;text-align:center;line-height:34px;font-weight:bold}
+.timer{font-size:30px;font-weight:bold;text-align:center;color:#ff4b4b}
+.ox{display:flex;gap:10px;justify-content:center}.ox div{width:80px;height:80px;border-radius:50%;font-size:40px;line-height:80px;text-align:center;font-weight:bold;color:#fff}
+</style>
+
+<h2>어떤 단어 게임이 아이에게 재밌을까요?</h2>
+<p class="subtitle">모두 한 판에 1~2분짜리예요. 마음에 드는 걸 여러 개 골라 주세요. 빠졌으면 하는 것, 추가했으면 하는 것은 채팅으로 알려 주세요.</p>
+
+<div class="cards" data-multiselect>
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>🔥 5일</span><span>⭐ 3/10</span></div>
+      <div class="bar"><i style="width:30%"></i></div>
+      <div class="q">🔊 apple</div><div class="small">뜻을 골라요</div>
+      <div class="btn">바나나</div><div class="btn ok">사과 ✓</div><div class="btn">포도</div><div class="btn">딸기</div>
+    </div></div>
+    <div class="card-body"><h3>A. 뜻 고르기</h3><p>단어와 발음이 나오면 4개 중에 뜻을 고릅니다. 반대로 한글 뜻을 보고 영어를 고르는 문제도 섞을 수 있어요. 기본 모드예요.</p></div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>⏱ 0:24</span><span>짝 3/6</span></div>
+      <div class="small" style="margin-top:8px">영어와 뜻을 짝지어요</div>
+      <div class="grid">
+        <div class="btn">river</div><div class="btn ok">학교</div>
+        <div class="btn ok">school</div><div class="btn">강</div>
+        <div class="btn">brave</div><div class="btn">용감한</div>
+        <div class="btn">quiet</div><div class="btn">조용한</div>
+        <div class="btn">heavy</div><div class="btn">무거운</div>
+      </div>
+    </div></div>
+    <div class="card-body"><h3>B. 짝맞추기</h3><p>섞여 있는 영어와 뜻을 빠르게 짝짓습니다. 시간 기록이 남아서 "내 기록 깨기"를 할 수 있어요.</p></div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="top"><span>🔥 5일</span><span>⭐ 6/10</span></div>
+      <div class="bar"><i style="width:60%"></i></div>
+      <div class="q" style="font-size:20px">🔊 친구</div><div class="small">철자를 완성해요</div>
+      <div style="text-align:center;margin:10px 0"><span class="slot">f</span><span class="slot">r</span><span class="slot">i</span><span class="slot"></span><span class="slot"></span><span class="slot"></span></div>
+      <div style="text-align:center"><span class="tile">n</span><span class="tile">d</span><span class="tile">e</span><span class="tile">a</span></div>
+    </div></div>
+    <div class="card-body"><h3>C. 철자 맞추기</h3><p>뜻과 발음을 듣고 글자 타일을 눌러 단어를 완성합니다. 손으로 쓰는 시험 대비용이에요.</p></div>
+  </div>
+
+  <div class="card" data-choice="d" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phone">
+      <div class="timer">0:42</div><div class="small">연속 정답 x7 🔥</div>
+      <div class="q" style="font-size:22px">library</div><div class="q" style="font-size:20px;color:#1cb0f6">= 도서관 ?</div>
+      <div class="ox"><div style="background:#58cc02">O</div><div style="background:#ff4b4b">X</div></div>
+    </div></div>
+    <div class="card-body"><h3>D. 60초 스피드 O/X</h3><p>60초 동안 맞는지 틀린지 최대한 많이 맞힙니다. 연속으로 맞히면 점수 보너스가 붙어요. 이벤트용으로도 좋아요.</p></div>
+  </div>
+</div>
