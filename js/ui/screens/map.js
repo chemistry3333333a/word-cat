@@ -1,21 +1,20 @@
 import { app } from '../../app.js';
 import { h, toast } from '../dom.js';
 import { go } from '../router.js';
-import { drawAvatar } from '../avatar-svg.js';
 import { buildMap } from '../../core/map.js';
 import { nodeLabel } from '../../core/map-topics.js';
 import { findStop, stopGroup, openMapChest } from '../../core/map-stops.js';
 import { dayProgress, currentStreak } from '../../core/goals.js';
 import { hasEnglishVoice } from '../tts.js';
 import { sfx } from '../sfx.js';
-import { partyOverlay, chestArtBig } from '../cheers.js';
+import { chestOverlay } from '../cheers.js';
+import { placeCat } from '../map-view.js';
 import { clear as clearFx } from '../fx.js';
-import { SCENES, zoneSvg, catPos, sceneHeight, CAT, FLAME } from '../map-art.js';
+import { SCENES, BOSS_NAMES, zoneSvg, FLAME } from '../map-art.js';
 
 const STOP_GAME = {
   listen: ['듣기 게임', 'ear'], build: ['문장 만들기', 'blocks'], speed: ['스피드 게임', 'bolt'], spell: ['철자 게임', 'pencil'], quiz: ['퀴즈', 'star'],
 };
-const BOSS_NAMES = ['숲의 아기 용', '바다의 아기 용', '사막의 아기 용', '벚꽃 아기 용', '설산의 아기 용'];
 
 // 지난번에 본 현재 칸. 한 칸 나아갔으면 캐릭터가 걸어간다(앱을 켜 둔 동안만 기억)
 let lastSeen = null;
@@ -54,25 +53,6 @@ export function mapScreen(el) {
     goalRow, sheet);
   el.append(screen);
 
-  function placeCat(zone, from) {
-    const H = sceneHeight(zone.slots.length), slotOf = id => zone.slots.findIndex(n => !n.type && n.id === id);
-    const i = slotOf(here);
-    if (i < 0) return;
-    const holder = scroll.querySelector('.mp-cat');
-    const ch = state.profile.character;
-    const art = drawAvatar(ch, state.avatar.equipped[ch], CAT);
-    const bob = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    bob.setAttribute('class', 'mp-bob');
-    bob.append(art);
-    holder.append(bob);
-    const tf = k => { const [x, y] = catPos(k, H); return `translate(${x}px, ${y}px)`; };
-    holder.style.transform = tf(i);
-    const j = from === null ? -1 : slotOf(from);
-    if (j >= 0 && j < i && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      holder.animate([{ transform: tf(j) }, { transform: tf(i) }], { duration: 1100, delay: 350, fill: 'backwards', easing: 'ease-in-out' });
-    }
-  }
-
   function showZone(i, from = null) {
     if (i < 0 || i >= map.zones.length) return;
     zi = i;
@@ -97,7 +77,8 @@ export function mapScreen(el) {
     seg.replaceChildren(...zone.nodes.map(n => h('i', { class: n.status === 'done' ? 'on' : '' })));
     prev.disabled = i === 0;
     next.disabled = i === map.zones.length - 1;
-    placeCat(zone, from);
+    const slotOf = id => zone.slots.findIndex(n => !n.type && n.id === id);
+    placeCat(scroll, zone.slots.length, slotOf(here), from === null ? -1 : slotOf(from));
     select(i === homeZone ? here : zone.nodes[0].id);
     const target = scroll.querySelector(`[data-node="${selected}"]`).getBoundingClientRect();
     scroll.scrollTop += target.top + target.height / 2 - innerHeight * 0.45;
@@ -133,11 +114,7 @@ export function mapScreen(el) {
     showZone(zi);
     scroll.scrollTop = top;
     selectStop(s.key);
-    partyOverlay({
-      art: r.item ? h('div', { class: 'party-art party-emoji' }, r.item.icon) : chestArtBig(),
-      title: r.item ? `${r.item.name} 아이템을 얻었어!` : `별 ${r.stars}개를 얻었어!`,
-      text: r.item ? '내 캐릭터에서 입어 볼 수 있어' : '별을 모아 꾸미기 아이템을 사 봐',
-    });
+    chestOverlay(r);
   }
 
   function select(id) {

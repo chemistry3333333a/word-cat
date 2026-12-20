@@ -5,6 +5,7 @@ import { onboardingScreen } from './ui/screens/onboarding.js';
 import { homeScreen } from './ui/screens/home.js';
 import { gameListScreen } from './ui/screens/gamelist.js';
 import { mapScreen } from './ui/screens/map.js';
+import { gameMapScreen } from './ui/screens/gamemap.js';
 import { playScreen } from './ui/screens/play.js';
 import { resultScreen } from './ui/screens/result.js';
 import { avatarScreen } from './ui/screens/avatar.js';
@@ -20,6 +21,7 @@ const routes = {
   home: gated(homeScreen),
   games: gated(gameListScreen),
   map: gated(mapScreen),
+  gamemap: gated(gameMapScreen),
   'play/:id': gated(playScreen),
   result: gated(resultScreen),
   avatar: gated(avatarScreen),

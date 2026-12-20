@@ -81,6 +81,11 @@ export function finishStop(state, stop, { stars = 1, win = true } = {}) {
 export function openMapChest(state, stop, rng = Math.random) {
   if (stop?.type !== 'chest' || stop.status !== 'open' || records(state)[stop.key]) return null;
   records(state)[stop.key] = { stars: 0 };
+  return grantMapChest(state, rng);
+}
+
+// 꾸미기 아이템 또는 별
+export function grantMapChest(state, rng = Math.random) {
   const ch = state.profile.character, owned = ensureAvatar(state).owned[ch] || [];
   const items = itemsFor(ch).filter(i => !owned.includes(i.id) && i.unlockLevel <= currentLevel(state));
   if (items.length && rng() < ITEM_CHANCE) {

@@ -61,3 +61,10 @@ export function partyOverlay({ art, title, text, onClose }) {
 }
 
 export const avatarOf = (state, size) => drawAvatar(state.profile.character, state.avatar.equipped[state.profile.character], size);
+
+// 지도의 보물상자를 열었을 때
+export const chestOverlay = r => partyOverlay({
+  art: r.item ? h('div', { class: 'party-art party-emoji' }, r.item.icon) : chestArtBig(),
+  title: r.item ? `${r.item.name} 아이템을 얻었어!` : `별 ${r.stars}개를 얻었어!`,
+  text: r.item ? '내 캐릭터에서 입어 볼 수 있어' : '별을 모아 꾸미기 아이템을 사 봐',
+});

@@ -63,6 +63,8 @@ const spread = fn => SPOTS.map(([l, x, y, s], i) => [l, at(x, y, s, fn(l, i))]);
 const GREEN = [['#8fc096', '#7db087'], ['#6fae80', '#5e9d71'], ['#5ba676', '#4c9567'], ['#4f9a6b', '#40885b'], ['#3c8459', '#2f734b'], ['#2d7049', '#225f3d'], ['#26643f', '#1c5434']];
 const starsBg = [[40, 120], [92, 150], [140, 112], [206, 140], [306, 178], [26, 176], [120, 186], [318, 116], [224, 92], [70, 84]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.600 : 2.400}" fill="#fff" opacity="${i % 2 ? .7 : 1}"/>`).join('');
 
+export const BOSS_NAMES = ['숲의 아기 용', '바다의 아기 용', '사막의 아기 용', '벚꽃 아기 용', '설산의 아기 용'];
+
 export const SCENES = [
   { name: '초록 숲', accent: '#2f8f63', cur: ['#4fc08a', '#237a52'], shade: '#0f3d2c', sky: ['#f6e7c8', '#dcebd0'], road: ['#f8ecd2', '#d3b98a'], lock: ['#7fa692', '#62887a'],
     far: `<circle cx="262" cy="146" r="30" fill="#fff6dd"/>${cloud(70, 150, .8)}`, layers: ['#bfdcbc', '#a2cda6', '#84bb8f', '#67a87a', '#4c9267', '#3e8259', '#2f704b'], amp: 17,
@@ -90,12 +92,13 @@ function layer(y, amp, phase, color, H) {
 
 const starShape = (x, y, r, fill) => `<path fill="${fill}" stroke="${fill}" stroke-width="1.500" stroke-linejoin="round" d="${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; return `${i ? 'L' : 'M'}${(x + Math.cos(a) * q).toFixed(1)},${(y + Math.sin(a) * q).toFixed(1)}`; }).join('')}z"/>`;
 
-// n = { id, status, stars, ratio, icon }. 읽어 줄 이름(aria-label)은 화면 쪽에서 붙인다
+// n = { id, status, stars, ratio, icon, name? }. name이 있으면(게임 지도) 잠긴 칸도 제 그림과 이름을 보여 준다. 읽어 줄 이름(aria-label)은 화면 쪽에서 붙인다
 function medal(n, i, sc, H) {
   const [x, y] = nodePos(i, H), cur = n.status === 'cur', lock = n.status === 'lock';
   const r = cur ? 31 : 26, k = r / 17 * .72;
-  const icon = lock ? 'lock' : n.icon;
-  const glyph = `<g transform="translate(${x - 12 * k},${y - 12 * k}) scale(${k})" fill="#fff">${ICONS[icon]}</g>`;
+  const icon = lock && !n.name ? 'lock' : n.icon;
+  const glyph = `<g transform="translate(${x - 12 * k},${y - 12 * k}) scale(${k})" fill="#fff"${lock && n.name ? ' opacity=".75"' : ''}>${ICONS[icon] || GAME_ICONS[icon]}</g>`;
+  const label = n.name ? `<text class="mp-name" x="${x}" y="${y + (cur ? 56 : n.status === 'done' ? 56 : 43)}" text-anchor="middle" stroke="${sc.shade}">${n.name}</text>` : '';
   let body;
   if (lock) body = `<circle cx="${x}" cy="${y + 4}" r="${r}" fill="${sc.lock[1]}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${sc.lock[0]}"/><circle cx="${x}" cy="${y}" r="${r - 4}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.500"/>${glyph}`;
   else if (cur) {
@@ -104,7 +107,7 @@ function medal(n, i, sc, H) {
       <circle cx="${x}" cy="${y}" r="${R - 1}" fill="none" stroke="#dfe5e6" stroke-width="5"/>${n.ratio ? `<circle cx="${x}" cy="${y}" r="${R - 1}" fill="none" stroke="${sc.accent}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * n.ratio).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/>` : ''}
       <circle cx="${x}" cy="${y}" r="${r - 1}" fill="url(#mp-cur)"/>${glyph}`;
   } else body = `<circle cx="${x}" cy="${y + 8}" r="${r}" fill="${sc.shade}" opacity=".2"/><circle cx="${x}" cy="${y + 5}" r="${r}" fill="#b97a10"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#mp-gold)"/><circle cx="${x}" cy="${y}" r="${r - 4.500}" fill="none" stroke="#fff3c9" stroke-width="1.800" opacity=".9"/>${glyph}${pill(x, y + r - 3, n.stars)}`;
-  return `<g class="mp-node" data-node="${n.id}" role="button" tabindex="0"><circle class="mp-focus" cx="${x}" cy="${y}" r="${r + 12}" fill="transparent"/>${body}</g>`;
+  return `<g class="mp-node" data-node="${n.id}" role="button" tabindex="0"><circle class="mp-focus" cx="${x}" cy="${y}" r="${r + 12}" fill="transparent"/>${body}${label}</g>`;
 }
 
 const pill = (x, y, stars) => `<rect x="${x - 27}" y="${y}" width="54" height="20" rx="10" fill="#fff" filter="url(#mp-soft)"/>${[0, 1, 2].map(j => starShape(x - 15 + j * 15, y + 10.500, 5.200, j < stars ? '#eda71c' : '#d5d9d6')).join('')}`;

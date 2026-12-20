@@ -14,19 +14,20 @@ export function resultScreen(el) {
   const r = app.lastResult;
   if (!r) { setTimeout(() => go('#home', { replace: true }), 0); return; }
   app.lastResult = null; // 뒤로 가기로 다시 열려도 축하 화면이 반복되지 않게
-  const { result, outcome, gameId, words, fromMap, zoneClear, mapBossWin } = r;
+  const { result, outcome, gameId, words, back, passed, zoneClear, mapBossWin } = r;
   const byKey = new Map(words.map(w => [w.key, w]));
   const wrongKeys = [...new Set(result.answers.filter(a => a.kind === 'answer' && !a.correct).map(a => a.key))];
   const wrong = wrongKeys.map(k => byKey.get(k)).filter(Boolean);
   const lv = levelFromXp(app.state.stats.xp);
   const voice = hasEnglishVoice();
 
-  const { scene } = currentScene();
+  const scene = r.scene ?? currentScene().scene;
 
   const overlays = [];
   if (outcome.levelUp) overlays.push([medalArt({ text: lv.level }), `레벨 업! Lv.${lv.level}`, '새 꾸미기 아이템을 확인해 봐!', 'levelup']);
   if (outcome.goal?.justMet) overlays.push([medalArt({ icon: 'star' }), '오늘 목표 달성!', outcome.goal.chest ? '7일 연속! 보물상자를 받았어' : `연속 ${app.state.stats.streak}일째! 내일도 만나자`, 'win']);
   if (zoneClear) overlays.push([medalArt({ icon: 'trophy' }), '구역 완료!', '이 구역을 정복했어. 정말 멋져!', 'win']);
+  if (passed?.zoneUp) overlays.push([medalArt({ text: passed.zone + 2 }), `${passed.zone + 2}단계로 올라갔어!`, `${passed.zone + 1}단계의 게임을 모두 깼어. 정말 멋져!`, 'levelup']);
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const showNext = () => {
@@ -41,7 +42,8 @@ export function resultScreen(el) {
   const leave = hash => () => (overlays.length ? showNext() : go(hash, { replace: true }));
 
   const won = [1, 2, 3].map(i => h('span', { html: `${iconSvg('star').replace('<svg', '<svg class="slot-star"').replace(' fill="#fff"', '')}${i <= outcome.stars ? iconSvg('star').replace('<svg', '<svg class="won"').replace(' fill="#fff"', '') : ''}` }));
-  const news = [result.newBest && '신기록!', result.bossWin && '보스 처치! 보물상자를 받았어!', mapBossWin && '구역 보스를 물리쳤어!'].filter(Boolean);
+  const retry = passed && !passed.cleared && !passed.replay;
+  const news = [result.newBest && '신기록!', result.bossWin && '보스 처치! 보물상자를 받았어!', mapBossWin && '보스를 물리쳤어!', passed?.first && !passed.boss && '통과! 다음 게임이 열렸어'].concat(retry ? (passed.boss ? '아깝다! 보스를 다시 만나러 가 볼까?' : `별 ${passed.need}개를 받으면 통과야. 다시 해 볼까?`) : []).filter(Boolean);
   const xpEl = h('span', {}, '+0 XP');
   const finishNow = () => {
     won.forEach(s => s.querySelector('.won')?.classList.add('in'));
@@ -63,8 +65,9 @@ export function resultScreen(el) {
         h('b', {}, w.en), h('span', { class: 'muted grow' }, w.ko.join(', '))))) : null,
     h('div', { class: 'spacer' }),
     h('div', { class: 'result-acts' },
-      h('button', { class: 'home-plain', onclick: leave('#home') }, '홈으로'),
-      fromMap ? h('button', { class: 'home-start', onclick: leave('#map') }, '지도로')
+      retry ? h('button', { class: 'home-plain', onclick: leave(back) }, '지도로') : h('button', { class: 'home-plain', onclick: leave('#home') }, '홈으로'),
+      retry ? h('button', { class: 'home-start', onclick: leave(`#play/level?z=${passed.zone}&g=${gameId}`) }, '다시 도전')
+        : back ? h('button', { class: 'home-start', onclick: leave(back) }, '지도로')
         : h('button', { class: 'home-start', onclick: leave(`#play/${app.lastPlay || gameId}`) }, '한 판 더'))));
 
   // 별이 하나씩 쿵쿵 박히고 → 잔치 → (있으면) 레벨 업·목표 달성

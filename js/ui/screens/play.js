@@ -4,13 +4,14 @@ import { go } from '../router.js';
 import { GAMES, gameAvailability, buildRound, pickGame, quickStartGame } from '../../core/games.js';
 import { buildMap, pickNodeGame, buildNodeRound } from '../../core/map.js';
 import { findStop, pickStopGame, buildStopRound, finishStop } from '../../core/map-stops.js';
+import { buildGameMap, findLevel, levelReady, buildLevelRound, finishLevel, needStars } from '../../core/game-map.js';
 import { applyRound } from '../../core/rewards.js';
 import { GAME_MODULES } from '../../games/index.js';
 import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
 import { currentScene, sceneBackdrop } from '../scene.js';
-import { gameIconSvg } from '../map-art.js';
+import { SCENES, gameIconSvg } from '../map-art.js';
 import { cheeringSfx, avatarOf } from '../cheers.js';
 
 // 카드가 화면을 크게 쓰는 게임은 풍경 위에 바로, 나머지는 흰 종이 위에 놓는다
@@ -36,20 +37,26 @@ export function playScreen(el, params, query = {}) {
   const map = fromMap ? buildMap(app.state, app.basicIndex) : null;
   const node = routeId === 'node' ? map.nodes[Number(query.n)] : null;
   const stop = routeId === 'stop' ? findStop(map, query.k) : null;
-  const back = fromMap ? '#map' : '#home';
-  const gameId = routeId === 'stop' ? pickStopGame(stop, app.state, { hasVoice: hasEnglishVoice() }) : fromMap ? pickNodeGame(node, app.state, query.m, { hasVoice: hasEnglishVoice() }) : resolveGame(routeId);
+  // 게임 지도: #play/level?z=단계&g=게임
+  const level = routeId === 'level' ? findLevel(buildGameMap(app.state), Number(query.z), query.g) : null;
+  const back = fromMap ? '#map' : routeId === 'level' ? '#gamemap' : '#home';
+  const gameId = routeId === 'level'
+    ? (level && level.status !== 'lock' && levelReady(level.key, app.state, app.basicIndex, app.today(), { hasVoice: hasEnglishVoice() }).ok ? level.key : null)
+    : routeId === 'stop' ? pickStopGame(stop, app.state, { hasVoice: hasEnglishVoice() }) : fromMap ? pickNodeGame(node, app.state, query.m, { hasVoice: hasEnglishVoice() }) : resolveGame(routeId);
   if (!gameId || !GAMES[gameId]) {
     toast(routeId === 'quick' ? '지금 할 수 있는 게임이 없어. 단어장을 확인해 줘!' : '지금은 이 게임을 할 수 없어');
     setTimeout(() => go(back, { replace: true }), 0);
     return;
   }
-  const round = stop
+  const round = level
+    ? buildLevelRound(gameId, level.zone, app.state, app.basicIndex, app.today())
+    : stop
     ? buildStopRound(gameId, stop, app.state, app.basicIndex, app.today())
     : fromMap
     ? buildNodeRound(gameId, node, app.state, app.basicIndex, app.today())
     : buildRound(gameId, app.state, app.basicIndex, app.today());
   const loose = LOOSE.includes(gameId);
-  const { scene } = currentScene();
+  const scene = level ? level.zone % SCENES.length : currentScene().scene;
   const holder = h('div', { class: `screen play g-${GAMES[gameId].group}${loose ? ' loose' : ''}` });
   el.append(sceneBackdrop(scene), holder);
 
@@ -66,12 +73,13 @@ export function playScreen(el, params, query = {}) {
     const today = app.today();
     // 구역 보스는 주말 보스와 별개라 주간 보상에 섞이지 않게 떼어 둔다
     const win = !!result.bossWin;
-    if (stop) result.bossWin = false;
+    if (stop || level) result.bossWin = false;
     const outcome = applyRound(app.state, result, today, app.basicIndex);
     const firstClear = stop ? finishStop(app.state, stop, { stars: outcome.stars, win }) : false;
+    const passed = level ? { ...finishLevel(app.state, level.zone, level.key, { stars: outcome.stars, win }), zone: level.zone, boss: level.boss, need: needStars(level.zone), replay: level.status === 'done' } : null;
     app.save();
-    app.lastResult = { result, outcome, gameId, words: round.words, fromMap, zoneClear: firstClear && stop.type === 'boss', mapBossWin: stop?.type === 'boss' && win };
-    if (!fromMap) app.lastPlay = routeId;
+    app.lastResult = { result, outcome, gameId, words: round.words, scene, back: back === '#home' ? null : back, passed, zoneClear: firstClear && stop.type === 'boss', mapBossWin: (stop?.type === 'boss' || !!level) && win };
+    if (back === '#home') app.lastPlay = routeId;
     go('#result', { replace: true });
   };
 

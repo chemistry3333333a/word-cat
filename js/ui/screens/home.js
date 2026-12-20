@@ -3,13 +3,14 @@ import { h } from '../dom.js';
 import { go } from '../router.js';
 import { dayProgress, currentStreak } from '../../core/goals.js';
 import { levelFromXp, activeEvents, openChest } from '../../core/rewards.js';
-import { GROUPS } from '../../core/games.js';
+import { GAMES, GROUPS } from '../../core/games.js';
+import { buildGameMap } from '../../core/game-map.js';
 import { nodeLabel } from '../../core/map-topics.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
 import { partyOverlay, chestArtBig, avatarOf } from '../cheers.js';
 import { currentScene, scenePage } from '../scene.js';
-import { SCENES, iconSvg, chestSvg, bossSvg, FLAME, GROUP_ICON } from '../map-art.js';
+import { SCENES, iconSvg, gameIconSvg, chestSvg, bossSvg, FLAME, GROUP_ICON } from '../map-art.js';
 import { backupDue } from '../../core/stats.js';
 
 export function availableStars(state) {
@@ -35,6 +36,16 @@ function mapCard(state, map, zone) {
       h('span', { class: 'home-map-row' }, h('b', {}, '단어 지도'), h('small', {}, `${SCENES[zone.index % SCENES.length].name} ${zone.done} / ${zone.nodes.length}칸`)),
       h('span', { class: 'map-seg' }, zone.nodes.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
       h('small', {}, n ? `지금 ${n.no}번 칸 · ${nodeLabel(n, state.settings.activeListId === 'basic').title}` : '모든 칸을 끝냈어!')));
+}
+
+function gameMapCard(state) {
+  const map = buildGameMap(state), zone = map.zones[map.zone], g = GAMES[map.current.key];
+  return h('button', { class: 'home-panel home-map', onclick: () => go('#gamemap') },
+    h('span', { class: `home-medal g-${g.group}`, html: gameIconSvg(g.id) }),
+    h('span', { class: 'grow' },
+      h('span', { class: 'home-map-row' }, h('b', {}, '게임 지도'), h('small', {}, `${map.zone + 1}단계 ${zone.done} / ${zone.levels.length}`)),
+      h('span', { class: 'map-seg' }, zone.levels.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
+      h('small', {}, `지금 할 게임 · ${map.current.boss ? '보스전' : g.name}`)));
 }
 
 export function homeScreen(el) {
@@ -73,6 +84,7 @@ export function homeScreen(el) {
     h('button', { class: 'home-start', onclick: () => go('#play/quick') }, '바로 시작'),
     notes,
     mapCard(state, map, zone),
+    gameMapCard(state),
     h('div', { class: 'home-panel home-games' },
       h('div', { class: 'home-grid' }, GROUPS.map(g => h('button', { class: `home-group g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'home-medal', html: iconSvg(GROUP_ICON[g.id]) }), g.name))),
       h('button', { class: 'home-all', onclick: () => go('#games') }, '모든 게임 보기'))));
