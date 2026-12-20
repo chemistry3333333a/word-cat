@@ -92,7 +92,14 @@
 }
 .lb-placeholder { color: var(--muted); font-size: 14px; margin: auto; }
 .lb-pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.lb-tile { font-size: 18px; padding: 10px 12px; border-radius: 12px; }
+.lb-tile { font-size: 18px; padding: 10px 12px; border-radius: 12px; touch-action: none; }
+.lb-answer { position: relative; }
+.lb-ghost { position: fixed; z-index: 15; margin: 0; text-align: center; pointer-events: none; white-space: nowrap; }
+.play .lb-ghost { border-color: var(--g); box-shadow: 0 14px 24px rgba(20, 40, 35, .35); }
+.lb-gap { border-radius: 14px; border: 2px dashed var(--g); background: var(--g-l); }
+.lb-lifted { position: absolute; opacity: 0; pointer-events: none; }
+.lb-away { visibility: hidden; }
+.lb-answer:has(.lb-gap) .lb-placeholder { display: none; }
 .lb-tile.in { background: var(--g-l, #dcfaf5); border-color: var(--g, #14b8a6); }
 .lb-tile.used { display: none; }
 .lb-correct { font-size: 16px; color: var(--red-d); }
