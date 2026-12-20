@@ -115,3 +115,23 @@
 .gm-boss small { display: block; opacity: .85; font-size: 12px; }
 .gm-boss-ic { font-size: 28px; line-height: 1; }
 .gm-boss-win { flex: none; padding: 3px 10px; border-radius: 12px; background: rgba(255,255,255,.2); font-weight: 900; opacity: 1 !important; }
+/* 오늘 복습 카드: 복습할 단어가 있으면 주황 테두리 */
+.home-due.hot { box-shadow: 0 0 0 3px #f2a33a inset, 0 4px 0 rgba(0,0,0,.08); }
+.home-due.hot .home-medal { background: #f0722c; }
+/* 소리 내어 읽기 녹음 */
+.ra-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ra-btn { padding: 6px 10px; border: 0; border-radius: 12px; background: var(--line, #eee); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.ra-btn:disabled { opacity: .45; cursor: default; }
+.ra-btn.ra-rec { background: #ffe5e6; color: #c2363b; }
+.ra-btn.ra-rec.on { background: #e5484d; color: #fff; animation: ra-pulse 1s ease-in-out infinite alternate; }
+@keyframes ra-pulse { to { box-shadow: 0 0 0 6px rgba(229,72,77,.25); } }
+@media (prefers-reduced-motion: reduce) { .ra-btn.ra-rec.on { animation: none; } }
+/* 오답 노트 */
+.nt-list { display: flex; flex-direction: column; gap: 8px; }
+.nt-item { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 14px; background: var(--g-l, #f4f6f8); }
+.nt-ex { padding: 0; border: 0; background: none; font: inherit; font-size: 16px; text-align: left; color: inherit; cursor: pointer; }
+.nt-word { padding: 0 3px; border-radius: 4px; background: #ffe08a; color: inherit; }
+.nt-meaning { color: var(--g-d, #555); font-weight: 700; }
+.gm-ex-wrap .gm-ex { width: 100%; }
+.gm-ex-wrap .ra-bar { margin: 4px 0 2px; }
+.gm-card { max-height: 86vh; overflow-y: auto; }

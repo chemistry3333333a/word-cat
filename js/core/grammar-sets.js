@@ -35,6 +35,8 @@ export const grammarBossWins = (state, gameId) => state.stats.grammarBoss?.[game
 // 틀린 답에 맞춘 냥이 한마디(문법 퀴즈·보스전)
 const SET_OF = { X: MODAL, QW: WH_SET, QP: PREP_SET, ...GRAMMAR_BOSSES };
 export const grammarMixUp = (gameId, q, picked) => SET_OF[gameId]?.mixUp(q, picked) || '';
+// 오답 노트에서 '다시 풀기': 그 묶음에서 틀린 문장만으로 퀴즈
+export const grammarNotesRound = (gameId, state, n, rng) => SET_OF[gameId]?.notesRound(state, n, rng) || null;
 
 // 부모님 기록: 세 묶음을 통틀어 가장 많이 틀리는 뜻
 export const weakGrammar = (state, n = 5) => GRAMMAR_SETS.flatMap(g => g.set.weak(state)).sort((a, b) => a.rate - b.rate || b.wrong - a.wrong).slice(0, n);

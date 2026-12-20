@@ -135,6 +135,9 @@ export function makeGrammar({ name, label, topics, wrong, decoys: decoyWords }) 
 
   return {
     name, label, topics, ITEMS, record, pick, fillOptions, meaningOptions, questions, decoys, buildWords, seen, mastery, weak, mixUp,
+    // 오답 노트: 마지막에 틀린 문장들, 그 문장만으로 다시 푸는 퀴즈
+    missed: state => ITEMS.filter(x => recordOf(state, x.key)?.missed),
+    notesRound: (state, n, rng = Math.random) => questions(shuffle(ITEMS.filter(x => recordOf(state, x.key)?.missed), rng).slice(0, n), rng),
     // 보스전: 배우기 카드 없이 여러 뜻을 섞어서
     bossRound: (state, n, rng) => questions(pick(state, n, rng), rng),
     quizRound: (state, n, rng) => withIntro(state, questions(pick(state, n, rng), rng)),

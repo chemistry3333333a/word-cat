@@ -9,6 +9,7 @@ import { gameMapScreen } from './ui/screens/gamemap.js';
 import { verbMapScreen } from './ui/screens/verbmap.js';
 import { verbPlayScreen } from './ui/screens/verbplay.js';
 import { grammarScreen } from './ui/screens/grammar.js';
+import { notesScreen } from './ui/screens/notes.js';
 import { playScreen } from './ui/screens/play.js';
 import { resultScreen } from './ui/screens/result.js';
 import { avatarScreen } from './ui/screens/avatar.js';
@@ -27,6 +28,7 @@ const routes = {
   gamemap: gated(gameMapScreen),
   verbmap: gated(verbMapScreen),
   grammar: gated(grammarScreen),
+  notes: gated(notesScreen),
   'verb/:id': gated(verbPlayScreen),
   'play/:id': gated(playScreen),
   result: gated(resultScreen),

@@ -141,6 +141,14 @@ export function pickGame({ mode = 'random', group } = {}, availability, rng = Ma
   return ids.length ? ids[Math.floor(rng() * ids.length)] : null;
 }
 
+// 오늘 복습: 단어장 복습 게임 중 하나(복습일이 된 단어가 먼저 나온다)
+export const REVIEW_PLAY_GROUPS = ['quiz', 'speed', 'spell', 'listen', 'build'];
+export function reviewGame(state, basicIndex, today, rng = Math.random, opts = {}) {
+  const av = gameAvailability(state, basicIndex, today, opts);
+  const ids = Object.values(GAMES).filter(g => REVIEW_PLAY_GROUPS.includes(g.group) && !g.apart && av[g.id]?.ok).map(g => g.id);
+  return ids.length ? ids[Math.floor(rng() * ids.length)] : null;
+}
+
 export function quickStartGame(state, basicIndex, today, rng = Math.random, opts = {}) {
   const av = gameAvailability(state, basicIndex, today, opts);
   if (remainingNewCap(state, today) > 0) {

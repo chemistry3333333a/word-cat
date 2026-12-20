@@ -7,6 +7,7 @@
 //   done(result) — result = { gameId, answers:[{key, correct, kind:'answer'|'known'|'confused'|'fav', hint?}], seconds, score?, bossWin? }
 //   mount은 정리 함수(타이머·rAF·이벤트 해제)를 돌려준다.
 import { h, confirmDialog } from '../ui/dom.js';
+import { readAloud, stopReadAloud } from '../ui/read-aloud.js';
 
 // 상단 바: ✕(그만하기) + 진행 바 + 오른쪽 텍스트
 export function topBar(ctx, { right = '' } = {}) {
@@ -155,8 +156,8 @@ export function learnCard(body, ctx, w) {
       h('div', { class: 'lc-word' }, word),
       h('div', { class: 'lc-meaning' }, w.meaning),
       h('div', { class: 'lc-tip' }, w.tip),
-      h('div', { class: 'lc-ex' }, h('div', { class: 'qz-row' }, h('div', {}, before, h('b', {}, word), after), speakBtn(ctx, ex)), h('div', { class: 'qz-exko' }, exKo))),
-    h('button', { class: 'btn btn-primary lc-go', onclick: () => resolve() }, '알겠어! 문제 풀기'));
+      h('div', { class: 'lc-ex' }, h('div', { class: 'qz-row' }, h('div', {}, before, h('b', {}, word), after), speakBtn(ctx, ex)), h('div', { class: 'qz-exko' }, exKo), readAloud(ex)?.el || null)),
+    h('button', { class: 'btn btn-primary lc-go', onclick: () => { stopReadAloud(body); resolve(); } }, '알겠어! 문제 풀기'));
     ctx.say(ex);
   });
 }

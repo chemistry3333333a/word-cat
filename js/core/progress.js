@@ -1,4 +1,12 @@
-import { daysBetween } from './date.js';
+import { daysBetween, addDays } from './date.js';
+
+// 간격 반복: 배운 날 다음 날 → 맞히면 3일 → 7일 → 14일 → 30일 뒤에 다시. 틀리면 다시 1일부터
+//   progress.box = 지금 몇 번째 간격인지(0부터), progress.due = 다시 볼 날
+export const INTERVALS = [1, 3, 7, 14, 30];
+const schedule = (p, today, box) => { p.box = Math.max(0, Math.min(box, INTERVALS.length - 1)); p.due = addDays(today, INTERVALS[p.box]); };
+// 예전 기록(box·due 없음)은 마지막으로 본 다음 날을 복습일로 본다
+export const dueOf = p => p.due || (p.lastSeen && p.status !== 'new' ? addDays(p.lastSeen, 1) : null);
+export const isDue = (p, today) => !!p && p.status !== 'new' && !!dueOf(p) && dueOf(p) <= today;
 import { listWords, allStudiedWords, lookupWord, wordKey } from './words.js';
 
 export function emptyDay() {
@@ -21,6 +29,7 @@ export function getProgress(state, key) {
 function markLearned(p, day, key, today) {
   p.status = 'learning';
   p.learnedOn = today;
+  schedule(p, today, 0);
   if (!day.newKeys.includes(key)) day.newKeys.push(key);
 }
 
@@ -54,20 +63,35 @@ export function applyAnswer(state, answer, today, { isLearnGame = false } = {}) 
     }
   } else if (answer.correct) {
     p.right += 1;
+    // 복습일이 된 단어를 맞혀야 다음 간격으로(미리 맞힌 건 그대로)
+    if (isDue(p, today)) schedule(p, today, (p.box ?? 0) + 1);
     if (p.status === 'learning' && p.right - p.wrong >= 3) p.status = 'known';
     if (!isLearnGame && !day.reviewKeys.includes(key)) { day.reviewKeys.push(key); res.countedReview = true; }
   } else {
     p.wrong += 1;
     p.lastWrongOn = today;
     p.status = 'learning';
+    schedule(p, today, 0);
   }
   p.lastSeen = today;
   return res;
 }
 
+// 복습일이 된 단어가 언제나 먼저(오래 밀린 것일수록), 그다음은 많이 틀린 것·오래된 것
 export function reviewScore(p, today) {
   const age = p.lastSeen ? Math.min(Math.max(daysBetween(p.lastSeen, today), 0), 14) : 14;
-  return (p.wrong || 0) * 3 + (p.confused || 0) * 2 + age * 0.5 + (p.skipped ? 1 : 0);
+  const due = isDue(p, today) ? 100 + Math.min(daysBetween(dueOf(p), today), 30) : 0;
+  return due + (p.wrong || 0) * 3 + (p.confused || 0) * 2 + age * 0.5 + (p.skipped ? 1 : 0);
+}
+
+// 홈 카드: 오늘 복습할 단어(밀린 것 먼저)와 다음 복습 날
+export function dueSummary(state, basicIndex, today) {
+  const studied = reviewCandidates(state, basicIndex).filter(w => !isNew(state, w.key));
+  const due = studied.filter(w => isDue(state.progress[w.key], today))
+    .sort((a, b) => dueOf(state.progress[a.key]).localeCompare(dueOf(state.progress[b.key])));
+  const later = studied.map(w => dueOf(state.progress[w.key])).filter(d => d && d > today).sort();
+  const next = later[0] || null;
+  return { due, total: studied.length, next, nextCount: next ? later.filter(d => d === next).length : 0 };
 }
 
 const isNew = (state, key) => !state.progress[key] || state.progress[key].status === 'new';

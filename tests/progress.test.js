@@ -62,9 +62,11 @@ test('fav adds once', () => {
   applyAnswer(s, { key: 'w00', correct: true, kind: 'fav' }, T, learn); applyAnswer(s, { key: 'w00', correct: true, kind: 'fav' }, T, learn);
   assert.deepEqual(s.lists.fav.keys, ['w00']);
 });
-test('reviewScore weights wrong over age', () => {
-  assert.ok(reviewScore({ wrong: 2, confused: 0, lastSeen: T, skipped: false }, T) > reviewScore({ wrong: 0, confused: 0, lastSeen: '2026-12-06', skipped: false }, T));
-  assert.equal(reviewScore({ wrong: 0, confused: 0, lastSeen: '2026-01-01', skipped: false }, T), 7);
+test('reviewScore: words due for review come first, then wrong over age', () => {
+  const later = '2099-01-01';
+  assert.ok(reviewScore({ status: 'learning', wrong: 2, confused: 0, lastSeen: T, due: later, skipped: false }, T) > reviewScore({ status: 'learning', wrong: 0, confused: 0, lastSeen: '2026-12-06', due: later, skipped: false }, T));
+  assert.equal(reviewScore({ status: 'learning', wrong: 0, confused: 0, lastSeen: '2026-01-01', due: later, skipped: false }, T), 7);
+  assert.ok(reviewScore({ status: 'learning', wrong: 0, confused: 0, lastSeen: '2026-12-10', due: T, skipped: false }, T) > reviewScore({ status: 'learning', wrong: 9, confused: 0, lastSeen: T, due: later, skipped: false }, T));
 });
 test('pickNewWords respects newCap', () => {
   const s = fresh(); ensureDay(s, T).newKeys = Array(18).fill('x');
@@ -95,4 +97,39 @@ test('skipLearn list offers new words to review', () => {
   const s = fresh();
   s.lists.a = { id: 'a', name: 'A', skipLearn: true, keys: ['w05', 'w06'] }; s.settings.activeListId = 'a';
   assert.deepEqual(pickReviewWords(s, idx, 5, T).map(w => w.key).sort(), ['w05', 'w06']);
+});
+
+test('spaced repetition: learned → 1 day, right on the due day → 3, 7, 14, 30; wrong → back to 1', async () => {
+  const { isDue, dueOf, dueSummary } = await import('../js/core/progress.js');
+  const { addDays } = await import('../js/core/date.js');
+  const s = fresh();
+  const ans = (d, correct) => applyAnswer(s, { key: 'w00', correct, kind: 'answer' }, d);
+  ans(T, true);
+  const p = s.progress.w00;
+  assert.deepEqual([p.box, p.due], [0, addDays(T, 1)]);
+  assert.ok(!isDue(p, T));
+  ans(T, true); // 복습일 전에 맞혀도 그대로
+  assert.equal(p.due, addDays(T, 1));
+  let day = addDays(T, 1);
+  for (const gap of [3, 7, 14, 30, 30]) { assert.ok(isDue(p, day)); ans(day, true); assert.equal(p.due, addDays(day, gap)); day = p.due; }
+  ans(day, false);
+  assert.deepEqual([p.box, p.due], [0, addDays(day, 1)]);
+  // 예전 기록: 마지막으로 본 다음 날
+  assert.equal(dueOf({ status: 'learning', lastSeen: T }), addDays(T, 1));
+  assert.equal(dueOf({ status: 'new', lastSeen: null }), null);
+  // 홈 카드: 오늘 볼 단어와 다음 복습 날
+  s.settings.activeListId = 'basic';
+  applyAnswer(s, { key: 'w01', correct: true, kind: 'answer' }, T);
+  const sum = dueSummary(s, idx, addDays(T, 1));
+  assert.deepEqual(sum.due.map(w => w.key), ['w01']);
+  assert.equal(sum.next, addDays(day, 1));
+});
+
+test('due words come first in a review round', () => {
+  const s = fresh();
+  for (const k of ['w00', 'w01', 'w02']) applyAnswer(s, { key: k, correct: true, kind: 'answer' }, T);
+  s.progress.w01.wrong = 5; s.progress.w01.due = '2099-01-01';
+  s.progress.w02.due = T;
+  s.progress.w00.due = '2099-01-01';
+  assert.equal(pickReviewWords(s, idx, 3, T)[0].key, 'w02');
 });

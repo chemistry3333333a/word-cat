@@ -1,8 +1,8 @@
 import { app } from '../../app.js';
 import { h, toast, confirmDialog } from '../dom.js';
 import { go } from '../router.js';
-import { GAMES, gameAvailability, buildRound, pickGame, quickStartGame, recordApart } from '../../core/games.js';
-import { recordGrammarBoss } from '../../core/grammar-sets.js';
+import { GAMES, gameAvailability, buildRound, pickGame, quickStartGame, reviewGame, recordApart } from '../../core/games.js';
+import { recordGrammarBoss, grammarNotesRound } from '../../core/grammar-sets.js';
 import { buildMap, pickNodeGame, buildNodeRound } from '../../core/map.js';
 import { findStop, pickStopGame, buildStopRound, finishStop } from '../../core/map-stops.js';
 import { buildGameMap, findLevel, levelReady, buildLevelRound, finishLevel, needStars } from '../../core/game-map.js';
@@ -12,6 +12,7 @@ import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
 import { canListen, listenOnce } from '../stt.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
+import { stopReadAloud } from '../read-aloud.js';
 import { currentScene, sceneBackdrop } from '../scene.js';
 import { SCENES, BOSS_NAMES, stageScene, gameIconSvg } from '../map-art.js';
 import { cheeringSfx, avatarOf } from '../cheers.js';
@@ -24,6 +25,7 @@ function resolveGame(id) {
   const today = app.today();
   const opts = { hasVoice: hasEnglishVoice(), hasMic: canListen() };
   if (id === 'quick') return quickStartGame(state, basicIndex, today, Math.random, opts);
+  if (id === 'due') return reviewGame(state, basicIndex, today, Math.random, opts);
   const av = gameAvailability(state, basicIndex, today, opts);
   if (id === 'random') return pickGame({ mode: 'random' }, av);
   if (id.startsWith('group-')) return pickGame({ mode: 'group', group: id.slice(6) }, av);
@@ -42,7 +44,7 @@ export function playScreen(el, params, query = {}) {
   // 게임 지도: #play/level?z=단계&g=게임
   const level = routeId === 'level' ? findLevel(buildGameMap(app.state), Number(query.z), query.g) : null;
   // 문법 지도에서 시작한 판(?from=grammar)은 문법 지도로 돌아간다
-  const back = fromMap ? '#map' : routeId === 'level' ? '#gamemap' : query.from === 'grammar' ? '#grammar' : '#home';
+  const back = fromMap ? '#map' : routeId === 'level' ? '#gamemap' : query.from === 'grammar' ? '#grammar' : query.from === 'notes' ? '#notes' : '#home';
   const gameId = routeId === 'level'
     ? (level && level.status !== 'lock' && levelReady(level.key, app.state, app.basicIndex, app.today(), { hasVoice: hasEnglishVoice(), hasMic: canListen() }).ok ? level.key : null)
     : routeId === 'stop' ? pickStopGame(stop, app.state, { hasVoice: hasEnglishVoice() }) : fromMap ? pickNodeGame(node, app.state, query.m, { hasVoice: hasEnglishVoice() }) : resolveGame(routeId);
@@ -58,6 +60,11 @@ export function playScreen(el, params, query = {}) {
     : fromMap
     ? buildNodeRound(gameId, node, app.state, app.basicIndex, app.today())
     : buildRound(gameId, app.state, app.basicIndex, app.today());
+  // 오답 노트에서 '틀린 문장 다시 풀기': 그 묶음에서 틀린 문장만
+  if (query.notes) {
+    round.words = grammarNotesRound(gameId, app.state, GAMES[gameId].roundSize, Math.random) || [];
+    if (!round.words.length) { toast('다시 풀 문장이 없어!'); setTimeout(() => go(back, { replace: true }), 0); return; }
+  }
   const loose = LOOSE.includes(gameId);
   // 지도에서 왔으면 그 구역의 풍경과 보스로
   const zone = map?.zones.find(z => (stop ? z.stops.includes(stop) : z.nodes.includes(node)));
@@ -121,6 +128,7 @@ export function playScreen(el, params, query = {}) {
   return () => {
     finished = true;
     stopSpeaking();
+    stopReadAloud();
     clearFx();
     document.querySelectorAll('.feedback').forEach(x => x.remove());
     if (typeof cleanup === 'function') cleanup();

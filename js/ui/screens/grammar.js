@@ -5,6 +5,7 @@ import { go } from '../router.js';
 import { GRAMMAR_SETS, grammarBossWins, BOSS_QUESTIONS, BOSS_HEARTS } from '../../core/grammar-sets.js';
 import { hasEnglishVoice, speak, stopSpeaking } from '../tts.js';
 import { avatarOf } from '../cheers.js';
+import { readAloud, canRecord, stopReadAloud } from '../read-aloud.js';
 import { currentScene, scenePage } from '../scene.js';
 import { iconSvg, gameIconSvg } from '../map-art.js';
 
@@ -30,16 +31,17 @@ export function grammarScreen(el) {
   const voice = hasEnglishVoice();
 
   function openTopic(set, t) {
-    const close = () => { stopSpeaking(); back.remove(); };
+    const close = () => { stopSpeaking(); stopReadAloud(back); back.remove(); };
     const back = h('div', { class: 'modal-back', onclick: e => { if (e.target === back) close(); } },
       h('div', { class: 'modal gm-card', role: 'dialog', 'aria-label': t.meaning },
         h('small', { class: 'muted' }, set.set.label),
         h('h3', {}, t.words.join(' / ')),
         h('div', { class: 'lc-meaning' }, t.meaning),
         h('p', {}, t.tip),
-        h('div', { class: 'gm-exs' }, t.examples.map(x => h(voice ? 'button' : 'div', { class: 'gm-ex', onclick: voice ? () => speak(x.ex) : null },
-          h('b', {}, x.ex), h('span', { class: 'muted' }, x.exKo)))),
-        voice ? h('small', { class: 'muted' }, '문장을 누르면 읽어 줘') : null,
+        h('div', { class: 'gm-exs' }, t.examples.map(x => h('div', { class: 'gm-ex-wrap' },
+          h(voice ? 'button' : 'div', { class: 'gm-ex', onclick: voice ? () => speak(x.ex) : null }, h('b', {}, x.ex), h('span', { class: 'muted' }, x.exKo)),
+          readAloud(x.ex)?.el || null))),
+        h('small', { class: 'muted' }, [voice && '문장을 누르면 읽어 줘.', canRecord() && '🎙️ 녹음해서 내 발음과 비교해 봐.'].filter(Boolean).join(' ')),
         h('div', { class: 'gm-acts' },
           h('button', { class: 'btn', onclick: () => { close(); go(`#play/${set.build}?from=grammar`); } }, '문장 만들기'),
           h('button', { class: 'btn btn-primary', onclick: () => { close(); go(`#play/${set.quiz}?from=grammar`); } }, '퀴즈 풀기'))));
@@ -79,5 +81,5 @@ export function grammarScreen(el) {
       h('button', { class: `home-cat${scene === 1 ? ' sea' : ''}`, 'aria-label': '내 캐릭터 꾸미기', onclick: () => go('#avatar') }, avatarOf(state, 132))),
     h('div', { class: 'home-panel gm-help' }, '뜻을 누르면 설명과 예문이 나와. 문제를 맞힐수록 별이 생겨!'),
     sum.sets.map(section)));
-  return () => { stopSpeaking(); document.querySelectorAll('.modal-back').forEach(x => x.remove()); };
+  return () => { stopSpeaking(); stopReadAloud(); document.querySelectorAll('.modal-back').forEach(x => x.remove()); };
 }

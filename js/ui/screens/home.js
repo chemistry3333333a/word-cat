@@ -14,6 +14,9 @@ import { catGreeting, birthdayPartyDue } from '../../core/cat-talk.js';
 import { currentScene, scenePage } from '../scene.js';
 import { SCENES, iconSvg, gameIconSvg, chestSvg, bossSvg, FLAME, GROUP_ICON } from '../map-art.js';
 import { backupDue } from '../../core/stats.js';
+import { dueSummary } from '../../core/progress.js';
+import { wrongNoteCount } from '../../core/notes.js';
+import { daysBetween } from '../../core/date.js';
 import { grammarSummary } from './grammar.js';
 
 export function availableStars(state) {
@@ -61,6 +64,30 @@ function verbMapCard(state) {
       h('span', { class: 'home-map-row' }, h('b', {}, '동사 지도'), h('small', {}, `${map.zone + 1}구역 ${zone.done} / ${zone.levels.length}칸`)),
       h('span', { class: 'map-seg' }, zone.levels.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
       h('small', {}, g ? `지금 할 공부 · ${g.name}` : '동사 100개를 모두 익혔어!')));
+}
+
+// 오늘 복습(간격 반복): 잊어버리기 직전인 단어. 다 했으면 다음 복습 날
+function dueCard(state, today) {
+  const sum = dueSummary(state, app.basicIndex, today);
+  if (!sum.total) return null;
+  const n = sum.due.length;
+  const when = d => { const k = daysBetween(today, d); return k === 1 ? '내일' : k === 2 ? '모레' : `${k}일 뒤`; };
+  return h('button', { class: `home-panel home-map home-due${n ? ' hot' : ''}`, onclick: () => (n ? go('#play/due') : go('#games')) },
+    h('span', { class: 'home-medal', html: iconSvg(n ? 'clock' : 'star') }),
+    h('span', { class: 'grow' },
+      h('span', { class: 'home-map-row' }, h('b', {}, n ? '오늘 복습' : '오늘 복습 끝!'), h('small', {}, n ? `${n}개` : `${sum.total}개 기억 중`)),
+      h('small', {}, n ? `잊어버리기 직전! ${sum.due.slice(0, 3).map(w => w.en).join(', ')}${n > 3 ? ' …' : ''}` : sum.next ? `다음 복습: ${when(sum.next)} ${sum.nextCount}개` : '')));
+}
+
+// 오답 노트: 틀린 문장이 있을 때만
+function notesCard(state) {
+  const n = wrongNoteCount(state);
+  if (!n) return null;
+  return h('button', { class: 'home-panel home-map', onclick: () => go('#notes') },
+    h('span', { class: 'home-medal', html: iconSvg('book') }),
+    h('span', { class: 'grow' },
+      h('span', { class: 'home-map-row' }, h('b', {}, '오답 노트'), h('small', {}, `${n}문장`)),
+      h('small', {}, '틀린 문장을 듣고, 읽고, 다시 풀어 봐')));
 }
 
 function grammarMapCard(state) {
@@ -114,6 +141,8 @@ export function homeScreen(el) {
         h('span', { class: 'n' }, `${p.done} / ${p.target}`)))),
     h('button', { class: 'home-start', onclick: () => go('#play/quick') }, '바로 시작'),
     notes,
+    dueCard(state, today),
+    notesCard(state),
     mapCard(state, map, zone),
     gameMapCard(state),
     verbMapCard(state),
