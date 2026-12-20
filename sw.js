@@ -1,9 +1,11 @@
 // 오프라인 캐시 (cache-first). CACHE 이름은 파일 내용 해시 — 파일을 고친 뒤 npm run sw-version
-const CACHE = 'eng-word-ac71c6a64f';
+const CACHE = 'eng-word-8f15f99ba5';
 const FILES = [
   './',
   'css/app.css',
   'css/map.css',
+  'css/home.css',
+  'css/fx.css',
   'css/avatar.css',
   'css/learn-spell.css',
   'css/quiz.css',
@@ -17,6 +19,7 @@ const FILES = [
   'index.html',
   'js/app.js',
   'js/core/avatar.js',
+  'js/core/cheer.js',
   'js/core/choices.js',
   'js/core/date.js',
   'js/core/games.js',
@@ -53,7 +56,9 @@ const FILES = [
   'js/games/spell-tiles.js',
   'js/main.js',
   'js/ui/avatar-svg.js',
+  'js/ui/cheers.js',
   'js/ui/dom.js',
+  'js/ui/fx.js',
   'js/ui/map-art.js',
   'js/ui/router.js',
   'js/ui/screens/admin/backup.js',

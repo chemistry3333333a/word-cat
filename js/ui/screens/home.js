@@ -1,12 +1,15 @@
 import { app } from '../../app.js';
-import { h, toast } from '../dom.js';
+import { h } from '../dom.js';
 import { go } from '../router.js';
-import { drawAvatar } from '../avatar-svg.js';
 import { dayProgress, currentStreak } from '../../core/goals.js';
 import { levelFromXp, activeEvents, openChest } from '../../core/rewards.js';
 import { GROUPS } from '../../core/games.js';
 import { buildMap } from '../../core/map.js';
+import { nodeLabel } from '../../core/map-topics.js';
 import { sfx } from '../sfx.js';
+import { clear as clearFx } from '../fx.js';
+import { partyOverlay, chestArtBig, avatarOf } from '../cheers.js';
+import { SCENES, sceneSvg, iconSvg, chestSvg, bossSvg, FLAME } from '../map-art.js';
 import { backupDue } from '../../core/stats.js';
 
 export function availableStars(state) {
@@ -23,16 +26,17 @@ function bubbleText(state, today, prog, ev) {
   return `${rest.label} ${rest.left}${unit} 남았어!`;
 }
 
-const GOAL_ICON = { '새 단어': '🌱', '복습': '🔁', '시간': '⏱', '판 수': '🎮' };
+const GROUP_ICON = { learn: 'book', quiz: 'star', speed: 'bolt', spell: 'pencil', listen: 'ear', build: 'blocks' };
 
-function mapButton(state) {
-  const { nodes, current } = buildMap(state, app.basicIndex);
-  if (!nodes.length) return null;
-  const done = nodes.filter(n => n.status === 'done').length;
-  return h('button', { class: 'map-btn', onclick: () => go('#map') },
-    h('span', { html: '<svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M8 28c0-6 18-4 18-11S11 13 11 7" stroke-dasharray="1 5"/><circle cx="8" cy="28" r="3" fill="#fff"/><path d="M11 8V2l7 2.500L11 7" fill="#ffd35c" stroke="#ffd35c" stroke-linejoin="round"/></svg>' }),
-    h('span', {}, h('b', {}, '단어 지도'), h('small', {}, current < 0 ? '모든 칸을 끝냈어!' : `지금 ${nodes[current].no}번 칸`)),
-    h('span', { class: 'map-btn-n' }, `${done} / ${nodes.length}`));
+function mapCard(state, map, zone) {
+  if (!zone) return null;
+  const n = map.nodes[map.current];
+  return h('button', { class: 'home-panel home-map', onclick: () => go('#map') },
+    h('span', { class: 'home-medal', html: iconSvg(n ? nodeLabel(n, state.settings.activeListId === 'basic').icon : 'trophy') }),
+    h('span', { class: 'grow' },
+      h('span', { class: 'home-map-row' }, h('b', {}, '단어 지도'), h('small', {}, `${SCENES[zone.index % SCENES.length].name} ${zone.done} / ${zone.nodes.length}칸`)),
+      h('span', { class: 'map-seg' }, zone.nodes.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
+      h('small', {}, n ? `지금 ${n.no}번 칸 · ${nodeLabel(n, state.settings.activeListId === 'basic').title}` : '모든 칸을 끝냈어!')));
 }
 
 export function homeScreen(el) {
@@ -41,33 +45,44 @@ export function homeScreen(el) {
   const prog = dayProgress(state, today, app.basicIndex);
   const ev = activeEvents(state, today);
   const lv = levelFromXp(state.stats.xp);
-  const ch = state.profile.character;
+  // 풍경은 지도에서 지금 있는 구역을 따라간다
+  const map = buildMap(state, app.basicIndex);
+  const zone = map.zones.find(z => z.nodes.some(n => n.id === map.current)) || map.zones.at(-1);
+  const scene = (zone?.index || 0) % SCENES.length;
 
-  const avatar = h('div', { class: 'avatar', onclick: () => go('#avatar'), style: { cursor: 'pointer' } }, drawAvatar(ch, state.avatar.equipped[ch], 110));
-  const adminBtn = h('button', { class: `btn-ghost${backupDue(state, today) ? ' dot-alert' : ''}`, 'aria-label': '관리자', onclick: () => go('#admin/home') }, '⚙️');
+  const notes = [];
+  const note = (art, text, onclick) => notes.push(h(onclick ? 'button' : 'div', { class: 'home-panel home-note', onclick }, h('span', { class: 'home-note-art', html: art }), h('b', { class: 'grow' }, text), onclick ? h('span', { class: 'home-go', 'aria-hidden': 'true' }, '›') : null));
+  if (ev.chestReady) note(chestSvg('open'), '보물상자 열기', () => {
+    const r = openChest(state);
+    app.save();
+    sfx.play('win');
+    partyOverlay({ art: chestArtBig(), title: `별 ${r.stars}개를 얻었어!`, text: '별을 모아 꾸미기 아이템을 사 봐', onClose: () => go('#home') });
+  });
+  if (ev.bossOpen && !ev.bossBeaten) note(bossSvg(), '주말 오답 보스전이 열렸어!', () => go('#play/I'));
+  if (ev.doubleXp) note(`<span class="home-medal">${iconSvg('bolt')}</span>`, '오늘은 경험치 2배!');
 
-  const banners = [];
-  if (ev.chestReady) banners.push(h('div', {
-    class: 'banner gold', onclick: () => { const r = openChest(state); app.save(); sfx.play('win'); toast(`보물상자에서 ⭐ ${r.stars}개가 나왔어!`); go('#home'); },
-  }, '🎁 보물상자 열기!'));
-  if (ev.bossOpen && !ev.bossBeaten) banners.push(h('div', { class: 'banner purple', onclick: () => go('#play/I') }, '🐲 주말 오답 보스전이 열렸어!'));
-  if (ev.doubleXp) banners.push(h('div', { class: 'banner blue' }, '⚡ 오늘은 경험치 2배 데이!'));
-
-  el.append(h('div', { class: 'screen' },
-    h('div', { class: 'topbar home-top' },
-      h('span', { class: 'pill streak' }, `🔥 ${currentStreak(state, today)}일`),
-      h('span', { class: 'pill' }, `⭐ ${availableStars(state)}`),
-      h('span', { class: 'pill lv' }, `Lv.${lv.level}`),
-      adminBtn),
-    h('div', { class: 'hero' }, h('div', { class: 'home-stage' }, avatar), h('div', { class: 'bubble grow' }, bubbleText(state, today, prog, ev))),
-    h('div', { class: `card col goal-card${prog.met ? ' met' : ''}` },
-      h('div', { class: 'row' }, h('b', { class: 'grow' }, prog.met ? '오늘 목표 달성! ✅' : '오늘의 목표'), h('span', { class: 'muted' }, `Lv.${lv.level} · ${lv.into}/${lv.need} XP`)),
-      prog.parts.map(p => h('div', {},
-        h('div', { class: 'bar-label' }, h('span', {}, `${GOAL_ICON[p.label] || '🎯'} ${p.label}`), h('span', {}, `${p.done} / ${p.target}`)),
-        h('div', { class: 'bar' }, h('i', { style: { width: `${p.target ? Math.min(100, (p.done / p.target) * 100) : 100}%` } }))))),
-    banners,
-    h('button', { class: 'btn btn-primary btn-big start-btn', onclick: () => go('#play/quick') }, '▶ 바로 시작'),
-    mapButton(state),
-    h('div', { class: 'grid2' }, GROUPS.map(g => h('button', { class: `btn group-btn g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'e' }, g.emoji), g.name))),
-    h('button', { class: 'btn', onclick: () => go('#games') }, '🎮 모든 게임 보기')));
+  el.append(h('div', { class: 'home-screen', style: { background: SCENES[scene].layers.at(-1) } },
+    h('div', { class: 'home-page' },
+      h('div', { class: 'home-bg', html: sceneSvg(scene) }),
+      h('div', { class: 'home-bar' },
+        h('span', { class: 'home-stat' }, h('span', { html: FLAME, 'aria-hidden': 'true' }), `${currentStreak(state, today)}일`),
+        h('span', { class: 'home-stat' }, h('span', { class: 'home-star', html: iconSvg('star'), 'aria-hidden': 'true' }), availableStars(state)),
+        h('span', { class: 'home-stat grow' }, `Lv.${lv.level}`, h('span', { class: 'home-xp', role: 'img', 'aria-label': `다음 레벨까지 ${lv.need - lv.into} XP` }, h('i', { style: { width: `${Math.min(100, lv.into / lv.need * 100)}%` } }))),
+        h('button', { class: `home-gear${backupDue(state, today) ? ' dot-alert' : ''}`, 'aria-label': '관리자', onclick: () => go('#admin/home') }, '⚙️')),
+      h('div', { class: 'home-hero' },
+        h('div', { class: 'home-say' }, bubbleText(state, today, prog, ev)),
+        h('button', { class: `home-cat${scene === 1 ? ' sea' : ''}`, 'aria-label': '내 캐릭터 꾸미기', onclick: () => go('#avatar') }, avatarOf(state, 132))),
+      h('div', { class: `home-panel home-goal${prog.met ? ' met' : ''}` },
+        h('b', {}, prog.met ? '오늘 목표 달성!' : '오늘의 목표'),
+        prog.parts.map(p => h('div', { class: 'home-goal-row' }, h('span', {}, p.label),
+          h('span', { class: 'home-track' }, h('i', { style: { width: `${p.target ? Math.min(100, p.done / p.target * 100) : 100}%` } })),
+          h('span', { class: 'n' }, `${p.done} / ${p.target}`)))),
+      h('button', { class: 'home-start', onclick: () => go('#play/quick') }, '바로 시작'),
+      notes,
+      mapCard(state, map, zone),
+      h('div', { class: 'home-panel home-games' },
+        h('div', { class: 'home-grid' }, GROUPS.map(g => h('button', { class: `home-group g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'home-medal', html: iconSvg(GROUP_ICON[g.id]) }), g.name))),
+        h('button', { class: 'home-all', onclick: () => go('#games') }, '모든 게임 보기')))));
+  el.firstChild.style.setProperty('--accent', SCENES[scene].accent);
+  return clearFx;
 }

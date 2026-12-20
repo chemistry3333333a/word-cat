@@ -1,0 +1,62 @@
+// 칭찬 연출: 게임 중 정답·연속 정답, 크게 축하하는 화면
+import { h } from './dom.js';
+import { drawAvatar } from './avatar-svg.js';
+import { burst, party, partyFor } from './fx.js';
+import { createStreak } from '../core/cheer.js';
+import { ICONS, chestSvg } from './map-art.js';
+
+// 게임에 넘길 sfx. 효과음 이름에 맞춰 화면 효과도 함께 낸다 → 게임 코드는 그대로 둔다
+export function cheeringSfx(sfx, holder, { fast, avatar }) {
+  const streak = createStreak(fast);
+  let tap = null, lastHit = -1;
+  holder.addEventListener('pointerup', e => { tap = { x: e.clientX, y: e.clientY, at: performance.now() }; }, true);
+  const spot = () => (tap && performance.now() - tap.at < 1200 ? [tap.x, tap.y] : [innerWidth / 2, innerHeight * .42]);
+
+  function hit() {
+    const now = performance.now();
+    if (now - lastHit < 60) return false; // 마지막 정답과 마무리 칭찬이 한꺼번에 오는 게임이 있다
+    lastHit = now;
+    const r = streak.hit();
+    const [x, y] = spot();
+    burst(x, y, r.milestone ? { count: 34, power: 1.5 } : {});
+    holder.classList.toggle('hot', r.streak >= 5);
+    if (r.milestone) praise(holder, r.streak, avatar());
+    return r.milestone;
+  }
+  return {
+    ...sfx,
+    play(name) {
+      if (!holder.isConnected) return;
+      if (name === 'ok' || name === 'combo') { if (hit()) name = 'combo'; }
+      else if (name === 'bad') { streak.miss(); holder.classList.remove('hot'); }
+      else if (name === 'win') party('cannons');
+      sfx.play(name);
+    },
+  };
+}
+
+function praise(holder, n, art) {
+  holder.querySelector('.streak-pop')?.remove();
+  const el = h('div', { class: 'streak-pop', role: 'status' }, art, h('b', {}, `${n}번 연속 정답!`));
+  el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
+  holder.append(el);
+}
+
+// 금메달 그림. icon 대신 text를 주면 글자를 새긴다
+export function medalArt({ icon, text }) {
+  const face = text ? `<text x="60" y="72" text-anchor="middle" font-size="34" font-weight="900" fill="#fff">${Number(text)}</text>` : `<g transform="translate(33,33) scale(2.25)" fill="#fff">${ICONS[icon]}</g>`;
+  return h('div', { class: 'party-art', html: `<svg viewBox="0 0 120 120"><defs><linearGradient id="pa-gold" x2="1" y2="1"><stop stop-color="#ffe08a"/><stop offset=".5" stop-color="#f2b32e"/><stop offset="1" stop-color="#d98f14"/></linearGradient></defs><circle cx="60" cy="66" r="50" fill="#b97a10"/><circle cx="60" cy="60" r="50" fill="url(#pa-gold)"/><circle cx="60" cy="60" r="42" fill="none" stroke="#fff3c9" stroke-width="3"/>${face}</svg>` });
+}
+export const chestArtBig = () => h('div', { class: 'party-art', html: chestSvg('done') });
+
+// 화면 가득 축하. 누르면 닫힌다
+export function partyOverlay({ art, title, text, onClose }) {
+  const ov = h('div', { class: 'overlay-full party', onclick: () => { ov.remove(); onClose?.(); } },
+    h('div', { class: 'party-rays', 'aria-hidden': 'true' }), art, h('h2', {}, title), h('p', {}, text),
+    h('button', { class: 'map-go party-ok' }, '좋아!'));
+  document.body.append(ov);
+  partyFor(3);
+  return ov;
+}
+
+export const avatarOf = (state, size) => drawAvatar(state.profile.character, state.avatar.equipped[state.profile.character], size);

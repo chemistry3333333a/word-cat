@@ -8,6 +8,8 @@ import { applyRound } from '../../core/rewards.js';
 import { GAME_MODULES } from '../../games/index.js';
 import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
 import { sfx } from '../sfx.js';
+import { clear as clearFx } from '../fx.js';
+import { cheeringSfx, avatarOf } from '../cheers.js';
 
 function resolveGame(id) {
   const { state, basicIndex } = app;
@@ -45,7 +47,8 @@ export function playScreen(el, params, query = {}) {
   el.append(holder);
 
   const ctx = {
-    speak, stopSpeaking, sfx, hasVoice: hasEnglishVoice(), rng: Math.random,
+    speak, stopSpeaking, hasVoice: hasEnglishVoice(), rng: Math.random,
+    sfx: cheeringSfx(sfx, holder, { fast: GAMES[gameId].group === 'speed', avatar: () => avatarOf(app.state, 64) }),
     // 자동 읽기: 영어가 화면에 나오거나 맞혔을 때 (관리자 설정에서 끌 수 있음)
     say(text, opts) { if (app.state.settings.autoSpeak !== false) speak(text, opts); },
     quit: async () => { if (await confirmDialog('그만할까? 이번 판 기록은 저장되지 않아.', { ok: '그만하기', cancel: '계속하기' })) go(back, { replace: true }); },
@@ -81,6 +84,7 @@ export function playScreen(el, params, query = {}) {
   return () => {
     finished = true;
     stopSpeaking();
+    clearFx();
     document.querySelectorAll('.feedback').forEach(x => x.remove());
     if (typeof cleanup === 'function') cleanup();
   };

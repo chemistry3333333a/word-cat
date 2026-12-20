@@ -1,0 +1,63 @@
+/* 홈: 지도와 같은 종이 풍경 위에 흰 카드 */
+.home-screen { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; color: #24302b; animation: fadein .25s ease; }
+.home-screen::-webkit-scrollbar { display: none; }
+.home-page { position: relative; min-height: 100%; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom)); }
+.home-bg { position: absolute; inset: 0; }
+.scene-svg { display: block; width: 100%; height: auto; }
+.home-page > :not(.home-bg) { position: relative; }
+:where(.home-screen button) { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.home-bar { display: flex; align-items: center; gap: 14px; padding: 4px 6px 4px 16px; border-radius: 22px; background: rgba(255, 255, 255, .9); box-shadow: 0 6px 18px rgba(20, 40, 35, .16); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.home-stat { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.home-stat > span:first-child { display: flex; }
+.home-star svg { width: 18px; height: 18px; fill: #eda71c; }
+.home-xp { flex: 1; height: 6px; margin-left: 4px; border-radius: 3px; background: rgba(36, 48, 43, .14); overflow: hidden; }
+.home-xp i { display: block; height: 100%; background: var(--accent); }
+.home-screen .home-gear { width: 44px; height: 44px; font-size: 19px; }
+
+/* 캐릭터가 언덕에 선다 */
+.home-hero { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: calc(min(100vw, 480px) * .6); }
+.home-say { position: relative; padding: 10px 16px; border-radius: 18px; background: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 5px 14px rgba(20, 40, 35, .18); max-width: 90%; text-align: center; }
+.home-say::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 14px; margin-left: -7px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.home-screen .home-cat { position: relative; padding: 0; margin-top: 6px; line-height: 0; }
+.home-cat::before { content: ""; position: absolute; left: 18%; right: 18%; bottom: -3px; height: 14px; border-radius: 50%; background: rgba(18, 48, 58, .25); }
+.home-cat svg { position: relative; animation: home-breathe 3s ease-in-out infinite; transform-origin: 50% 100%; }
+/* 바다에서는 작은 모래섬 위에 선다 */
+.home-cat.sea::before, .result-cat.sea::before { left: -14%; right: -14%; bottom: -13px; height: 32px; background: radial-gradient(60% 45% at 50% 42%, rgba(90, 60, 20, .28), transparent 70%), linear-gradient(#f6e6bd 55%, #d9bd86 56%); box-shadow: 0 0 0 5px rgba(255, 255, 255, .4); }
+@keyframes home-breathe { 50% { transform: scale(1.02, .975); } }
+
+.home-panel { border-radius: 24px; padding: 14px 16px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 20px rgba(20, 40, 35, .18); }
+.home-goal { display: flex; flex-direction: column; gap: 8px; }
+.home-goal > b { font-size: 16px; }
+.home-goal.met > b { color: var(--accent); }
+.home-goal-row { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #55625c; }
+.home-goal-row .n { font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+.home-track { height: 12px; border-radius: 6px; background: rgba(36, 48, 43, .1); overflow: hidden; }
+.home-track i { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.home-goal.met .home-track i { background: #eda71c; }
+
+.home-screen .home-start { padding: 17px; border-radius: 24px; font-size: 21px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #f7c04a, #e58a1c); text-shadow: 0 1px 2px rgba(110, 55, 0, .45); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 5px 0 #b4650f, 0 12px 22px rgba(20, 40, 35, .25); }
+.home-screen .home-start:active { transform: translateY(4px); box-shadow: 0 1px 0 #b4650f; }
+
+.home-note { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 56px; text-align: left; font-size: 15px; }
+.home-note-art { flex: none; width: 46px; display: flex; justify-content: center; }
+.home-note-art > svg { width: 46px; height: 46px; }
+.home-go { font-size: 24px; color: var(--accent); }
+
+.home-medal { flex: none; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: var(--g, var(--accent)); box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, .55), 0 3px 0 rgba(20, 40, 35, .28); }
+.home-medal svg { width: 25px; height: 25px; }
+.home-note .home-medal { --g: #e58a1c; width: 40px; height: 40px; }
+.home-map { display: flex; align-items: center; gap: 14px; text-align: left; }
+.home-map .grow { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.home-map .map-seg { margin: 0; }
+.home-map-row { display: flex; justify-content: space-between; align-items: baseline; }
+.home-map b { font-size: 16px; }
+.home-map small { font-size: 13px; color: #55625c; }
+.home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 6px; }
+.home-screen .home-group { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; font-weight: 700; }
+.home-group .home-medal { width: 56px; height: 56px; background: linear-gradient(135deg, var(--g), var(--g-d)); }
+.home-group .home-medal svg { width: 30px; height: 30px; }
+.home-group:active .home-medal { transform: translateY(3px); }
+.home-screen .home-all { display: block; width: 100%; margin-top: 12px; padding: 12px 0 4px; font-size: 14px; font-weight: 700; color: var(--accent); border-top: 1px solid rgba(36, 48, 43, .1); }
+.home-screen button:focus-visible { outline: 3px solid #24302b; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .home-cat svg { animation: none; } }

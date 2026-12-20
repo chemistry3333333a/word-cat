@@ -143,6 +143,13 @@ function stopArt(s, i, sc, H) {
   return `<g class="mp-node mp-stop${open ? ' is-open' : ''}" data-stop="${esc(s.key)}" role="button" tabindex="0"><circle class="mp-focus" cx="${x}" cy="${y}" r="${s.type === 'boss' ? 46 : 38}" fill="transparent"/><g class="mp-hop">${body}</g></g>`;
 }
 
+const defs = sc => `<defs>
+    <linearGradient id="mp-sky" x2="0" y2="1"><stop stop-color="${sc.sky[0]}"/><stop offset=".35" stop-color="${sc.sky[1]}"/></linearGradient>
+    <linearGradient id="mp-gold" x2="1" y2="1"><stop stop-color="#ffe08a"/><stop offset=".5" stop-color="#f2b32e"/><stop offset="1" stop-color="#d98f14"/></linearGradient>
+    <linearGradient id="mp-cur" x2="1" y2="1"><stop stop-color="${sc.cur[0]}"/><stop offset="1" stop-color="${sc.cur[1]}"/></linearGradient>
+    <filter id="mp-paper" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="0" dy="-4" stdDeviation="6" flood-color="${sc.shade}" flood-opacity=".28"/></filter>
+    <filter id="mp-soft" x="-30%" y="-60%" width="160%" height="260%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="${sc.shade}" flood-opacity=".3"/></filter></defs>`;
+
 const mirrored = deco => deco.filter(d => d[0] > 0 && d[0] < 5).map(([l, body]) => [l, body, true]);
 
 export function zoneSvg(sceneIndex, slots) {
@@ -156,14 +163,23 @@ export function zoneSvg(sceneIndex, slots) {
   const shift = i => i * (step - (800 - base) / 6);
   const deco = tall ? [...sc.deco, ...mirrored(sc.deco)] : sc.deco;
   const hills = sc.layers.map((c, i) => layer(base + step * i, sc.amp, .4 + i * 1.8, c, H) + deco.filter(d => d[0] === i).map(d => `<g transform="${d[2] ? `translate(${W},${shift(i) + 62}) scale(-1,1)` : `translate(0,${shift(i)})`}">${d[1]}</g>`).join('')).join('');
-  return `<svg class="mp-svg" viewBox="0 0 ${W} ${H}"><defs>
-    <linearGradient id="mp-sky" x2="0" y2="1"><stop stop-color="${sc.sky[0]}"/><stop offset=".35" stop-color="${sc.sky[1]}"/></linearGradient>
-    <linearGradient id="mp-gold" x2="1" y2="1"><stop stop-color="#ffe08a"/><stop offset=".5" stop-color="#f2b32e"/><stop offset="1" stop-color="#d98f14"/></linearGradient>
-    <linearGradient id="mp-cur" x2="1" y2="1"><stop stop-color="${sc.cur[0]}"/><stop offset="1" stop-color="${sc.cur[1]}"/></linearGradient>
-    <filter id="mp-paper" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="0" dy="-4" stdDeviation="6" flood-color="${sc.shade}" flood-opacity=".28"/></filter>
-    <filter id="mp-soft" x="-30%" y="-60%" width="160%" height="260%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="${sc.shade}" flood-opacity=".3"/></filter></defs>
+  return `<svg class="mp-svg" viewBox="0 0 ${W} ${H}">${defs(sc)}
     <rect width="${W}" height="${H}" fill="url(#mp-sky)"/>${sc.far}${hills}
     <path d="${road}" fill="none" stroke="${sc.shade}" stroke-opacity=".22" stroke-width="25" stroke-linecap="round" transform="translate(0,5)"/>
     <path d="${road}" fill="none" stroke="${sc.road[0]}" stroke-width="23" stroke-linecap="round"/><path d="${road}" fill="none" stroke="${sc.road[1]}" stroke-width="2.500" stroke-linecap="round" stroke-dasharray="1 11"/>
     ${slots.map((n, i) => (n.type ? stopArt(n, i, sc, H) : medal(n, i, sc, H))).join('')}<g class="mp-cat"></g></svg>`;
 }
+
+// 홈·결과 화면의 풍경: 지도와 같은 그림을 위쪽에 모으고, 아래는 겹겹의 언덕이 이어진다
+export function sceneSvg(sceneIndex, H = 1000) {
+  const sc = SCENES[sceneIndex % SCENES.length], base = sc.base || 216, step = (800 - base) / 6;
+  const top = [226, 252, 282], rest = (H - 420) / 4;
+  const y = i => (i < 3 ? top[i] : 420 + (i - 3) * rest);
+  const hills = sc.layers.map((c, i) => layer(y(i), i < 3 ? sc.amp * .6 : sc.amp, .4 + i * 1.8, c, H)
+    + (i < 3 ? sc.deco.filter(d => d[0] === i).map(d => `<g transform="translate(0,${y(i) - (base + step * i)})">${d[1]}</g>`).join('') : '')).join('');
+  return `<svg class="scene-svg" viewBox="0 70 ${W} ${H - 70}" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${defs(sc)}<rect y="70" width="${W}" height="${H}" fill="url(#mp-sky)"/>${sc.far}${hills}</svg>`;
+}
+export const chestSvg = status => `<svg viewBox="-32 -38 64 68">${chestArt(status)}</svg>`;
+export const bossSvg = () => `<svg viewBox="-42 -42 84 72">${bossArt('open')}</svg>`;
+export const iconSvg = name => `<svg viewBox="0 0 24 24" fill="#fff">${ICONS[name]}</svg>`;
+export const FLAME = '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#f0722c" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.500-4.500 2.500-6 .5 1.500 1 2 2 2.500C10 7 10.500 4.500 12 2z"/><path fill="#ffd35c" d="M12 12c.5 2 2.500 2.500 2.500 5a2.500 2.500 0 0 1-5 0c0-2 1.800-2.800 2.500-5z"/></svg>';

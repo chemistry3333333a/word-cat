@@ -87,19 +87,6 @@ h3 { font-size: 17px; }
 .bar.red > i { background: var(--red); }
 .bar-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
 
-/* 홈 */
-.hero { display: flex; align-items: flex-end; gap: 10px; }
-.hero .avatar { width: 110px; height: 110px; flex: none; }
-.bubble {
-  position: relative; background: var(--card); border: 2px solid var(--line); border-radius: 14px;
-  padding: 10px 12px; font-weight: 700; font-size: 15px; margin-bottom: 30px;
-}
-.bubble::after {
-  content: ""; position: absolute; left: -9px; bottom: 12px; width: 14px; height: 14px;
-  background: var(--card); border-left: 2px solid var(--line); border-bottom: 2px solid var(--line); transform: rotate(45deg);
-}
-.group-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; }
-.group-btn .e { font-size: 26px; }
 .banner { border-radius: 14px; padding: 10px 12px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .banner.gold { background: #fff3c4; border: 2px solid var(--gold); }
 .banner.purple { background: #f1e6fd; border: 2px solid var(--purple); }
@@ -178,8 +165,6 @@ h3 { font-size: 17px; }
 .chip.done { text-decoration: line-through; opacity: .5; }
 
 /* 결과 */
-.stars { font-size: 52px; text-align: center; letter-spacing: 6px; }
-.stars .off { filter: grayscale(1); opacity: .3; }
 .celebrate { text-align: center; font-size: 24px; font-weight: 900; }
 .wrong-list .item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 
@@ -248,58 +233,7 @@ html, body {
 .card { border: none; box-shadow: var(--shadow); border-radius: 20px; }
 .btn { border-color: #ece6d6; }
 
-/* 홈 상단 칩 */
-.home-top { gap: 6px; }
-.pill {
-  background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 14px;
-  box-shadow: var(--shadow-s); display: inline-flex; align-items: center; gap: 4px;
-}
-.pill.streak { color: #e8590c; }
-.pill.lv { background: linear-gradient(135deg, #b47cf0, #8a4fe0); color: #fff; }
-.home-top .btn-ghost { margin-left: auto; }
-
-/* 캐릭터 무대 */
-.hero { align-items: center; margin-top: 4px; }
-.home-stage {
-  position: relative; width: 124px; height: 124px; flex: none; border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #fff 0%, #ffe9a8 70%, #ffd76a 100%);
-  box-shadow: inset 0 -6px 0 rgba(224, 168, 0, .25), var(--shadow-s);
-  display: flex; align-items: center; justify-content: center;
-}
-.home-stage .avatar { width: 112px; height: 112px; animation: bob 2.6s ease-in-out infinite; }
-@keyframes bob { 50% { transform: translateY(-5px) rotate(-2deg); } }
-.bubble { border: none; box-shadow: var(--shadow); margin-bottom: 0; border-radius: 18px; line-height: 1.4; }
-.bubble::after { border: none; background: #fff; left: -6px; bottom: 50%; transform: translateY(50%) rotate(45deg); box-shadow: -2px 2px 2px rgba(120, 100, 60, .06); }
-
-/* 오늘의 목표 */
-.goal-card { gap: 10px; }
-.goal-card .bar { height: 16px; background: #f1ecdf; }
-.goal-card .bar > i {
-  background: linear-gradient(180deg, #7ee03a, var(--green) 60%, var(--green-d));
-  position: relative;
-}
-.goal-card .bar > i::after {
-  content: ""; position: absolute; left: 6px; right: 6px; top: 3px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .45);
-}
-.goal-card.met { background: linear-gradient(135deg, #fff8d6, #fff); box-shadow: 0 0 0 3px var(--gold), var(--shadow); }
-.goal-card.met .bar > i { background: linear-gradient(180deg, #ffe066, var(--gold) 60%, var(--gold-d)); }
-
 .banner { border: none !important; box-shadow: var(--shadow-s); }
-
-/* 바로 시작 */
-.start-btn {
-  font-size: 22px; padding: 18px; border-radius: 22px;
-  background: linear-gradient(180deg, #6fdc1c, var(--green)); animation: breathe 2.4s ease-in-out infinite;
-}
-@keyframes breathe { 50% { transform: scale(1.025); } }
-.start-btn:active { animation: none; }
-
-/* 그룹 버튼: 그룹 색 */
-.group-btn { background: var(--g); border-color: var(--g-d); color: #fff; padding: 14px 6px 12px; font-size: 17px; border-radius: 20px; }
-.group-btn .e {
-  width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .92);
-  display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 4px;
-}
 
 /* 게임 목록: 2열 타일 */
 .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -334,15 +268,6 @@ html, body {
 .feedback.ok { background: linear-gradient(180deg, #e9fbd6, #d7f5b8); }
 .feedback.bad { background: linear-gradient(180deg, #ffeaea, #ffd6d6); }
 
-/* 별 반짝 */
-.stars span:not(.off) { display: inline-block; animation: starpop .5s backwards; }
-.stars span:nth-child(2) { animation-delay: .15s; }
-.stars span:nth-child(3) { animation-delay: .3s; }
-@keyframes starpop { 0% { transform: scale(0) rotate(-40deg); } 70% { transform: scale(1.3); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .home-stage .avatar, .start-btn, .stars span { animation: none !important; }
-}
 .play .qz-prompt { background: #fff; border-radius: 22px; padding: 20px 12px 18px; margin: 4px 0 6px; }
 .g-listen { --g: #14b8a6; --g-d: #0f8f82; --g-l: #dcfaf5; }
 .g-build { --g: #6366f1; --g-d: #4f46e5; --g-l: #e8e9ff; }

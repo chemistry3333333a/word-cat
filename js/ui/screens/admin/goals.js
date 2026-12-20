@@ -40,6 +40,7 @@ export function settingsScreen(el) {
     header('기타 설정'),
     h('div', { class: 'card' },
       toggle('효과음', s.sound, v => { s.sound = v; setSfxSettings(s); app.save(); }),
+      toggle('화면 효과 (종이 폭죽 등)', s.effects !== false, v => { s.effects = v; app.save(); }),
       toggle('진동', s.vibrate, v => { s.vibrate = v; setSfxSettings(s); app.save(); }),
       toggle('🔊 영어 자동 읽기', s.autoSpeak !== false, v => { s.autoSpeak = v; app.save(); })),
     h('div', { class: 'card col' },

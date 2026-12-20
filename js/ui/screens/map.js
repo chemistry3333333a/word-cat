@@ -8,13 +8,14 @@ import { findStop, stopGroup, openMapChest } from '../../core/map-stops.js';
 import { dayProgress, currentStreak } from '../../core/goals.js';
 import { hasEnglishVoice } from '../tts.js';
 import { sfx } from '../sfx.js';
-import { SCENES, zoneSvg, catPos, sceneHeight, CAT } from '../map-art.js';
+import { partyOverlay, chestArtBig } from '../cheers.js';
+import { clear as clearFx } from '../fx.js';
+import { SCENES, zoneSvg, catPos, sceneHeight, CAT, FLAME } from '../map-art.js';
 
 const STOP_GAME = {
   listen: ['듣기 게임', 'ear'], build: ['문장 만들기', 'blocks'], speed: ['스피드 게임', 'bolt'], spell: ['철자 게임', 'pencil'], quiz: ['퀴즈', 'star'],
 };
 const BOSS_NAMES = ['숲의 아기 용', '바다의 아기 용', '사막의 아기 용', '벚꽃 아기 용', '설산의 아기 용'];
-const FLAME = '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#f0722c" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.500-4.500 2.500-6 .5 1.500 1 2 2 2.500C10 7 10.500 4.500 12 2z"/><path fill="#ffd35c" d="M12 12c.5 2 2.500 2.500 2.500 5a2.500 2.500 0 0 1-5 0c0-2 1.800-2.800 2.500-5z"/></svg>';
 
 // 지난번에 본 현재 칸. 한 칸 나아갔으면 캐릭터가 걸어간다(앱을 켜 둔 동안만 기억)
 let lastSeen = null;
@@ -132,12 +133,11 @@ export function mapScreen(el) {
     showZone(zi);
     scroll.scrollTop = top;
     selectStop(s.key);
-    const ov = h('div', { class: 'overlay-full', onclick: () => ov.remove() },
-      h('div', { style: { fontSize: '96px' } }, r.item ? r.item.icon : '⭐'),
-      h('h2', {}, r.item ? `${r.item.name} 아이템을 얻었어!` : `별 ${r.stars}개를 얻었어!`),
-      h('p', { class: 'muted' }, r.item ? '내 캐릭터에서 입어 볼 수 있어' : '별을 모아 꾸미기 아이템을 사 봐'),
-      h('button', { class: 'btn btn-primary btn-big' }, '좋아!'));
-    document.body.append(ov);
+    partyOverlay({
+      art: r.item ? h('div', { class: 'party-art party-emoji' }, r.item.icon) : chestArtBig(),
+      title: r.item ? `${r.item.name} 아이템을 얻었어!` : `별 ${r.stars}개를 얻었어!`,
+      text: r.item ? '내 캐릭터에서 입어 볼 수 있어' : '별을 모아 꾸미기 아이템을 사 봐',
+    });
   }
 
   function select(id) {
@@ -171,4 +171,5 @@ export function mapScreen(el) {
   showZone(homeZone, from);
   if (from !== null && zoneOf(from) !== homeZone) toast('새로운 구역이 열렸어!');
   lastSeen = { listId, here };
+  return clearFx;
 }
