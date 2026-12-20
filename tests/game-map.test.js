@@ -42,7 +42,7 @@ test('passing a level opens the next; beating the boss opens a new zone without 
   assert.equal(m.current, m.zones[0].levels[1]);
   for (let z = 0; z < 7; z++) clearZone(s, z);
   m = buildGameMap(s);
-  assert.deepEqual([m.zone, m.current.key, m.zones.length, m.cleared], [7, 'E', 9, 7 * 19]);
+  assert.deepEqual([m.zone, m.current.key, m.zones.length, m.cleared], [7, 'E', 9, 7 * 22]);
 });
 test('later zones need two stars, and the boss has to be beaten', () => {
   const s = make();
@@ -63,6 +63,12 @@ test('a level that cannot be played here can be skipped, a playable one cannot',
   assert.equal(skipLevel(s, 0, 'O', levelReady('O', s, idx, T, quiet)), true);
   assert.equal(skipLevel(s, 0, 'A', levelReady('A', s, idx, T)), false);
   assert.deepEqual(s.stats.gameMap, { '0:O': { stars: 0 } });
+});
+test('speaking levels can always be skipped, for places where talking is hard', () => {
+  const s = make();
+  assert.deepEqual(levelReady('V', s, idx, T), { ok: true, skip: true });
+  assert.deepEqual(levelReady('V', s, idx, T, { hasMic: false }), { ok: false, reason: '이 브라우저에선 말하기를 할 수 없어', skip: true });
+  assert.equal(skipLevel(s, 0, 'V', levelReady('V', s, idx, T)), true);
 });
 test('too few learned words asks for learning instead of skipping', () => {
   const r = levelReady('A', make(2), idx, T);

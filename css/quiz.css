@@ -105,3 +105,19 @@
 .lb-correct { font-size: 16px; color: var(--red-d); }
 .lb-ko.big { font-size: 20px; padding: 14px 12px; line-height: 1.4; }
 .lb-tile.fixed { opacity: .75; cursor: default; }
+
+/* T U V 말하기 */
+.sp-ask { display: flex; flex-direction: column; gap: 12px; }
+.sp-chip { padding: 9px 13px; border-radius: 14px; border: 1.5px solid var(--g); background: #fff; font-size: 18px; font-weight: 700; }
+.sp-heard { min-height: 28px; text-align: center; font-size: 18px; font-weight: 700; line-height: 1.5; color: #55625c; word-break: break-word; }
+.sp-heard .ok { color: var(--green-d); }
+.sp-heard .bad { color: var(--red-d); text-decoration: underline; text-underline-offset: 3px; }
+.sp-talk { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sp-mic { width: 92px; height: 92px; border: 0; border-radius: 50%; background: var(--g); color: #fff; font-size: 42px; cursor: pointer; box-shadow: 0 5px 0 var(--g-d); }
+.sp-mic:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--g-d); }
+.sp-mic:disabled { opacity: .5; }
+.sp-mic.on { background: var(--red); animation: sp-listen 1.2s ease-out infinite; }
+@keyframes sp-listen { from { box-shadow: 0 0 0 0 rgba(220, 70, 60, .55); } to { box-shadow: 0 0 0 24px rgba(220, 70, 60, 0); } }
+.sp-note { min-height: 24px; text-align: center; font-weight: 700; color: #24302b; }
+.g-speak .ls-play { width: 72px; height: 72px; font-size: 32px; background: #fff; box-shadow: 0 4px 0 var(--g); animation: none; }
+@media (prefers-reduced-motion: reduce) { .sp-mic.on { animation: none; } }

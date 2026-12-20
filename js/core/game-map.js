@@ -5,7 +5,7 @@ import { shuffle } from './choices.js';
 import { grantMapChest } from './map-stops.js';
 
 // 같은 종류가 이어지지 않는 순서. 단계마다 시작점을 옮겨 새롭게 느껴지게 한다
-const ORDER = ['A', 'B', 'C', 'O', 'H', 'D', 'R', 'L', 'J', 'F', 'P', 'N', 'G', 'M', 'Q', 'S'];
+const ORDER = ['A', 'B', 'C', 'O', 'H', 'D', 'T', 'R', 'L', 'J', 'F', 'U', 'P', 'N', 'G', 'M', 'V', 'Q', 'S'];
 const CHEST_AFTER = [6, 13];
 const GROWING = ['quiz', 'spell', 'listen', 'build']; // 단계가 오르면 문제 수가 느는 종류
 const FIXED_SIZE = ['M']; // 글자판 크기가 정해져 있다
@@ -52,15 +52,15 @@ export function buildGameMap(state) {
 
 export const findLevel = (map, zone, key) => map.zones[zone]?.levels.find(l => l.key === key) || null;
 
-// 지금 이 게임을 할 수 있는지. learn: 단어를 더 배우면 됨, skip: 이 기기·단어장에서는 못 하니 넘겨도 됨
-export function levelReady(key, state, basicIndex, today, { hasVoice = true } = {}) {
+// 지금 이 게임을 할 수 있는지(말하기는 소리 낼 수 없는 곳이면 언제든 넘겨도 됨). learn: 단어를 더 배우면 됨, skip: 이 기기·단어장에서는 못 하니 넘겨도 됨
+export function levelReady(key, state, basicIndex, today, { hasVoice = true, hasMic = true } = {}) {
   const enough = reviewCandidates(state, basicIndex).length >= MIN_WORDS;
-  const av = gameAvailability(state, basicIndex, today, { hasVoice });
-  const { group, voice } = GAMES[key];
+  const av = gameAvailability(state, basicIndex, today, { hasVoice, hasMic });
+  const { group, voice, mic } = GAMES[key];
   if ((group === 'learn' || group === 'event') && enough) return { ok: true };
-  if (av[key].ok && group !== 'event') return { ok: true };
+  if (av[key].ok && group !== 'event') return mic ? { ok: true, skip: true } : { ok: true };
   const out = { ok: false, reason: group === 'event' ? '아직 배운 단어가 부족해' : av[key].reason };
-  if (!(voice && !hasVoice) && av.E.ok) out.learn = true;
+  if (!(voice && !hasVoice) && !(mic && !hasMic) && av.E.ok) out.learn = true;
   if (enough) out.skip = true;
   return out;
 }
@@ -86,7 +86,7 @@ export function finishLevel(state, zone, key, { stars = 1, win = false } = {}) {
 }
 
 export function skipLevel(state, zone, key, ready) {
-  if (ready.ok || !ready.skip || recordOf(state, zone, key)) return false;
+  if (!ready.skip || recordOf(state, zone, key)) return false;
   records(state)[`${zone}:${key}`] = { stars: 0 };
   return true;
 }

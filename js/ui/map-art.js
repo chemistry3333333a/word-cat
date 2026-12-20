@@ -32,6 +32,7 @@ export const ICONS = {
   ear: '<path d="M4 13v-1a8 8 0 0 1 16 0v1" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/><rect x="2.800" y="12.500" width="5" height="8" rx="2.400"/><rect x="16.200" y="12.500" width="5" height="8" rx="2.400"/>',
   blocks: '<rect x="2.500" y="13" width="9" height="7" rx="1.800"/><rect x="12.800" y="13" width="8.700" height="7" rx="1.800"/><rect x="7.500" y="4.500" width="9" height="7" rx="1.800"/>',
   pencil: '<path d="M15.500 3.500 20.500 8.500 9 20l-6 1 1-6z"/><path d="m13 6 5 5" stroke="#000" stroke-opacity=".22" stroke-width="1.800"/>',
+  mic: '<rect x="8.500" y="2.500" width="7" height="12" rx="3.500"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3M8.500 21.500h7" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>',
   lock: '<rect x="5.500" y="10.500" width="13" height="10" rx="2.800"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500" fill="none" stroke="#fff" stroke-width="2.200"/>',
   trophy: '<path d="M7 3.500h10V9a5 5 0 0 1-10 0z"/><path d="M7 5H4c0 3.500 1 5 3.500 5.500M17 5h3c0 3.500-1 5-3.500 5.500" fill="none" stroke="#fff" stroke-width="1.800"/><path d="M11 13.500h2V17h3v3.500H8V17h3z"/>',
 };
@@ -150,7 +151,7 @@ export const chestSvg = status => `<svg viewBox="-32 -38 64 68">${chestArt(statu
 export const iconSvg = name => `<svg viewBox="0 0 24 24" fill="#fff">${ICONS[name]}</svg>`;
 export const FLAME = '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#f0722c" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.500-4.500 2.500-6 .5 1.500 1 2 2 2.500C10 7 10.500 4.500 12 2z"/><path fill="#ffd35c" d="M12 12c.5 2 2.500 2.500 2.500 5a2.500 2.500 0 0 1-5 0c0-2 1.800-2.800 2.500-5z"/></svg>';
 
-export const GROUP_ICON = { learn: 'book', quiz: 'star', speed: 'bolt', spell: 'pencil', listen: 'ear', build: 'blocks' };
+export const GROUP_ICON = { learn: 'book', quiz: 'star', speed: 'bolt', spell: 'pencil', listen: 'ear', build: 'blocks', speak: 'mic' };
 
 // 게임마다 하나씩 쓰는 흰 그림. 글자는 font-family를 화면과 같게 물려받는다
 const line = (d, w = 2.4) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -173,6 +174,9 @@ const GAME_ICONS = {
   O: `<path d="M4.500 3.500h15A2.500 2.500 0 0 1 22 6v7.500a2.500 2.500 0 0 1-2.500 2.500H12l-5 4.500V16H4.500A2.500 2.500 0 0 1 2 13.500V6a2.500 2.500 0 0 1 2.500-2.500z"/><path d="M8 8.500v3M12 6.800v6.400M16 8.500v3" stroke="#000" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>`,
   P: `<path d="M3 9.300h3.500L12 4.500v15l-5.500-4.800H3z"/>${line('M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600', 2.2)}`,
   Q: `<rect x="2.500" y="14" width="8" height="6.500" rx="1.800"/><rect x="12.500" y="14" width="9" height="6.500" rx="1.800"/>${line('M8 6v3M12 3.500v8M16 6v3', 2.3)}`,
+  T: `<g transform="translate(-4 0)">${ICONS.mic}</g>${line('M18 7.500a5 5 0 0 1 0 6M20.500 5a9 9 0 0 1 0 11', 2)}`,
+  U: `<path d="M4.500 3h15A2.500 2.500 0 0 1 22 5.500V14a2.500 2.500 0 0 1-2.500 2.500H12L7 21v-4.500H4.500A2.500 2.500 0 0 1 2 14V5.500A2.500 2.500 0 0 1 4.500 3z"/><path d="M5.500 11.500h2M10 11.500h4M16.500 11.500h2" stroke="#000" stroke-opacity=".28" stroke-width="2.400" stroke-linecap="round"/>`,
+  V: `<rect x="2" y="15" width="7" height="6" rx="1.700"/><rect x="15" y="15" width="7" height="6" rx="1.700" opacity=".55"/><g transform="translate(3 -1) scale(.75)">${ICONS.mic}</g>`,
   I: ICONS.trophy,
   R: ICONS.blocks,
   S: `<rect x="2.500" y="13.500" width="8.500" height="7" rx="1.800"/><rect x="13" y="13.500" width="8.500" height="7" rx="1.800" opacity=".5"/>${letter('?', 12, 11.5, 12)}`,

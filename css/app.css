@@ -247,4 +247,5 @@ html, body {
 .feedback.bad { background: linear-gradient(180deg, #fdf0ed, #f8d6cf); }
 
 .g-listen { --g: #14b8a6; --g-d: #0f8f82; --g-l: #dcfaf5; }
+.g-speak { --g: #6aa31c; --g-d: #4d7c0f; --g-l: #eef7dc; }
 .g-build { --g: #6366f1; --g-d: #4f46e5; --g-l: #e8e9ff; }

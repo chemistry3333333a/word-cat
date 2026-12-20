@@ -1,0 +1,149 @@
+// 말하기 공통 화면 — 문제를 보고 🎤를 눌러 문장을 말한다
+//   repeat: 들은 문장 따라 말하기, blank: 빈칸을 채워 말하기, build: 우리말과 섞인 조각으로 문장 만들어 말하기
+// 문장마다 기회는 두 번. 못 알아들은 것(소리 없음·인터넷·마이크)은 기회를 쓰지 않는다.
+// 아직 틀리지 않았으면 기록 없이 넘길 수 있고, 한 번 틀린 뒤에 넘기면 오답이다.
+import { h, topBar, feedback, recorder, highlightWord, listenControls } from './kit.js';
+import { sentenceTokens, buildTiles, decoyWords, blankSentence } from '../core/choices.js';
+import { bestAttempt } from '../core/speech.js';
+
+const TRIES = 2;
+const ASK = { repeat: '잘 듣고 똑같이 말해 봐!', blank: '빈칸을 채워서 문장 전체를 말해 봐!', build: '알맞은 조각만 골라 문장을 말해 봐!' };
+const TROUBLE = {
+  silent: '소리가 안 들렸어. 조금 더 크게 말해 볼래?',
+  denied: '마이크를 쓸 수 없어. 주소창 옆 설정에서 마이크를 허용해 줘',
+  network: '인터넷이 연결되어야 말하기를 할 수 있어',
+  error: '잘 못 들었어. 다시 눌러 볼래?',
+};
+
+export function makeSpeakGame({ id, mode }) {
+  return {
+    id,
+    mount(el, round, ctx, done) {
+      const rec = recorder(id);
+      const words = round.words;
+      const n = words.length;
+      let i = 0, alive = true, ear = null;
+      const timers = [];
+      const later = (fn, ms) => timers.push(setTimeout(() => alive && fn(), ms));
+      const bar = topBar(ctx, { right: `1/${n}` });
+      const body = h('div', { class: 'qz-body' });
+      el.append(bar.el, body);
+
+      function next() {
+        i += 1;
+        show();
+      }
+
+      function show() {
+        if (!alive) return;
+        if (i >= n) {
+          bar.setProgress(1);
+          if (rec.answers.length) done(rec.result());
+          else ctx.leave('괜찮아! 말할 수 있을 때 다시 하자');
+          return;
+        }
+        bar.setProgress(i / n);
+        bar.setRight(`${i + 1}/${n}`);
+        const w = words[i];
+        let left = TRIES, peeked = false, locked = false;
+
+        const note = h('div', { class: 'sp-note', role: 'status' }, '마이크를 누르고 말해 봐');
+        const heardEl = h('div', { class: 'sp-heard' });
+        const mic = h('button', { class: 'sp-mic', 'aria-label': '말하기', onclick: listen }, '🎤');
+        const skip = h('button', { class: 'btn btn-small', onclick: giveUp }, '지금은 말하기 어려워');
+        const { el: question, reveal } = questions[mode](w, () => { peeked = true; });
+        body.replaceChildren(h('div', { class: 'q-sub' }, ASK[mode]), question, heardEl, h('div', { class: 'sp-talk' }, mic, note, skip));
+
+        async function listen() {
+          if (locked || !alive) return;
+          if (ear) { ear.stop(); return; }
+          ctx.stopSpeaking();
+          heardEl.replaceChildren();
+          note.textContent = '잠깐만…';
+          const mine = ear = ctx.listen({
+            onStart() { if (alive && ear === mine) { mic.classList.add('on'); note.textContent = '듣고 있어! 지금 말해 봐'; } },
+            onPartial(t) { if (alive && ear === mine) heardEl.textContent = t; },
+          });
+          const r = await mine.result;
+          if (!alive || ear !== mine) return;
+          ear = null;
+          mic.classList.remove('on');
+          if (r.status !== 'ok') {
+            heardEl.replaceChildren();
+            note.textContent = TROUBLE[r.status] || TROUBLE.error;
+            return;
+          }
+          judge(bestAttempt(r.texts, w.ex, w.en, { strict: mode === 'build' }));
+        }
+
+        function judge(got) {
+          if (got.ok) { finish(true, got); return; }
+          left -= 1;
+          if (!left) { finish(false, got); return; }
+          ctx.sfx.play('bad');
+          // 정답을 알려 주지 않고 어디가 맞았는지만: 조건 말하기는 들은 말에, 나머지는 문장 자리에 표시
+          heardEl.replaceChildren(...marks(mode === 'build' ? got.heard : got.words.map(x => ({ ...x, text: x.ok ? x.text : '____' }))));
+          note.textContent = got.heard.length && got.heard.every(x => x.ok) ? '빠진 단어가 있어. 한 번 더!' : '아깝다! 한 번 더 말해 볼까?';
+        }
+
+        function giveUp() {
+          if (locked || !alive) return;
+          ear?.abort();
+          ear = null;
+          if (left < TRIES) { finish(false, null); return; }
+          locked = true;
+          next();
+        }
+
+        async function finish(ok, got) {
+          locked = true;
+          mic.disabled = skip.disabled = true;
+          rec.answer(w.key, ok, ok && peeked ? { hint: true } : {});
+          reveal();
+          if (got) heardEl.replaceChildren(...marks(got.words)); else heardEl.replaceChildren();
+          note.textContent = ok ? '잘 말했어!' : '이렇게 말하면 돼. 잘 들어 봐';
+          if (ok) ctx.say(w.ex); else ctx.speak(w.ex);
+          await feedback(ctx, ok, w.ex, { ms: ok ? 1800 : 3500 });
+          if (alive) next();
+        }
+      }
+
+      const marks = list => list.flatMap(x => [h('span', { class: x.ok ? 'ok' : 'bad' }, x.text), ' ']);
+
+      // 문제 그림. reveal()은 정답을 보여 준다
+      const questions = {
+        repeat(w, onPeek) {
+          const ctl = listenControls(ctx, w.ex);
+          const text = h('div', { class: 'ls-text hidden' }, '👀 글자를 보면 힌트로 기록돼');
+          const open = () => { text.replaceChildren(...highlightWord(w.ex, w.en)); text.classList.remove('hidden'); peek.disabled = true; };
+          const peek = h('button', { class: 'btn btn-small', onclick: () => { onPeek(); open(); } }, '👀 글자 보기');
+          // 듣는 중에 문장을 틀면 그 소리를 받아 적게 되므로 막는다
+          const guard = fn => e => { if (ear) { e.stopImmediatePropagation(); return; } fn?.(); };
+          [ctl.big, ctl.slow].forEach(b => b.addEventListener('click', guard(), { capture: true }));
+          later(() => { if (!ear) ctl.play(0.9); }, 250);
+          return { el: h('div', { class: 'qz-prompt ls-prompt' }, ctl.big, h('div', { class: 'row ls-tools' }, ctl.slow, peek), text), reveal: open };
+        },
+        blank(w) {
+          const parts = blankSentence(w.ex, w.en);
+          const blank = h('span', { class: 'qz-blank' }, '____');
+          return {
+            el: h('div', { class: 'sp-ask' }, h('div', { class: 'qz-sentence' }, parts.before, blank, parts.after), h('div', { class: 'qz-exko' }, w.exKo)),
+            reveal() { blank.textContent = w.ex.slice(parts.before.length, w.ex.length - parts.after.length); blank.classList.add('ok'); },
+          };
+        },
+        build(w) {
+          const tokens = sentenceTokens(w.ex);
+          const tiles = buildTiles([...tokens, ...decoyWords(tokens, round.pool, 2, ctx.rng)], ctx.rng);
+          const pool = h('div', { class: 'lb-pool' }, tiles.map(t => h('span', { class: 'sp-chip' }, t)));
+          return {
+            el: h('div', { class: 'sp-ask' }, h('div', { class: 'lb-ko big' }, w.exKo), pool),
+            reveal() { pool.replaceChildren(h('div', { class: 'ls-text' }, highlightWord(w.ex, w.en))); },
+          };
+        },
+      };
+
+      show();
+      return () => { alive = false; timers.forEach(clearTimeout); ear?.abort(); ctx.stopSpeaking(); };
+    },
+  };
+}

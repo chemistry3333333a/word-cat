@@ -18,5 +18,8 @@ export const GAME_MODULES = {
   Q: () => import('./listen-build.js'),
   R: () => import('./build-easy.js'),
   S: () => import('./build-hard.js'),
+  T: () => import('./speak-repeat.js'),
+  U: () => import('./speak-blank.js'),
+  V: () => import('./speak-build.js'),
   I: () => import('./boss.js'),
 };

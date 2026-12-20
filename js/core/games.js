@@ -25,6 +25,9 @@ export const GAMES = {
   Q: g('Q', '문장 만들기', 'listen', '🧩', { needs: ['build'], roundSize: 6, voice: true }),
   R: g('R', '문장 조립', 'build', '🧱', { needs: ['buildShort'], roundSize: 6 }),
   S: g('S', '헷갈리는 조각', 'build', '🧩', { needs: ['build'], roundSize: 6 }),
+  T: g('T', '따라 말하기', 'speak', '🗣️', { needs: ['build'], roundSize: 6, voice: true, mic: true }),
+  U: g('U', '빈칸 말하기', 'speak', '💬', { needs: ['ex', 'build'], roundSize: 6, mic: true }),
+  V: g('V', '조건 말하기', 'speak', '🎙️', { needs: ['build'], roundSize: 6, mic: true }),
   I: g('I', '오답 보스전', 'event', '🐲', { roundSize: 12, timeLimit: 90 }),
 };
 
@@ -35,6 +38,7 @@ export const GROUPS = [
   { id: 'spell', name: '철자', emoji: '✏️' },
   { id: 'listen', name: '듣기', emoji: '🎧' },
   { id: 'build', name: '문장 만들기', emoji: '🧱' },
+  { id: 'speak', name: '말하기', emoji: '🎤' },
 ];
 
 const NEED_TEST = {
@@ -61,8 +65,8 @@ export function weeklyWrongWords(state, basicIndex, today) {
     .filter(Boolean);
 }
 
-// hasVoice: 영어 음성이 없는 기기에선 듣기 게임을 막는다
-export function gameAvailability(state, basicIndex, today, { hasVoice = true } = {}) {
+// hasVoice: 영어 음성이 없는 기기에선 듣기 게임을 막는다. hasMic: 음성 인식이 없는 브라우저에선 말하기 게임을 막는다
+export function gameAvailability(state, basicIndex, today, { hasVoice = true, hasMic = true } = {}) {
   const out = {};
   const hasNew = pickNewWords(state, basicIndex, 1, today).length > 0;
   const capLeft = remainingNewCap(state, today) > 0;
@@ -70,7 +74,9 @@ export function gameAvailability(state, basicIndex, today, { hasVoice = true } =
   const cands = reviewCandidates(state, basicIndex);
   const ev = activeEvents(state, today);
   for (const game of Object.values(GAMES)) {
-    if (game.voice && !hasVoice) {
+    if (game.mic && !hasMic) {
+      out[game.id] = { ok: false, reason: '이 브라우저에선 말하기를 할 수 없어' };
+    } else if (game.voice && !hasVoice) {
       out[game.id] = { ok: false, reason: '이 기기엔 영어 음성이 없어' };
     } else if (game.group === 'learn') {
       // 하루 상한을 채워도 직접 고르면 보너스로 더 배울 수 있다(랜덤·바로 시작에서는 빠짐)
@@ -103,9 +109,10 @@ export function buildRound(gameId, state, basicIndex, today, rng = Math.random) 
   return { gameId, words, pool, timeLimit: game.timeLimit, today };
 }
 
+// 전체 랜덤에서는 말하기를 뺀다(밖에서 갑자기 말하게 되지 않게)
 export function pickGame({ mode = 'random', group } = {}, availability, rng = Math.random) {
   const ids = Object.values(GAMES)
-    .filter(x => x.group !== 'event' && availability[x.id]?.ok && !availability[x.id].bonus && (mode !== 'group' || x.group === group))
+    .filter(x => x.group !== 'event' && availability[x.id]?.ok && !availability[x.id].bonus && (mode === 'group' ? x.group === group : x.group !== 'speak'))
     .map(x => x.id);
   return ids.length ? ids[Math.floor(rng() * ids.length)] : null;
 }

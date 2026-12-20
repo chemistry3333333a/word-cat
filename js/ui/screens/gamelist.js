@@ -4,13 +4,14 @@ import { go } from '../router.js';
 import { GAMES, GROUPS, gameAvailability } from '../../core/games.js';
 import { listWords } from '../../core/words.js';
 import { hasEnglishVoice } from '../tts.js';
+import { canListen } from '../stt.js';
 import { avatarOf } from '../cheers.js';
 import { currentScene, scenePage } from '../scene.js';
 import { iconSvg, gameIconSvg, bossSvg, GROUP_ICON } from '../map-art.js';
 
 export function gameListScreen(el, params, query) {
   const { state, basicIndex } = app;
-  const av = gameAvailability(state, basicIndex, app.today(), { hasVoice: hasEnglishVoice() });
+  const av = gameAvailability(state, basicIndex, app.today(), { hasVoice: hasEnglishVoice(), hasMic: canListen() });
   const only = GROUPS.find(g => g.id === query.group);
   const groups = only ? [only] : GROUPS;
   const listId = state.settings.activeListId;

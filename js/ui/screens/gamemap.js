@@ -6,6 +6,7 @@ import { GAMES, GROUPS } from '../../core/games.js';
 import { buildGameMap, findLevel, levelReady, skipLevel, openLevelChest, needStars } from '../../core/game-map.js';
 import { levelFromXp } from '../../core/rewards.js';
 import { hasEnglishVoice } from '../tts.js';
+import { canListen } from '../stt.js';
 import { sfx } from '../sfx.js';
 import { chestOverlay } from '../cheers.js';
 import { clear as clearFx } from '../fx.js';
@@ -16,7 +17,7 @@ let lastSeen = null; // 지난번에 본 칸. 나아갔으면 캐릭터가 걸�
 
 export function gameMapScreen(el) {
   const { state, basicIndex } = app;
-  const opts = { hasVoice: hasEnglishVoice() };
+  const opts = { hasVoice: hasEnglishVoice(), hasMic: canListen() };
   let map = buildGameMap(state), zi = map.zone;
 
   const scroll = h('div', { class: 'map-scroll' });
@@ -97,7 +98,8 @@ export function gameMapScreen(el) {
       return;
     }
     if (l.status === 'done') sheet.replaceChildren(info(nameOf(l), kind, l.stars ? `내 최고 기록 별 ${l.stars}개` : '건너뛴 게임이야. 지금 해 볼 수 있어'), button(l.stars ? '한 번 더' : '게임하기', play));
-    else sheet.replaceChildren(info(nameOf(l), kind, l.boss ? `이기면 ${zi + 2}단계로 올라가!` : need > 1 ? `별 ${need}개를 받으면 통과!` : '끝까지 하면 통과!'), button(l.boss ? '도전하기' : '시작하기', play));
+    else sheet.replaceChildren(info(nameOf(l), kind, l.boss ? `이기면 ${zi + 2}단계로 올라가!` : need > 1 ? `별 ${need}개를 받으면 통과!` : '끝까지 하면 통과!'),
+      h('div', { class: 'map-acts' }, button(l.boss ? '도전하기' : '시작하기', play), ready.skip ? small('건너뛰기', () => skip(key, ready)) : null));
   }
 
   function skip(key, ready) {

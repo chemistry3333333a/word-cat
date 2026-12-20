@@ -8,6 +8,7 @@ import { buildGameMap, findLevel, levelReady, buildLevelRound, finishLevel, need
 import { applyRound } from '../../core/rewards.js';
 import { GAME_MODULES } from '../../games/index.js';
 import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
+import { canListen, listenOnce } from '../stt.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
 import { currentScene, sceneBackdrop } from '../scene.js';
@@ -20,7 +21,7 @@ const LOOSE = ['E', 'K', 'J', 'D', 'G', 'N', 'B'];
 function resolveGame(id) {
   const { state, basicIndex } = app;
   const today = app.today();
-  const opts = { hasVoice: hasEnglishVoice() };
+  const opts = { hasVoice: hasEnglishVoice(), hasMic: canListen() };
   if (id === 'quick') return quickStartGame(state, basicIndex, today, Math.random, opts);
   const av = gameAvailability(state, basicIndex, today, opts);
   if (id === 'random') return pickGame({ mode: 'random' }, av);
@@ -41,7 +42,7 @@ export function playScreen(el, params, query = {}) {
   const level = routeId === 'level' ? findLevel(buildGameMap(app.state), Number(query.z), query.g) : null;
   const back = fromMap ? '#map' : routeId === 'level' ? '#gamemap' : '#home';
   const gameId = routeId === 'level'
-    ? (level && level.status !== 'lock' && levelReady(level.key, app.state, app.basicIndex, app.today(), { hasVoice: hasEnglishVoice() }).ok ? level.key : null)
+    ? (level && level.status !== 'lock' && levelReady(level.key, app.state, app.basicIndex, app.today(), { hasVoice: hasEnglishVoice(), hasMic: canListen() }).ok ? level.key : null)
     : routeId === 'stop' ? pickStopGame(stop, app.state, { hasVoice: hasEnglishVoice() }) : fromMap ? pickNodeGame(node, app.state, query.m, { hasVoice: hasEnglishVoice() }) : resolveGame(routeId);
   if (!gameId || !GAMES[gameId]) {
     toast(routeId === 'quick' ? '지금 할 수 있는 게임이 없어. 단어장을 확인해 줘!' : '지금은 이 게임을 할 수 없어');
@@ -69,6 +70,9 @@ export function playScreen(el, params, query = {}) {
     sfx: cheeringSfx(sfx, holder, { fast: GAMES[gameId].group === 'speed', avatar: () => avatarOf(app.state, 64) }),
     // 자동 읽기: 영어가 화면에 나오거나 맞혔을 때 (관리자 설정에서 끌 수 있음)
     say(text, opts) { if (app.state.settings.autoSpeak !== false) speak(text, opts); },
+    listen: listenOnce,
+    // 한 문제도 풀지 않고 끝났을 때: 기록 없이 돌아간다
+    leave(msg) { toast(msg); go(back, { replace: true }); },
     quit: async () => { if (await confirmDialog('그만할까? 이번 판 기록은 저장되지 않아.', { ok: '그만하기', cancel: '계속하기' })) go(back, { replace: true }); },
   };
   const done = result => {
