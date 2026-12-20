@@ -1,5 +1,7 @@
 // 단어 지도 그림: 종이를 겹친 듯한 풍경 위의 길 + 메달 칸. 모두 정적 SVG 문자열(사용자 입력은 들어가지 않는다)
 import { SCENES } from './scenery.js';
+import { bossArt } from './boss-art.js';
+export { bossSvg } from './boss-art.js';
 export { SCENES, BOSS_NAMES, stageScene } from './scenery.js';
 
 export const W = 340, MIN_H = 920;
@@ -85,15 +87,6 @@ function chestArt(status) {
   return `<ellipse cy="23" rx="28" ry="5" fill="#12303a" opacity=".25"/>${lid}<rect x="-25" y="-3" width="50" height="25" rx="4" fill="${wood}"/><path d="M-25,-3 H25 V2 H-25z" fill="${dark}"/><path d="M-14,-3 H-8 V22 H-14z M8,-3 H14 V22 H8z" fill="${trim}"/><rect x="-6" y="-5" width="12" height="13" rx="3" fill="${trim}" stroke="${dark}" stroke-width="1.500"/><circle cy="1" r="2" fill="${dark}"/>`;
 }
 
-// 아기 용 얼굴(가운데 0,0)
-function bossArt(status) {
-  const [body, dark, belly, horn] = status === 'lock' ? ['#9aa39f', '#7b8581', '#b9c0bc', '#d5d9d6'] : ['#58b368', '#3b8d4d', '#c8ebb6', '#ffe08a'];
-  const eyes = status === 'done'
-    ? '<path d="M-14,-5 q4,-5 8,0 M6,-5 q4,-5 8,0" fill="none" stroke="#24302b" stroke-width="2.600" stroke-linecap="round"/>'
-    : '<circle cx="-10" cy="-6" r="5.500" fill="#fff"/><circle cx="10" cy="-6" r="5.500" fill="#fff"/><circle cx="-9" cy="-5" r="3" fill="#24302b"/><circle cx="9" cy="-5" r="3" fill="#24302b"/><path d="M-17,-14 L-5,-11 M17,-14 L5,-11" stroke="#24302b" stroke-width="2.600" stroke-linecap="round"/>';
-  return `<path d="M-13,-20 Q-22,-27 -19,-38 Q-10,-32 -5,-23z M13,-20 Q22,-27 19,-38 Q10,-32 5,-23z" fill="${horn}"/><path d="M-22,-8 L-38,-16 L-33,-4 L-38,4 L-22,6z M22,-8 L38,-16 L33,-4 L38,4 L22,6z" fill="${dark}"/><path d="M0,-27 C18,-27 26,-15 25,0 C24,17 14,25 0,25 C-14,25 -24,17 -25,0 C-26,-15 -18,-27 0,-27z" fill="${body}"/><path d="M-5,-27 L0,-35 L5,-27z" fill="${dark}"/><ellipse cy="11" rx="17" ry="11" fill="${belly}"/><circle cx="-5" cy="6" r="1.800" fill="${dark}"/><circle cx="5" cy="6" r="1.800" fill="${dark}"/><path d="M-9,13 Q0,20 9,13" fill="none" stroke="${dark}" stroke-width="2.200" stroke-linecap="round"/><path d="M4,16 l2,4 2.500,-5z" fill="#fff"/>${eyes}`;
-}
-
 // key에는 불러온 백업의 단어장 id가 들어갈 수 있다
 const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -106,7 +99,7 @@ function stopArt(s, i, sc, H) {
     const k = 1.15, tile = (dy, fill, extra = '') => `<rect x="${x - 24}" y="${y - 24 + dy}" width="48" height="48" rx="15" fill="${fill}" ${extra}/>`;
     body = `${tile(8, sc.shade, 'opacity=".2"')}${tile(4, edge)}${tile(0, face)}<rect x="${x - 20.500}" y="${y - 20.500}" width="41" height="41" rx="12" fill="none" stroke="#fff" stroke-opacity="${lock ? .3 : .75}" stroke-width="1.800"/><g transform="translate(${x - 12 * k},${y - 12 * k}) scale(${k})" fill="#fff" opacity="${lock ? .65 : 1}">${ICONS[s.icon]}</g>${done ? pill(x, y + 21, s.stars) : ''}`;
   } else if (s.type === 'chest') body = `<g transform="translate(${x},${y})">${chestArt(s.status)}</g>`;
-  else body = `<circle cx="${x}" cy="${y + 6}" r="37" fill="${sc.shade}" opacity=".28"/><circle cx="${x}" cy="${y}" r="37" fill="${lock ? sc.lock[0] : done ? 'url(#mp-gold)' : '#fff'}"/><circle cx="${x}" cy="${y}" r="32" fill="${lock ? sc.lock[1] : done ? '#fff6dc' : sc.sky[1]}"/><g transform="translate(${x},${y + 2}) scale(.82)">${bossArt(s.status)}</g>${done ? pill(x, y + 30, s.stars) : ''}${s.final ? `<g transform="translate(${x + 14},${y - 46}) scale(1.100)"><circle cx="12" cy="12" r="14" fill="${lock ? sc.lock[1] : '#e09a17'}" stroke="#fff" stroke-width="2"/><g transform="translate(3.500,3.500) scale(.71)" fill="#fff">${ICONS.trophy}</g></g>` : ''}`;
+  else body = `<circle cx="${x}" cy="${y + 6}" r="37" fill="${sc.shade}" opacity=".28"/><circle cx="${x}" cy="${y}" r="37" fill="${lock ? sc.lock[0] : done ? 'url(#mp-gold)' : '#fff'}"/><circle cx="${x}" cy="${y}" r="32" fill="${lock ? sc.lock[1] : done ? '#fff6dc' : sc.sky[1]}"/><g transform="translate(${x},${y + 2}) scale(.82)">${bossArt(s.status, SCENES.indexOf(sc))}</g>${done ? pill(x, y + 30, s.stars) : ''}${s.final ? `<g transform="translate(${x + 14},${y - 46}) scale(1.100)"><circle cx="12" cy="12" r="14" fill="${lock ? sc.lock[1] : '#e09a17'}" stroke="#fff" stroke-width="2"/><g transform="translate(3.500,3.500) scale(.71)" fill="#fff">${ICONS.trophy}</g></g>` : ''}`;
   return `<g class="mp-node mp-stop${open ? ' is-open' : ''}" data-stop="${esc(s.key)}" role="button" tabindex="0"><circle class="mp-focus" cx="${x}" cy="${y}" r="${s.type === 'boss' ? 46 : 38}" fill="transparent"/><g class="mp-hop">${body}</g></g>`;
 }
 
@@ -154,7 +147,6 @@ export function sceneSvg(sceneIndex, H = 1000) {
   return `<svg class="scene-svg" viewBox="0 70 ${W} ${H - 70}" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${defs(sc)}<rect y="70" width="${W}" height="${H}" fill="url(#mp-sky)"/>${sc.far}${hills}</svg>`;
 }
 export const chestSvg = status => `<svg viewBox="-32 -38 64 68">${chestArt(status)}</svg>`;
-export const bossSvg = () => `<svg viewBox="-42 -42 84 72">${bossArt('open')}</svg>`;
 export const iconSvg = name => `<svg viewBox="0 0 24 24" fill="#fff">${ICONS[name]}</svg>`;
 export const FLAME = '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#f0722c" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.500-4.500 2.500-6 .5 1.500 1 2 2 2.500C10 7 10.500 4.500 12 2z"/><path fill="#ffd35c" d="M12 12c.5 2 2.500 2.500 2.500 5a2.500 2.500 0 0 1-5 0c0-2 1.800-2.800 2.500-5z"/></svg>';
 

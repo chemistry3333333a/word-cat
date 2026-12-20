@@ -11,7 +11,7 @@ import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
 import { currentScene, sceneBackdrop } from '../scene.js';
-import { stageScene, gameIconSvg } from '../map-art.js';
+import { SCENES, BOSS_NAMES, stageScene, gameIconSvg } from '../map-art.js';
 import { cheeringSfx, avatarOf } from '../cheers.js';
 
 // 카드가 화면을 크게 쓰는 게임은 풍경 위에 바로, 나머지는 흰 종이 위에 놓는다
@@ -56,7 +56,11 @@ export function playScreen(el, params, query = {}) {
     ? buildNodeRound(gameId, node, app.state, app.basicIndex, app.today())
     : buildRound(gameId, app.state, app.basicIndex, app.today());
   const loose = LOOSE.includes(gameId);
-  const scene = level ? stageScene(level.zone) : currentScene().scene;
+  // 지도에서 왔으면 그 구역의 풍경과 보스로
+  const zone = map?.zones.find(z => (stop ? z.stops.includes(stop) : z.nodes.includes(node)));
+  const scene = level ? stageScene(level.zone) : zone ? zone.no % SCENES.length : currentScene().scene;
+  const mapBoss = level?.boss || stop?.type === 'boss';
+  if (mapBoss) round.bossScene = scene;
   const holder = h('div', { class: `screen play g-${GAMES[gameId].group}${loose ? ' loose' : ''}` });
   el.append(sceneBackdrop(scene), holder);
 
@@ -85,7 +89,7 @@ export function playScreen(el, params, query = {}) {
 
   GAME_MODULES[gameId]().then(mod => {
     if (finished || !holder.isConnected) return;
-    holder.append(h('div', { class: 'game-title' }, h('span', { html: gameIconSvg(gameId) }), GAMES[gameId].name));
+    holder.append(h('div', { class: 'game-title' }, h('span', { html: gameIconSvg(gameId) }), mapBoss ? BOSS_NAMES[scene] : GAMES[gameId].name));
     const area = h('div', { class: 'game' });
     holder.append(area);
     // 남는 자리에서 캐릭터가 응원한다(자리가 없으면 숨는다)

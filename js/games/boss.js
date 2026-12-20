@@ -21,7 +21,7 @@ export default {
     const bar = topBar(ctx, { right: `⏱ ${limit}` });
     const hpFill = h('i', { style: { width: '100%' } });
     const hpText = h('span', { class: 'qz-hp-text' }, 'HP 100');
-    const boss = h('div', { class: 'qz-boss', html: bossSvg() });
+    const boss = h('div', { class: 'qz-boss', html: bossSvg(round.bossScene) });
     const arena = h('div', { class: 'qz-arena' },
       h('div', { class: 'qz-hp' }, hpFill, hpText),
       boss);
