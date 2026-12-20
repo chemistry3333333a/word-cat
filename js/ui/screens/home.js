@@ -13,7 +13,8 @@ import { partyOverlay, chestArtBig, avatarOf, medalArt } from '../cheers.js';
 import { catGreeting, birthdayPartyDue } from '../../core/cat-talk.js';
 import { currentScene, scenePage } from '../scene.js';
 import { SCENES, iconSvg, gameIconSvg, chestSvg, bossSvg, FLAME, GROUP_ICON } from '../map-art.js';
-import { backupDue } from '../../core/stats.js';
+import { backupDue, backupPromptDue } from '../../core/stats.js';
+import { saveBackupFile } from '../backup-file.js';
 import { dueSummary } from '../../core/progress.js';
 import { wrongNoteCount } from '../../core/notes.js';
 import { daysBetween } from '../../core/date.js';
@@ -123,6 +124,8 @@ export function homeScreen(el) {
     app.save();
     setTimeout(() => { if (el.isConnected) { sfx.play('win'); partyOverlay({ art: medalArt({ icon: 'star' }), title: `생일 축하해${state.profile.name ? ', ' + state.profile.name : ''}! 🎂`, text: '냥이가 오늘 하루 제일 크게 응원할게냥!' }); } }, 400);
   }
+  // 오늘 공부했고 백업할 때가 됐으면 한 번 눌러 저장
+  if (backupPromptDue(state, today)) note(`<span class="home-medal">${iconSvg('book')}</span>`, '💾 오늘 기록 저장하기', async () => { if (await saveBackupFile()) go('#home', { replace: true }); });
   if (ev.doubleXp) note(`<span class="home-medal">${iconSvg('bolt')}</span>`, '오늘은 경험치 2배!');
 
   el.append(scenePage(scene, 1000,

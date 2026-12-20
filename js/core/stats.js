@@ -1,10 +1,28 @@
 import { daysBetween } from './date.js';
 
+// 자동 백업: settings.backupEvery일마다(1·3·7, 0 = 끔) 백업 파일을 저장하라고 알려 준다
 export const BACKUP_EVERY_DAYS = 7;
+export const BACKUP_CHOICES = [1, 3, 7, 0];
+const everyOf = state => (BACKUP_CHOICES.includes(state.settings.backupEvery) ? state.settings.backupEvery : BACKUP_EVERY_DAYS);
 
 export function backupDue(state, today) {
-  const from = state.settings.lastBackupAt || state.profile.createdAt;
-  return !!from && daysBetween(from, today) >= BACKUP_EVERY_DAYS;
+  const every = everyOf(state);
+  if (!every) return false;
+  const last = state.settings.lastBackupAt;
+  const from = last || state.profile.createdAt;
+  // 마지막 백업 뒤로 공부한 날이 없으면 저장할 것도 없다
+  const studied = Object.keys(state.days).some(d => (last ? d >= last : true) && d <= today && state.days[d]?.rounds > 0);
+  return !!from && studied && daysBetween(from, today) >= every;
+}
+
+// 오늘 공부한 기록이 있고 백업할 때가 됐으면, 공부를 마친 뒤 저장하자고 권한다('나중에'를 누른 날은 다시 묻지 않음)
+//   백업한 적이 없으면 첫날부터 권한다
+export function backupPromptDue(state, today) {
+  const every = everyOf(state);
+  if (!every || state.settings.backupSnoozed === today) return false;
+  if (!((state.days[today]?.rounds || 0) > 0)) return false;
+  const last = state.settings.lastBackupAt;
+  return !last || daysBetween(last, today) >= every;
 }
 
 import { addDays } from './date.js';

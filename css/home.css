@@ -135,3 +135,4 @@
 .gm-ex-wrap .gm-ex { width: 100%; }
 .gm-ex-wrap .ra-bar { margin: 4px 0 2px; }
 .gm-card { max-height: 86vh; overflow-y: auto; }
+.bk-panel { display: flex; flex-direction: column; gap: 4px; border: 2px dashed #8fb8ff; }

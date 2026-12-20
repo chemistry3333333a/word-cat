@@ -10,7 +10,7 @@ export function createState(today = todayKey()) {
     settings: {
       pin: null, sound: true, vibrate: true, autoSpeak: true,
       goal: { mode: 'words', newWords: 20, reviewWords: 20, minutes: 15, rounds: 5, newCap: 20 },
-      activeListId: 'basic', reviewScope: 'mix', basicStartStage: 'e5', lastBackupAt: null,
+      activeListId: 'basic', reviewScope: 'mix', basicStartStage: 'e5', lastBackupAt: null, backupEvery: 1, backupSnoozed: null,
     },
     lists: {
       basic: { id: 'basic', name: '기본 단어장', skipLearn: false, builtin: true },

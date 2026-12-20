@@ -9,6 +9,8 @@ import { currentScene, scenePage } from '../scene.js';
 import { iconSvg, gameIconSvg } from '../map-art.js';
 import { levelFromXp } from '../../core/rewards.js';
 import { GAMES } from '../../core/games.js';
+import { backupPromptDue } from '../../core/stats.js';
+import { saveBackupFile } from '../backup-file.js';
 
 export function resultScreen(el) {
   const r = app.lastResult;
@@ -60,6 +62,7 @@ export function resultScreen(el) {
       h('div', { class: 'celebrate' }, outcome.stars === 3 ? '완벽해!' : outcome.stars === 2 ? '잘했어!' : '끝까지 해냈어!'),
       h('div', { class: 'result-nums' }, xpEl, h('span', {}, `별 +${outcome.stars}`), h('span', {}, `Lv.${lv.level}`)),
       news.length ? h('div', { class: 'result-news' }, news.map(t => h('b', {}, t))) : null),
+    backupPanel(),
     wrong.length ? h('div', { class: 'home-panel' }, h('b', {}, `다시 볼 ${GAMES[result.gameId]?.apart ? '문장' : '단어'} ${wrong.length}개`),
       wrong.map(w => h('div', { class: GAMES[result.gameId]?.apart ? 'wrong-item long' : 'wrong-item' },
         voice ? h('button', { class: 'speak-btn', 'aria-label': '발음 듣기', onclick: () => speak(w.en) }, '🔊') : null,
@@ -89,4 +92,19 @@ export function resultScreen(el) {
     clearFx();
     document.querySelectorAll('.overlay-full').forEach(x => x.remove());
   };
+}
+
+// 오늘 목표를 채웠거나 세 판 넘게 했으면: 오늘 기록을 파일로 저장하자고 권한다
+function backupPanel() {
+  const { state } = app;
+  const today = app.today();
+  const day = state.days[today];
+  if (!backupPromptDue(state, today) || !(day?.goalMet || day?.rounds >= 3)) return null;
+  const panel = h('div', { class: 'home-panel bk-panel' },
+    h('b', {}, '💾 오늘 공부 기록을 저장해 둘까?'),
+    h('small', { class: 'muted' }, '폰을 바꾸거나 기록이 지워져도 되살릴 수 있어'),
+    h('div', { class: 'gm-acts' },
+      h('button', { class: 'btn', onclick: () => { state.settings.backupSnoozed = today; app.save(); panel.remove(); } }, '나중에'),
+      h('button', { class: 'btn btn-primary', onclick: async () => { if (await saveBackupFile()) panel.remove(); } }, '저장하기')));
+  return panel;
 }

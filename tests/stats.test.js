@@ -4,11 +4,11 @@ import { backupDue } from '../js/core/stats.js';
 import { createState } from '../js/core/store.js';
 
 test('backupDue: 6 days after first use false, 7 true', () => {
-  const s = createState('2026-12-01');
+  const s = createState('2026-12-01'); s.settings.backupEvery = 7; s.days['2026-12-03'] = { rounds: 1 };
   assert.equal(backupDue(s, '2026-12-07'), false); assert.equal(backupDue(s, '2026-12-08'), true);
 });
 test('backupDue: relative to last backup', () => {
-  const s = createState('2026-11-01'); s.settings.lastBackupAt = '2026-12-10';
+  const s = createState('2026-11-01'); s.settings.lastBackupAt = '2026-12-10'; s.settings.backupEvery = 7; s.days['2026-12-12'] = { rounds: 1 };
   assert.equal(backupDue(s, '2026-12-16'), false); assert.equal(backupDue(s, '2026-12-17'), true);
 });
 import { dailySeries, accuracySeries, topWrongWords, gamePlayCounts } from '../js/core/stats.js';
@@ -37,3 +37,31 @@ test('topWrongWords sorted by wrong desc, excludes zero', () => {
   assert.deepEqual(topWrongWords(s, idx, 20).map(x => [x.word.en, x.wrong]), [['sky', 4], ['apple', 1]]);
 });
 test('gamePlayCounts sums days', () => assert.deepEqual(gamePlayCounts(withDays()), { A: 3, B: 1 }));
+
+test('backup every day by default, every 3 days, or off', async () => {
+  const { backupPromptDue } = await import('../js/core/stats.js');
+  const s = createState('2026-12-01');
+  assert.equal(s.settings.backupEvery, 1);
+  assert.equal(backupDue(s, '2026-12-02'), false); // 공부한 게 없으면 알리지 않는다
+  s.days['2026-12-01'] = { rounds: 1 };
+  assert.equal(backupDue(s, '2026-12-01'), false);
+  assert.equal(backupDue(s, '2026-12-02'), true);
+  // 공부한 날에만, 백업한 적 없으면 첫날부터
+  delete s.days['2026-12-01'];
+  assert.equal(backupPromptDue(s, '2026-12-01'), false);
+  s.days['2026-12-01'] = { rounds: 1 };
+  assert.equal(backupPromptDue(s, '2026-12-01'), true);
+  s.settings.lastBackupAt = '2026-12-01';
+  assert.equal(backupPromptDue(s, '2026-12-01'), false);
+  s.days['2026-12-02'] = { rounds: 2 };
+  assert.equal(backupPromptDue(s, '2026-12-02'), true);
+  s.settings.backupSnoozed = '2026-12-02'; // 나중에
+  assert.equal(backupPromptDue(s, '2026-12-02'), false);
+  s.settings.backupEvery = 3; s.days['2026-12-03'] = { rounds: 1 };
+  assert.equal(backupPromptDue(s, '2026-12-03'), false);
+  s.days['2026-12-04'] = { rounds: 1 };
+  assert.equal(backupPromptDue(s, '2026-12-04'), true);
+  s.settings.backupEvery = 0;
+  assert.equal(backupPromptDue(s, '2026-12-04'), false);
+  assert.equal(backupDue(s, '2027-12-04'), false);
+});
