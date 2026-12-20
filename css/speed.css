@@ -30,13 +30,31 @@
   background: linear-gradient(var(--blue-l), var(--card)); border: 2px solid var(--line); border-radius: 18px;
   border-bottom: 5px solid var(--red);
 }
-.fall-block {
-  position: absolute; top: 0; left: 50%; transform: translate(-50%, 0); max-width: 90%;
-  background: var(--card); border: 2px solid var(--blue); border-radius: 14px; box-shadow: 0 4px 0 var(--blue-d);
-  padding: 10px 16px; font-size: 20px; font-weight: 900; color: var(--blue-d); text-align: center; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; will-change: transform;
+.fall-area.fever { box-shadow: inset 0 0 0 4px #f2b32e, inset 0 0 40px rgba(242, 179, 46, .55); }
+.fall-area.icy { box-shadow: inset 0 0 0 4px #8fd0ee, inset 0 0 50px rgba(143, 208, 238, .85); }
+.fall-block { position: absolute; top: 0; left: 0; max-width: 66%; display: grid; justify-items: center; will-change: transform; }
+.fall-chute { width: 64px; height: 42px; margin-bottom: -3px; filter: drop-shadow(0 2px 2px rgba(20, 40, 35, .25)); }
+.fall-chute svg { display: block; width: 100%; }
+.fall-word {
+  padding: 9px 16px; border-radius: 16px; background: #fff; color: #24302b; box-shadow: 0 4px 0 #b9c6c0, 0 8px 14px rgba(20, 40, 35, .2);
+  font-size: 20px; font-weight: 900; text-align: center; word-break: keep-all; overflow-wrap: anywhere;
 }
-.fall-block.hit { background: var(--green-l); border-color: var(--green); color: var(--green-d); box-shadow: 0 4px 0 var(--green-d); }
-.fall-block.miss { background: var(--red-l); border-color: var(--red); color: var(--red-d); box-shadow: 0 4px 0 var(--red-d); }
-.fall-block.over { white-space: normal; border-color: var(--gold); box-shadow: 0 4px 0 var(--gold-d); color: var(--text); }
-.fall-choices .btn { font-size: 18px; padding: 14px 8px; overflow-wrap: anywhere; }
+.fall-word i { margin-right: 6px; font-style: normal; }
+.fall-block.gold .fall-word { background: linear-gradient(#fff0b8, #ffd35c); box-shadow: 0 4px 0 #c98a12, 0 0 18px rgba(255, 211, 92, .9); }
+.fall-block.ice .fall-word { background: #d9f2ff; box-shadow: 0 4px 0 #5fa9cc, 0 8px 14px rgba(20, 40, 35, .2); }
+.fall-block.bomb .fall-word { background: #3a3550; color: #fff; box-shadow: 0 4px 0 #1f1b30, 0 8px 14px rgba(20, 40, 35, .2); }
+.fall-block.heart .fall-word { background: #ffe1ea; box-shadow: 0 4px 0 #d96a8b, 0 8px 14px rgba(20, 40, 35, .2); }
+.fall-block.miss { z-index: 2; max-width: 92%; }
+.fall-block.miss .fall-word { background: var(--red-l); color: var(--red-d); box-shadow: 0 4px 0 var(--red-d); }
+.fall-block.gone { opacity: 0; transition: opacity .18s; }
+.fall-block.slip .fall-word { animation: fall-slip .35s; }
+@keyframes fall-slip { 25% { transform: translateX(-9px) rotate(-3deg); } 60% { transform: translateX(8px) rotate(3deg); } }
+.fall-pop { position: absolute; z-index: 3; transform: translate(-50%, 0); padding: 3px 12px; border-radius: 14px; background: rgba(36, 48, 43, .85); color: #fff; font-size: 16px; font-weight: 900; white-space: nowrap; pointer-events: none; animation: fall-pop .9s ease-out forwards; }
+@keyframes fall-pop { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -34px); } }
+.fall-banner { position: absolute; z-index: 4; left: 50%; top: 42%; width: max-content; max-width: 90%; display: grid; gap: 4px; padding: 16px 26px; border-radius: 22px; background: #fff; color: #24302b; text-align: center; box-shadow: 0 10px 26px rgba(20, 40, 35, .3); word-break: keep-all; opacity: 0; transform: translate(-50%, -50%) scale(.7); transition: opacity .2s, transform .25s; pointer-events: none; }
+.fall-banner.show { opacity: 1; transform: translate(-50%, -50%); }
+.fall-banner b { font-size: 24px; font-weight: 900; }
+.fall-banner span { font-size: 17px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .fall-block.slip .fall-word { animation: none; } .fall-pop { animation-name: fx-fade; } }
+.fall-choices .btn { min-height: 56px; font-size: 18px; padding: 14px 8px; overflow-wrap: anywhere; }
+.fall-choices .btn:disabled:is(.is-ok, .is-bad) { opacity: .85; }

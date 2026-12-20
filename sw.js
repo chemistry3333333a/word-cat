@@ -1,5 +1,5 @@
 // 오프라인 캐시 (cache-first). CACHE 이름은 파일 내용 해시 — 파일을 고친 뒤 npm run sw-version
-const CACHE = 'eng-word-927b861f58';
+const CACHE = 'eng-word-33f716c31b';
 const FILES = [
   './',
   'css/app.css',
@@ -54,6 +54,7 @@ const FILES = [
   'js/games/quiz-picture.js',
   'js/games/quiz-sort.js',
   'js/games/speed-fall.js',
+  'js/games/fall-core.js',
   'js/games/speed-match.js',
   'js/games/speed-ox.js',
   'js/games/speed-swipe.js',
