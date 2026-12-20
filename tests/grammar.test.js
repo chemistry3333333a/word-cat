@@ -118,3 +118,50 @@ test('modal: must as duty is asked against must as a guess; don\'t have to comes
   const noNeed = MODAL.ITEMS.find(x => x.fn === 'noneed');
   assert.ok(MODAL.fillOptions(noNeed, seededRng(1)).includes('must not'));
 });
+
+test('every meaning has a short tip that names its words', () => {
+  for (const [set] of SETS) for (const t of set.topics) {
+    assert.ok(t.tip && t.tip.length <= 80, `${set.name} ${t.id}`);
+    const words = [...new Set(t.items.map(([, , a]) => a))];
+    assert.ok(words.some(w => low(t.tip).includes(w.split(' ')[0])), `${set.name} ${t.id} tip should mention its word`);
+  }
+});
+
+test('stars per meaning grow with sentences answered right, and drop back when the last try was wrong', () => {
+  const s = createState('2026-12-20');
+  const duty = () => MODAL.mastery(s).find(t => t.id === 'duty');
+  assert.deepEqual([duty().stars, duty().tried], [0, false]);
+  const items = MODAL.ITEMS.filter(x => x.fn === 'duty');
+  const right = k => MODAL.record(s, items.slice(0, k).map(x => ({ key: x.key, correct: true, kind: 'answer' })));
+  right(1); assert.equal(duty().stars, 1);
+  right(3); assert.equal(duty().stars, 2);
+  right(6); assert.equal(duty().stars, 3);
+  MODAL.record(s, [{ key: items[0].key, correct: false, kind: 'answer' }]);
+  assert.equal(duty().stars, 2);
+  assert.deepEqual(duty().words, ['must', 'has to', 'have to']);
+  assert.equal(duty().examples.length, 3);
+});
+
+test('a meaning never answered comes with a learn card, only until it is answered', () => {
+  const s = createState('2026-12-20');
+  const first = WH_SET.quizRound(s, 8, seededRng(1));
+  assert.ok(first.every(q => q.intro && q.tip));
+  WH_SET.record(s, first.slice(0, 3).map(q => ({ key: q.key, correct: false, kind: 'answer' })));
+  const done = new Set(first.slice(0, 3).map(q => q.fn));
+  for (let i = 0; i < 10; i++) {
+    for (const w of WH_SET.buildRound(s, 6, seededRng(i))) assert.equal(!!w.intro, !done.has(w.fn), w.ex);
+  }
+});
+
+test('weak grammar lists missed meanings across topics, lowest right rate first', async () => {
+  const { weakGrammar } = await import('../js/core/grammar-sets.js');
+  const s = createState('2026-12-20');
+  assert.deepEqual(weakGrammar(s), []);
+  const one = (set, fn) => set.ITEMS.find(x => x.fn === fn).key;
+  PREP_SET.record(s, [{ key: one(PREP_SET, 'attime'), correct: false }, { key: one(PREP_SET, 'attime'), correct: true }]);
+  WH_SET.record(s, [{ key: one(WH_SET, 'howmuch'), correct: false }, { key: one(WH_SET, 'howmuch'), correct: false }]);
+  MODAL.record(s, [{ key: one(MODAL, 'shall'), correct: true }]);
+  const w = weakGrammar(s);
+  assert.deepEqual(w.map(t => [t.label, t.id]), [['의문사', 'howmuch'], ['전치사', 'attime']]);
+  assert.equal(w[1].rate, 0.5);
+});

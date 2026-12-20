@@ -1,6 +1,6 @@
 // 의문사 자료: 뜻 15가지. 의문사 퀴즈(QW)와 의문사 문장 만들기(BW)가 함께 쓴다(형식은 core/grammar.js)
 export const WH = [
-  { id: 'when', meaning: '언제 (때)', alike: ['when', 'what time'], items: [
+  { id: 'when', meaning: '언제 (때)', tip: 'When = 언제. 날짜나 때를 물어.', alike: ['when', 'what time'], items: [
     ['___ is your birthday?', '네 생일은 언제야?', 'when'],
     ['___ did you get up today?', '오늘 언제 일어났어?', 'when'],
     ['___ does the movie start?', '영화는 언제 시작해?', 'when'],
@@ -12,7 +12,7 @@ export const WH = [
     ['___ can we meet?', '우리 언제 만날 수 있어?', 'when'],
     ['___ did you move here?', '여기로 언제 이사 왔어?', 'when'],
   ] },
-  { id: 'whattime', meaning: '몇 시 (시각)', alike: ['what time', 'when'], items: [
+  { id: 'whattime', meaning: '몇 시 (시각)', tip: 'What time = 몇 시. 시각을 콕 집어 물어.', alike: ['what time', 'when'], items: [
     ['___ is it now?', '지금 몇 시야?', 'what time'],
     ['___ do you go to bed?', '너는 몇 시에 자?', 'what time'],
     ['___ does school start?', '학교는 몇 시에 시작해?', 'what time'],
@@ -24,7 +24,7 @@ export const WH = [
     ['___ did the game end?', '경기는 몇 시에 끝났어?', 'what time'],
     ['___ does your class finish?', '수업은 몇 시에 끝나?', 'what time'],
   ] },
-  { id: 'where', meaning: '어디 (장소)', alike: ['where'], items: [
+  { id: 'where', meaning: '어디 (장소)', tip: 'Where = 어디. 장소를 물어.', alike: ['where'], items: [
     ['___ do you live?', '너는 어디에 살아?', 'where'],
     ['___ is my bag?', '내 가방 어디 있어?', 'where'],
     ['___ are you going?', '어디 가는 중이야?', 'where'],
@@ -36,7 +36,7 @@ export const WH = [
     ['___ can I buy a ticket?', '표는 어디서 살 수 있어요?', 'where'],
     ['___ do you want to sit?', '어디에 앉고 싶어?', 'where'],
   ] },
-  { id: 'why', meaning: '왜 (이유)', alike: ['why', 'how come'], items: [
+  { id: 'why', meaning: '왜 (이유)', tip: 'Why = 왜. 이유를 묻고, 대답은 Because ~로 해.', alike: ['why', 'how come'], items: [
     ['___ are you crying?', '왜 울고 있어?', 'why'],
     ['___ were you late?', '왜 늦었어?', 'why'],
     ['___ do you like cats?', '고양이를 왜 좋아해?', 'why'],
@@ -48,7 +48,7 @@ export const WH = [
     ['___ do you want to be a vet?', '왜 수의사가 되고 싶어?', 'why'],
     ['___ was the road closed?', '길이 왜 막혔었어?', 'why'],
   ] },
-  { id: 'how', meaning: '어떻게 (방법)', alike: ['how'], items: [
+  { id: 'how', meaning: '어떻게 (방법)', tip: 'How do / How did ~? = 어떻게. 하는 방법을 물어.', alike: ['how'], items: [
     ['___ do you go to school?', '학교에 어떻게 가?', 'how'],
     ['___ do you spell your name?', '네 이름 철자를 어떻게 써?', 'how'],
     ['___ did you make this?', '이거 어떻게 만들었어?', 'how'],
@@ -60,7 +60,7 @@ export const WH = [
     ['___ can I help you?', '어떻게 도와드릴까요?', 'how'],
     ['___ did you find my bag?', '내 가방을 어떻게 찾았어?', 'how'],
   ] },
-  { id: 'howstate', meaning: '어때? (상태, 기분)', alike: ['how'], items: [
+  { id: 'howstate', meaning: '어때? (상태, 기분)', tip: 'How are / How was ~? = 어때? 기분이나 상태를 물어.', alike: ['how'], items: [
     ['___ are you today?', '오늘 기분 어때?', 'how'],
     ['___ was the movie?', '영화 어땠어?', 'how'],
     ['___ was your trip?', '여행 어땠어?', 'how'],
@@ -72,7 +72,7 @@ export const WH = [
     ['___ do you feel now?', '지금 기분이 어때?', 'how'],
     ['___ was the concert?', '콘서트는 어땠어?', 'how'],
   ] },
-  { id: 'who', meaning: '누구 (사람)', alike: ['who', 'whom'], items: [
+  { id: 'who', meaning: '누구 (사람)', tip: 'Who = 누구. 사람을 물어.', alike: ['who', 'whom'], items: [
     ['___ is that boy?', '저 남자아이는 누구야?', 'who'],
     ['___ made this cake?', '누가 이 케이크를 만들었어?', 'who'],
     ['___ is your best friend?', '너의 가장 친한 친구는 누구야?', 'who'],
@@ -84,7 +84,7 @@ export const WH = [
     ['___ took my pencil?', '누가 내 연필을 가져갔어?', 'who'],
     ['___ lives in that house?', '저 집에는 누가 살아?', 'who'],
   ] },
-  { id: 'what', meaning: '무엇 (물건, 일)', alike: ['what', 'which'], items: [
+  { id: 'what', meaning: '무엇 (물건, 일)', tip: 'What = 무엇. 물건이나 하는 일을 물어.', alike: ['what', 'which'], items: [
     ['___ is this?', '이건 뭐야?', 'what'],
     ['___ do you want for dinner?', '저녁으로 뭐 먹고 싶어?', 'what'],
     ['___ are you doing?', '뭐 하고 있어?', 'what'],
@@ -96,7 +96,7 @@ export const WH = [
     ['___ do you do after school?', '방과 후에 뭐 해?', 'what'],
     ['___ are you reading?', '뭐 읽고 있어?', 'what'],
   ] },
-  { id: 'which', meaning: '어느 것 (여럿 중 고르기)', alike: ['which', 'what'], items: [
+  { id: 'which', meaning: '어느 것 (여럿 중 고르기)', tip: 'Which = 어느 것. 몇 개 중에서 고를 때 써.', alike: ['which', 'what'], items: [
     ['___ color do you like, red or blue?', '빨강이랑 파랑 중에 어느 색이 좋아?', 'which'],
     ['___ is your bag, this or that?', '이거랑 저거 중에 어느 게 네 가방이야?', 'which'],
     ['___ season do you like best?', '어느 계절을 가장 좋아해?', 'which'],
@@ -108,7 +108,7 @@ export const WH = [
     ['___ subject do you like more?', '어느 과목을 더 좋아해?', 'which'],
     ['___ door should I open?', '어느 문을 열어야 해?', 'which'],
   ] },
-  { id: 'whose', meaning: '누구의 (주인)', alike: ['whose'], items: [
+  { id: 'whose', meaning: '누구의 (주인)', tip: 'Whose + 물건 = 누구의 ~. 주인을 물어.', alike: ['whose'], items: [
     ['___ bag is this?', '이건 누구 가방이야?', 'whose'],
     ['___ pencil is on the floor?', '바닥에 있는 건 누구 연필이야?', 'whose'],
     ['___ turn is it?', '누구 차례야?', 'whose'],
@@ -120,7 +120,7 @@ export const WH = [
     ['___ book did you borrow?', '누구 책을 빌렸어?', 'whose'],
     ['___ birthday is today?', '오늘은 누구 생일이야?', 'whose'],
   ] },
-  { id: 'howmany', meaning: '몇 개, 몇 명 (셀 수 있는 수)', alike: ['how many'], pair: ['how much'], items: [
+  { id: 'howmany', meaning: '몇 개, 몇 명 (셀 수 있는 수)', tip: 'How many + 여러 개(복수) = 몇 개, 몇 명. 셀 수 있는 것을 물어.', alike: ['how many'], pair: ['how much'], items: [
     ['___ apples do you have?', '사과 몇 개 있어?', 'how many'],
     ['___ people are in your family?', '가족이 몇 명이야?', 'how many'],
     ['___ books did you read?', '책 몇 권 읽었어?', 'how many'],
@@ -132,7 +132,7 @@ export const WH = [
     ['___ cookies did you eat?', '쿠키 몇 개 먹었어?', 'how many'],
     ['___ friends came to the party?', '파티에 친구 몇 명 왔어?', 'how many'],
   ] },
-  { id: 'howmuch', meaning: '얼마 (값, 셀 수 없는 양)', alike: ['how much', 'what'], pair: ['how many'], items: [
+  { id: 'howmuch', meaning: '얼마 (값, 셀 수 없는 양)', tip: 'How much = 얼마. 값이나, 물·돈·시간처럼 셀 수 없는 양을 물어.', alike: ['how much', 'what'], pair: ['how many'], items: [
     ['___ is this shirt?', '이 셔츠 얼마예요?', 'how much'],
     ['___ money do you have?', '돈 얼마 있어?', 'how much'],
     ['___ water do you drink a day?', '하루에 물을 얼마나 마셔?', 'how much'],
@@ -144,7 +144,7 @@ export const WH = [
     ['___ did you pay?', '얼마 냈어?', 'how much'],
     ['___ juice is left?', '주스가 얼마나 남았어?', 'how much'],
   ] },
-  { id: 'howold', meaning: '몇 살, 얼마나 오래된 (나이)', alike: ['how old'], items: [
+  { id: 'howold', meaning: '몇 살, 얼마나 오래된 (나이)', tip: 'How old = 몇 살. 사람이나 물건의 나이를 물어.', alike: ['how old'], items: [
     ['___ are you?', '너 몇 살이야?', 'how old'],
     ['___ is your sister?', '여동생은 몇 살이야?', 'how old'],
     ['___ is this building?', '이 건물은 얼마나 오래됐어?', 'how old'],
@@ -156,7 +156,7 @@ export const WH = [
     ['___ is this tree?', '이 나무는 몇 년 됐어?', 'how old'],
     ['___ is your cat?', '너희 고양이는 몇 살이야?', 'how old'],
   ] },
-  { id: 'howlong', meaning: '얼마나 오래, 얼마나 긴 (기간, 길이)', alike: ['how long'], items: [
+  { id: 'howlong', meaning: '얼마나 오래, 얼마나 긴 (기간, 길이)', tip: 'How long = 얼마나 오래, 얼마나 긴. 기간이나 길이를 물어.', alike: ['how long'], items: [
     ['___ does it take to get there?', '거기까지 얼마나 걸려?', 'how long'],
     ['___ have you lived here?', '여기 산 지 얼마나 됐어?', 'how long'],
     ['___ is the movie?', '영화는 얼마나 길어?', 'how long'],
@@ -168,7 +168,7 @@ export const WH = [
     ['___ does the class last?', '수업은 얼마나 오래 해?', 'how long'],
     ['___ did you wait?', '얼마나 오래 기다렸어?', 'how long'],
   ] },
-  { id: 'howoften', meaning: '얼마나 자주 (횟수)', alike: ['how often'], items: [
+  { id: 'howoften', meaning: '얼마나 자주 (횟수)', tip: 'How often = 얼마나 자주. 몇 번이나 하는지 물어.', alike: ['how often'], items: [
     ['___ do you play games?', '게임을 얼마나 자주 해?', 'how often'],
     ['___ do you brush your teeth?', '이를 얼마나 자주 닦아?', 'how often'],
     ['___ does the bus come?', '버스는 얼마나 자주 와?', 'how often'],

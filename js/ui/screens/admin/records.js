@@ -6,6 +6,8 @@ import { currentStreak } from '../../../core/goals.js';
 import { levelFromXp } from '../../../core/rewards.js';
 import { GAMES } from '../../../core/games.js';
 import { VERB_GAMES } from '../../../core/verb-map.js';
+import { weakGrammar } from '../../../core/grammar-sets.js';
+import { grammarSummary } from '../grammar.js';
 import { speak, hasEnglishVoice } from '../../tts.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -78,6 +80,19 @@ export function recordsScreen(el) {
         voice ? h('button', { class: 'btn-ghost', onclick: () => speak(x.word.en) }, '🔊') : null,
         h('b', {}, x.word.en), h('span', { class: 'muted grow' }, (x.word.ko || []).join(', ')),
         h('span', { style: { color: 'var(--red)', fontWeight: 800 } }, `✗${x.wrong}`))) : h('div', { class: 'muted' }, '틀린 단어가 아직 없어요')),
+    grammarCard(state),
     h('div', { class: 'card col' }, h('b', {}, '게임별 플레이 횟수'),
       plays.length ? plays.map(([g, n]) => h('div', { class: 'list-row' }, h('span', {}, GAMES[g]?.emoji || (VERB_GAMES[g] ? '🏃' : '🎮')), h('span', { class: 'grow' }, (GAMES[g] || VERB_GAMES[g])?.name || g), h('b', {}, `${n}판`))) : h('div', { class: 'muted' }, '아직 기록이 없어요'))));
+}
+
+// 문법(조동사·의문사·전치사): 모은 별과 자주 틀리는 뜻
+function grammarCard(state) {
+  const sum = grammarSummary(state);
+  const weak = weakGrammar(state, 5);
+  return h('div', { class: 'card col' }, h('b', {}, '자주 틀리는 문법'),
+    h('div', { class: 'muted' }, sum.sets.map(g => `${g.set.label} ★${g.topics.reduce((n, t) => n + t.stars, 0)}/${g.topics.length * 3}`).join(' · ')),
+    weak.length ? weak.map((t, i) => h('div', { class: 'list-row' },
+      h('span', { class: 'muted' }, `${i + 1}`),
+      h('span', { class: 'grow' }, h('b', {}, t.words.join(' / ')), h('div', { class: 'muted' }, `${t.label} · ${t.meaning}`)),
+      h('span', { style: { color: 'var(--red)', fontWeight: 800, whiteSpace: 'nowrap' } }, `정답률 ${Math.round(t.rate * 100)}%`))) : h('div', { class: 'muted' }, '틀린 문법이 아직 없어요'));
 }

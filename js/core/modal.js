@@ -2,7 +2,7 @@
 import { MODALS, STATEMENT_WRONG, QUESTION_WRONG, DECOY_WORDS } from './modal-data.js';
 import { makeGrammar } from './grammar.js';
 
-export const MODAL = makeGrammar({ name: 'modal', topics: MODALS, wrong: { statement: STATEMENT_WRONG, question: QUESTION_WRONG }, decoys: DECOY_WORDS });
+export const MODAL = makeGrammar({ name: 'modal', label: '조동사', topics: MODALS, wrong: { statement: STATEMENT_WRONG, question: QUESTION_WRONG }, decoys: DECOY_WORDS });
 export const {
   ITEMS: MODAL_ITEMS, record: recordModals, pick: pickModalItems, fillOptions, meaningOptions,
   questions: modalQuestions, decoys: modalDecoys, buildWords: modalBuildWords,

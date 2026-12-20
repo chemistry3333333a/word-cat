@@ -1,6 +1,6 @@
 // 전치사 자료: 뜻 18가지. 전치사 퀴즈(QP)와 전치사 문장 만들기(BP)가 함께 쓴다(형식은 core/grammar.js)
 export const PREPS = [
-  { id: 'attime', meaning: '~시에 (시각)', alike: ['at', 'by', 'before', 'after', 'until', 'around', 'in'], items: [
+  { id: 'attime', meaning: '~시에 (시각)', tip: 'at + 시각 = ~시에. at nine, at noon', alike: ['at', 'by', 'before', 'after', 'until', 'around', 'in'], items: [
     ['School starts ___ nine.', '학교는 9시에 시작해.', 'at'],
     ['I get up ___ seven.', '나는 7시에 일어나.', 'at'],
     ["Let's meet ___ three.", '3시에 만나자.', 'at'],
@@ -12,7 +12,7 @@ export const PREPS = [
     ['We have lunch ___ noon.', '우리는 정오에 점심을 먹어.', 'at'],
     ['Call me ___ five.', '5시에 전화해.', 'at'],
   ] },
-  { id: 'onday', meaning: '~요일에, ~일에 (날)', alike: ['on', 'by', 'before', 'after', 'until', 'for'], items: [
+  { id: 'onday', meaning: '~요일에, ~일에 (날)', tip: 'on + 요일, 날짜, 특별한 날 = ~에. on Monday, on May 5', alike: ['on', 'by', 'before', 'after', 'until', 'for'], items: [
     ['I have piano lessons ___ Monday.', '나는 월요일에 피아노 수업이 있어.', 'on'],
     ['My birthday is ___ May 5.', '내 생일은 5월 5일이야.', 'on'],
     ['We go to church ___ Sundays.', '우리는 일요일마다 교회에 가.', 'on'],
@@ -24,7 +24,7 @@ export const PREPS = [
     ["I visited my grandma ___ New Year's Day.", '설날에 할머니 댁에 갔어.', 'on'],
     ['School ends ___ July 20.', '학교는 7월 20일에 끝나.', 'on'],
   ] },
-  { id: 'inmonth', meaning: '~월에, ~년에, 계절에 (긴 때)', alike: ['in', 'during', 'by', 'before', 'after', 'until', 'since'], items: [
+  { id: 'inmonth', meaning: '~월에, ~년에, 계절에 (긴 때)', tip: 'in + 월, 연도, 계절, 아침·저녁 = ~에. in March, in winter', alike: ['in', 'during', 'by', 'before', 'after', 'until', 'since'], items: [
     ['It snows a lot ___ winter.', '겨울에는 눈이 많이 와.', 'in'],
     ['School starts ___ March.', '학교는 3월에 시작해.', 'in'],
     ['I was born ___ 2014.', '나는 2014년에 태어났어.', 'in'],
@@ -36,7 +36,7 @@ export const PREPS = [
     ['We moved here ___ 2020.', '우리는 2020년에 여기로 이사 왔어.', 'in'],
     ['Leaves fall ___ autumn.', '가을에는 낙엽이 떨어져.', 'in'],
   ] },
-  { id: 'inplace', meaning: '~안에', alike: ['in', 'inside', 'into'], items: [
+  { id: 'inplace', meaning: '~안에', tip: 'in = ~안에. 상자, 방, 가방처럼 어떤 공간 안에 있을 때.', alike: ['in', 'inside', 'into'], items: [
     ['The cat is ___ the box.', '고양이가 상자 안에 있어.', 'in'],
     ['My pencil is ___ my bag.', '내 연필은 가방 안에 있어.', 'in'],
     ['There are fish ___ the river.', '강 속에 물고기가 있어.', 'in'],
@@ -48,7 +48,7 @@ export const PREPS = [
     ['I put my books ___ my desk drawer.', '책을 책상 서랍 안에 넣었어.', 'in'],
     ['There is water ___ the bottle.', '병 안에 물이 있어.', 'in'],
   ] },
-  { id: 'onplace', meaning: '~위에 (닿아서)', alike: ['on', 'onto', 'upon'], items: [
+  { id: 'onplace', meaning: '~위에 (닿아서)', tip: 'on = ~위에. 표면에 닿아 있을 때 써. 벽에 붙은 그림도 on!', alike: ['on', 'onto', 'upon'], items: [
     ['The book is ___ the desk.', '책이 책상 위에 있어.', 'on'],
     ['There is a picture ___ the wall.', '벽에 그림이 붙어 있어.', 'on'],
     ['A bird is sitting ___ the roof.', '새가 지붕 위에 앉아 있어.', 'on'],
@@ -60,7 +60,7 @@ export const PREPS = [
     ['A fly is ___ the window.', '파리가 창문에 붙어 있어.', 'on'],
     ['I wrote my name ___ the paper.', '종이 위에 내 이름을 썼어.', 'on'],
   ] },
-  { id: 'atplace', meaning: '~에서 (한 지점)', alike: ['at', 'by', 'near', 'in', 'outside', 'in front of'], items: [
+  { id: 'atplace', meaning: '~에서 (한 지점)', tip: 'at = ~에서. 정류장, 문, 집처럼 한 지점을 콕 집을 때.', alike: ['at', 'by', 'near', 'in', 'outside', 'in front of'], items: [
     ['I am waiting ___ the bus stop.', '나는 버스 정류장에서 기다리고 있어.', 'at'],
     ['My mom is ___ work now.', '엄마는 지금 직장에 계셔.', 'at'],
     ["Let's meet ___ the park gate.", '공원 입구에서 만나자.', 'at'],
@@ -72,7 +72,7 @@ export const PREPS = [
     ['We had fun ___ the party.', '우리는 파티에서 즐거웠어.', 'at'],
     ['He is sitting ___ his desk.', '그는 책상 앞에 앉아 있어.', 'at'],
   ] },
-  { id: 'under', meaning: '~아래에', alike: ['under', 'below', 'beneath'], items: [
+  { id: 'under', meaning: '~아래에', tip: 'under = ~아래에, ~밑에.', alike: ['under', 'below', 'beneath'], items: [
     ['The dog is sleeping ___ the table.', '개가 탁자 아래에서 자고 있어.', 'under'],
     ['My shoes are ___ the bed.', '내 신발은 침대 밑에 있어.', 'under'],
     ['We sat ___ a big tree.', '우리는 큰 나무 아래에 앉았어.', 'under'],
@@ -84,7 +84,7 @@ export const PREPS = [
     ['Put the box ___ the desk.', '상자를 책상 밑에 둬.', 'under'],
     ['We stood ___ an umbrella.', '우리는 우산 아래에 서 있었어.', 'under'],
   ] },
-  { id: 'nextto', meaning: '~옆에', alike: ['next to', 'by', 'beside', 'near', 'with'], items: [
+  { id: 'nextto', meaning: '~옆에', tip: 'next to = ~옆에. 두 단어가 한 덩어리야.', alike: ['next to', 'by', 'beside', 'near', 'with'], items: [
     ['The bank is ___ the post office.', '은행은 우체국 옆에 있어.', 'next to'],
     ['Can I sit ___ you?', '네 옆에 앉아도 돼?', 'next to'],
     ['My house is ___ the school.', '우리 집은 학교 옆에 있어.', 'next to'],
@@ -96,7 +96,7 @@ export const PREPS = [
     ['He lives ___ a big hospital.', '그는 큰 병원 옆에 살아.', 'next to'],
     ['Park the bike ___ the door.', '자전거를 문 옆에 세워.', 'next to'],
   ] },
-  { id: 'between', meaning: '(둘) 사이에', alike: ['between', 'among'], items: [
+  { id: 'between', meaning: '(둘) 사이에', tip: 'between A and B = A와 B 사이에.', alike: ['between', 'among'], items: [
     ['The park is ___ the bank and the school.', '공원은 은행과 학교 사이에 있어.', 'between'],
     ['I sat ___ Tom and Mina.', '나는 톰과 미나 사이에 앉았어.', 'between'],
     ["Don't eat ___ meals.", '끼니 사이에 간식 먹지 마.', 'between'],
@@ -108,7 +108,7 @@ export const PREPS = [
     ['The ball is ___ the two chairs.', '공이 두 의자 사이에 있어.', 'between'],
     ['Lunch is ___ twelve and one.', '점심은 12시와 1시 사이야.', 'between'],
   ] },
-  { id: 'front', meaning: '~앞에', alike: ['in front of', 'before', 'at', 'outside', 'by'], pair: ['behind'], items: [
+  { id: 'front', meaning: '~앞에', tip: 'in front of = ~앞에. 세 단어가 한 덩어리야. 반대말은 behind.', alike: ['in front of', 'before', 'at', 'outside', 'by'], pair: ['behind'], items: [
     ['There is a tree ___ my house.', '우리 집 앞에 나무가 있어.', 'in front of'],
     ["Don't stand ___ the TV.", '텔레비전 앞에 서 있지 마.', 'in front of'],
     ['The bus stopped ___ the school.', '버스가 학교 앞에 멈췄어.', 'in front of'],
@@ -120,7 +120,7 @@ export const PREPS = [
     ['A dog is sleeping ___ the door.', '개가 문 앞에서 자고 있어.', 'in front of'],
     ["Don't park ___ my house.", '우리 집 앞에 주차하지 마.', 'in front of'],
   ] },
-  { id: 'behind', meaning: '~뒤에', alike: ['behind', 'after'], pair: ['in front of'], items: [
+  { id: 'behind', meaning: '~뒤에', tip: 'behind = ~뒤에. 반대말은 in front of.', alike: ['behind', 'after'], pair: ['in front of'], items: [
     ['The ball is ___ the door.', '공이 문 뒤에 있어.', 'behind'],
     ['The sun went ___ the clouds.', '해가 구름 뒤로 숨었어.', 'behind'],
     ['There is a garden ___ the house.', '집 뒤에 정원이 있어.', 'behind'],
@@ -132,7 +132,7 @@ export const PREPS = [
     ['The moon is ___ the mountain.', '달이 산 뒤에 있어.', 'behind'],
     ['Put the broom ___ the door.', '빗자루를 문 뒤에 둬.', 'behind'],
   ] },
-  { id: 'to', meaning: '~로, ~에게 (가는 쪽)', alike: ['to', 'toward', 'towards', 'into', 'for', 'with'], pair: ['from'], items: [
+  { id: 'to', meaning: '~로, ~에게 (가는 쪽)', tip: 'to = ~로, ~에게. 가는 쪽이나 받는 사람 앞에 써. 반대말은 from.', alike: ['to', 'toward', 'towards', 'into', 'for', 'with'], pair: ['from'], items: [
     ['I walk ___ school every day.', '나는 매일 학교에 걸어가.', 'to'],
     ['We went ___ the beach.', '우리는 바닷가에 갔어.', 'to'],
     ['Give this letter ___ your mom.', '이 편지를 엄마께 드려.', 'to'],
@@ -144,7 +144,7 @@ export const PREPS = [
     ['Say hello ___ your sister.', '여동생한테 안부 전해 줘.', 'to'],
     ['We flew ___ Japan.', '우리는 비행기를 타고 일본에 갔어.', 'to'],
   ] },
-  { id: 'from', meaning: '~에서, ~부터 (출발점)', alike: ['from', 'since', 'out of', 'off'], pair: ['to'], items: [
+  { id: 'from', meaning: '~에서, ~부터 (출발점)', tip: 'from = ~에서, ~부터. 출발점이나 보낸 사람 앞에 써. from A to B = A부터 B까지.', alike: ['from', 'since', 'out of', 'off'], pair: ['to'], items: [
     ['I am ___ Korea.', '나는 한국에서 왔어.', 'from'],
     ['This letter is ___ my grandma.', '이 편지는 할머니한테서 온 거야.', 'from'],
     ['The store is open ___ nine to six.', '가게는 9시부터 6시까지 열어.', 'from'],
@@ -156,7 +156,7 @@ export const PREPS = [
     ['I heard the news ___ my mom.', '엄마한테서 그 소식을 들었어.', 'from'],
     ['School is open ___ Monday to Friday.', '학교는 월요일부터 금요일까지 해.', 'from'],
   ] },
-  { id: 'forwhom', meaning: '~을 위해, ~에게 주려고', alike: ['for', 'to'], items: [
+  { id: 'forwhom', meaning: '~을 위해, ~에게 주려고', tip: 'for + 사람 = ~을 위해, ~에게 주려고.', alike: ['for', 'to'], items: [
     ['This gift is ___ you.', '이 선물은 너를 위한 거야.', 'for'],
     ['I made a cake ___ my dad.', '아빠를 위해 케이크를 만들었어.', 'for'],
     ['I bought flowers ___ my mom.', '엄마께 드리려고 꽃을 샀어.', 'for'],
@@ -168,7 +168,7 @@ export const PREPS = [
     ['Milk is good ___ your bones.', '우유는 뼈에 좋아.', 'for'],
     ['I saved a seat ___ you.', '너를 위해 자리를 맡아 뒀어.', 'for'],
   ] },
-  { id: 'forlong', meaning: '~동안 (얼마나 오래)', alike: ['for', 'during', 'about', 'over'], items: [
+  { id: 'forlong', meaning: '~동안 (얼마나 오래)', tip: 'for + 기간 = ~동안. for an hour, for three years', alike: ['for', 'during', 'about', 'over'], items: [
     ['We waited ___ an hour.', '우리는 한 시간 동안 기다렸어.', 'for'],
     ['I play outside ___ two hours.', '나는 두 시간 동안 밖에서 놀아.', 'for'],
     ['I lived in Busan ___ three years.', '나는 부산에서 3년 동안 살았어.', 'for'],
@@ -180,7 +180,7 @@ export const PREPS = [
     ['Run ___ ten minutes every day.', '매일 10분 동안 달려.', 'for'],
     ['We have known each other ___ five years.', '우리는 5년 동안 알고 지냈어.', 'for'],
   ] },
-  { id: 'with', meaning: '~와 함께, ~로 (도구)', alike: ['with', 'along with', 'in'], items: [
+  { id: 'with', meaning: '~와 함께, ~로 (도구)', tip: 'with = ~와 함께, 또는 ~로 (도구). with my friend, with scissors', alike: ['with', 'along with', 'in'], items: [
     ['I play soccer ___ my friends.', '나는 친구들과 축구를 해.', 'with'],
     ['Cut the paper ___ scissors.', '가위로 종이를 잘라.', 'with'],
     ['She lives ___ her grandparents.', '그녀는 조부모님과 함께 살아.', 'with'],
@@ -192,7 +192,7 @@ export const PREPS = [
     ['Draw a line ___ a ruler.', '자로 선을 그어.', 'with'],
     ['Do you want to come ___ us?', '우리와 함께 갈래?', 'with'],
   ] },
-  { id: 'by', meaning: '~을 타고, ~로 (교통, 방법)', alike: ['by', 'on', 'in', 'via'], items: [
+  { id: 'by', meaning: '~을 타고, ~로 (교통, 방법)', tip: 'by + 탈것 = ~을 타고. by bus, by train (a나 the 없이!)', alike: ['by', 'on', 'in', 'via'], items: [
     ['I go to school ___ bus.', '나는 버스를 타고 학교에 가.', 'by'],
     ['We traveled ___ train.', '우리는 기차를 타고 여행했어.', 'by'],
     ['He came here ___ car.', '그는 차를 타고 여기 왔어.', 'by'],
@@ -204,7 +204,7 @@ export const PREPS = [
     ['Can we get there ___ bus?', '거기에 버스로 갈 수 있어?', 'by'],
     ['Pay ___ card, please.', '카드로 계산해 주세요.', 'by'],
   ] },
-  { id: 'about', meaning: '~에 대해', alike: ['about', 'on', 'of'], items: [
+  { id: 'about', meaning: '~에 대해', tip: 'about = ~에 대해. talk about, a book about', alike: ['about', 'on', 'of'], items: [
     ['This book is ___ dinosaurs.', '이 책은 공룡에 대한 거야.', 'about'],
     ["Let's talk ___ the trip.", '여행에 대해 이야기하자.', 'about'],
     ["I don't know much ___ space.", '나는 우주에 대해 잘 몰라.', 'about'],

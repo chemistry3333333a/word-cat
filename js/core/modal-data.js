@@ -3,7 +3,7 @@
 //   pair: 꼭 함께 내는 헷갈리는 오답(예: don't have to ↔ must not), close: 뜻 보기로 함께 내지 않는 비슷한 뜻
 //   items: [빈칸(___)이 있는 문장, 우리말 뜻, 빈칸에 들어갈 말]
 export const MODALS = [
-  { id: 'ability', meaning: '~할 수 있다 (능력)', alike: ['can', 'could', 'is able to', 'am able to', 'are able to'], items: [
+  { id: 'ability', meaning: '~할 수 있다 (능력)', tip: 'can + 동사원형 = ~할 수 있어. 지난 일은 could를 쓰고, 같은 뜻으로 be able to도 써.', alike: ['can', 'could', 'is able to', 'am able to', 'are able to'], items: [
     ['My sister ___ swim very fast.', '내 여동생은 아주 빨리 수영할 수 있어.', 'can'],
     ['I ___ ride a bike without help.', '나는 도움 없이 자전거를 탈 수 있어.', 'can'],
     ['Birds ___ fly in the sky.', '새는 하늘을 날 수 있어.', 'can'],
@@ -15,7 +15,7 @@ export const MODALS = [
     ['She ___ run very fast when she was young.', '그녀는 어렸을 때 아주 빨리 달릴 수 있었어.', 'could'],
     ['We ___ see the sea from my room.', '내 방에서 바다를 볼 수 있어.', 'can'],
   ] },
-  { id: 'cannot', meaning: '~할 수 없다 (능력)', alike: ["can't", "couldn't", 'cannot', 'am not able to'], items: [
+  { id: 'cannot', meaning: '~할 수 없다 (능력)', tip: 'can\'t(cannot) + 동사원형 = ~할 수 없어. 지난 일은 couldn\'t를 써.', alike: ["can't", "couldn't", 'cannot', 'am not able to'], items: [
     ["I ___ swim. I am afraid of water.", '나는 수영을 못해. 물이 무서워.', "can't"],
     ['My grandma ___ hear well.', '우리 할머니는 잘 못 들으셔.', "can't"],
     ['Babies ___ walk.', '아기들은 걸을 수 없어.', "can't"],
@@ -27,7 +27,7 @@ export const MODALS = [
     ['My little brother ___ read yet.', '내 남동생은 아직 글을 못 읽어.', "can't"],
     ['I ___ sleep last night.', '어젯밤에 잠을 못 잤어.', "couldn't"],
   ] },
-  { id: 'permit', meaning: '~해도 된다 (허락)', alike: ['can', 'could', 'may', 'might'], items: [
+  { id: 'permit', meaning: '~해도 된다 (허락)', tip: 'Can I ~? / May I ~? = ~해도 돼요? May가 더 공손해. You can ~ = 너 ~해도 돼.', alike: ['can', 'could', 'may', 'might'], items: [
     ['___ I use your pencil?', '네 연필 써도 돼?', 'can'],
     ['___ I come in?', '들어가도 될까요?', 'may'],
     ['___ I sit here?', '여기 앉아도 될까요?', 'may'],
@@ -39,7 +39,7 @@ export const MODALS = [
     ['You ___ play games after your homework.', '숙제 끝나면 게임해도 돼.', 'can'],
     ['___ I go to the bathroom?', '화장실에 가도 될까요?', 'may'],
   ] },
-  { id: 'ask', meaning: '~해 줄래? (부탁)', alike: ['can', 'could', 'will', 'would'], items: [
+  { id: 'ask', meaning: '~해 줄래? (부탁)', tip: 'Can you ~? / Will you ~? = ~해 줄래? Could you, Would you는 더 공손한 부탁이야.', alike: ['can', 'could', 'will', 'would'], items: [
     ['___ you open the window?', '창문 좀 열어 줄래?', 'can'],
     ['___ you help me, please?', '저 좀 도와주시겠어요?', 'could'],
     ['___ you pass me the salt?', '소금 좀 건네줄래?', 'will'],
@@ -51,7 +51,7 @@ export const MODALS = [
     ['___ you tell me the way to the station?', '역 가는 길 좀 알려 주시겠어요?', 'could'],
     ['___ you help me with my homework?', '숙제 좀 도와줄래?', 'can'],
   ] },
-  { id: 'maybe', meaning: '~일지도 모른다 (추측)', alike: ['may', 'might', 'could', 'can'], pair: ['must'], items: [
+  { id: 'maybe', meaning: '~일지도 모른다 (추측)', tip: 'may / might + 동사원형 = ~일지도 몰라. 확실하지 않을 때 써.', alike: ['may', 'might', 'could', 'can'], pair: ['must'], items: [
     ['It ___ rain tomorrow.', '내일 비가 올지도 몰라.', 'might'],
     ['Take an umbrella. It ___ rain later.', '우산 가져가. 이따가 비가 올지도 몰라.', 'may'],
     ['She ___ be at the library.', '그녀는 도서관에 있을지도 몰라.', 'might'],
@@ -63,7 +63,7 @@ export const MODALS = [
     ['The store ___ be closed now.', '가게가 지금 닫혀 있을지도 몰라.', 'may'],
     ['It ___ snow tonight.', '오늘 밤에 눈이 올지도 몰라.', 'might'],
   ] },
-  { id: 'sure', meaning: '~임에 틀림없다 (강한 추측)', alike: ['must', 'should', 'will', 'ought to'], pair: ['might'], items: [
+  { id: 'sure', meaning: '~임에 틀림없다 (강한 추측)', tip: 'must be ~ = ~임에 틀림없어. 증거가 있어서 거의 확실할 때 써. \'해야 한다\'는 must와 다른 뜻이야!', alike: ['must', 'should', 'will', 'ought to'], pair: ['might'], items: [
     ['You ran all day. You ___ be tired.', '하루 종일 뛰었네. 너 피곤한 게 틀림없어.', 'must'],
     ['He got 100 points. He ___ be smart.', '그는 100점을 받았어. 똑똑한 게 틀림없어.', 'must'],
     ['The lights are on. Someone ___ be home.', '불이 켜져 있어. 누군가 집에 있는 게 틀림없어.', 'must'],
@@ -75,7 +75,7 @@ export const MODALS = [
     ['This ___ be your sister. She looks like you.', '이 아이가 네 여동생인 게 틀림없어. 너랑 닮았어.', 'must'],
     ['The ground is wet. It ___ have rained.', '땅이 젖었어. 비가 온 게 틀림없어.', 'must'],
   ] },
-  { id: 'cantbe', meaning: '~일 리가 없다 (강한 추측)', alike: ["can't", "couldn't", 'cannot', 'must not', 'may not', 'might not'], pair: ['must'], items: [
+  { id: 'cantbe', meaning: '~일 리가 없다 (강한 추측)', tip: 'can\'t be ~ = ~일 리가 없어. must be(틀림없어)의 반대야.', alike: ["can't", "couldn't", 'cannot', 'must not', 'may not', 'might not'], pair: ['must'], items: [
     ['That ___ be true!', '그게 사실일 리가 없어!', "can't"],
     ['He just ate. He ___ be hungry.', '그는 방금 먹었어. 배고플 리가 없어.', "can't"],
     ['She ___ be at school. It is Sunday.', '그녀가 학교에 있을 리가 없어. 일요일이잖아.', "can't"],
@@ -87,7 +87,7 @@ export const MODALS = [
     ['It ___ be cold. It is July.', '추울 리가 없어. 7월이잖아.', "can't"],
     ['This ___ be his phone. His is black.', '이게 그의 휴대폰일 리가 없어. 그의 건 까만색이야.', "can't"],
   ] },
-  { id: 'duty', meaning: '~해야 한다 (의무)', alike: ['must', 'have to', 'has to', 'should', 'had better', 'ought to', 'need to'], close: ['advice'], items: [
+  { id: 'duty', meaning: '~해야 한다 (의무)', tip: 'must / have to + 동사원형 = ~해야 해. 주어가 he, she, 사람 한 명이면 has to를 써.', alike: ['must', 'have to', 'has to', 'should', 'had better', 'ought to', 'need to'], close: ['advice'], items: [
     ['You ___ wear a seat belt in the car.', '차에서는 안전벨트를 매야 해.', 'must'],
     ['I ___ finish my homework today.', '나는 오늘 숙제를 끝내야 해.', 'have to'],
     ['She ___ get up early tomorrow.', '그녀는 내일 일찍 일어나야 해.', 'has to'],
@@ -99,7 +99,7 @@ export const MODALS = [
     ['We ___ wash our hands before meals.', '밥 먹기 전에 손을 씻어야 해.', 'must'],
     ['My dad ___ work on Saturday.', '우리 아빠는 토요일에 일하셔야 해.', 'has to'],
   ] },
-  { id: 'noneed', meaning: '~할 필요가 없다', alike: ["don't have to", "doesn't have to", "don't need to", "doesn't need to", 'need not'], pair: ['must not'], items: [
+  { id: 'noneed', meaning: '~할 필요가 없다', tip: 'don\'t have to = ~할 필요 없어 (해도 되고 안 해도 돼). must not(하면 안 돼)과 헷갈리지 마!', alike: ["don't have to", "doesn't have to", "don't need to", "doesn't need to", 'need not'], pair: ['must not'], items: [
     ['You ___ come early tomorrow.', '내일 일찍 올 필요 없어.', "don't have to"],
     ['It is Saturday. I ___ go to school.', '토요일이야. 학교에 갈 필요가 없어.', "don't have to"],
     ['She ___ cook tonight.', '그녀는 오늘 밤 요리할 필요가 없어.', "doesn't have to"],
@@ -111,7 +111,7 @@ export const MODALS = [
     ['We ___ wear a uniform today.', '오늘은 교복을 입을 필요가 없어.', "don't have to"],
     ['You ___ worry about me.', '내 걱정은 할 필요 없어.', "don't have to"],
   ] },
-  { id: 'forbid', meaning: '~하면 안 된다 (금지)', alike: ['must not', "can't", 'cannot', 'should not', 'may not', 'had better not', "mustn't", "shouldn't"], pair: ["don't have to"], items: [
+  { id: 'forbid', meaning: '~하면 안 된다 (금지)', tip: 'must not + 동사원형 = ~하면 안 돼 (금지). don\'t have to(안 해도 돼)와 뜻이 완전히 달라!', alike: ['must not', "can't", 'cannot', 'should not', 'may not', 'had better not', "mustn't", "shouldn't"], pair: ["don't have to"], items: [
     ['You ___ run in the hallway.', '복도에서 뛰면 안 돼.', 'must not'],
     ['You ___ swim here. It is dangerous.', '여기서 수영하면 안 돼. 위험해.', 'must not'],
     ['We ___ use phones in class.', '수업 시간에 휴대폰을 쓰면 안 돼.', 'must not'],
@@ -123,7 +123,7 @@ export const MODALS = [
     ['Students ___ be late for school.', '학생들은 학교에 늦으면 안 돼.', 'must not'],
     ['You ___ feed the animals at the zoo.', '동물원에서 동물에게 먹이를 주면 안 돼.', 'must not'],
   ] },
-  { id: 'advice', meaning: '~하는 게 좋겠다 (충고)', alike: ['should', 'had better', 'ought to', 'must', 'have to', 'has to', 'need to'], close: ['duty'], items: [
+  { id: 'advice', meaning: '~하는 게 좋겠다 (충고)', tip: 'should + 동사원형 = ~하는 게 좋겠어. had better는 더 강하게 말하는 충고야.', alike: ['should', 'had better', 'ought to', 'must', 'have to', 'has to', 'need to'], close: ['duty'], items: [
     ['You look sick. You ___ see a doctor.', '아파 보여. 병원에 가 보는 게 좋겠어.', 'should'],
     ['It is cold. You ___ wear a coat.', '추워. 코트를 입는 게 좋겠어.', 'should'],
     ['You ___ go to bed early.', '일찍 자는 게 좋겠어.', 'should'],
@@ -135,7 +135,7 @@ export const MODALS = [
     ['You ___ ask your teacher.', '선생님께 여쭤보는 게 좋겠어.', 'should'],
     ['You ___ take a rest.', '좀 쉬는 게 좋겠어.', 'had better'],
   ] },
-  { id: 'future', meaning: '~할 것이다 (미래, 계획)', alike: ['will', 'am going to', 'is going to', 'are going to', 'shall', 'would'], items: [
+  { id: 'future', meaning: '~할 것이다 (미래, 계획)', tip: 'will / be going to + 동사원형 = ~할 거야. 미리 정해 둔 계획은 be going to를 많이 써.', alike: ['will', 'am going to', 'is going to', 'are going to', 'shall', 'would'], items: [
     ['I ___ visit my grandma this weekend.', '나는 이번 주말에 할머니 댁에 갈 거야.', 'am going to'],
     ['It ___ be sunny tomorrow.', '내일은 맑을 거야.', 'will'],
     ['She ___ be thirteen next year.', '그녀는 내년에 열세 살이 될 거야.', 'will'],
@@ -147,7 +147,7 @@ export const MODALS = [
     ['It ___ rain this afternoon.', '오늘 오후에 비가 올 거야.', 'is going to'],
     ['The concert ___ start soon.', '콘서트가 곧 시작할 거야.', 'will'],
   ] },
-  { id: 'usedto', meaning: '예전에 ~했다 (지금은 아님)', alike: ['used to', 'would'], items: [
+  { id: 'usedto', meaning: '예전에 ~했다 (지금은 아님)', tip: 'used to + 동사원형 = 예전에는 ~했어 (지금은 안 해).', alike: ['used to', 'would'], items: [
     ['I ___ live in Busan.', '나는 예전에 부산에 살았어.', 'used to'],
     ['There ___ be a park here.', '예전에 여기에 공원이 있었어.', 'used to'],
     ['My dad ___ play baseball.', '우리 아빠는 예전에 야구를 하셨어.', 'used to'],
@@ -159,7 +159,7 @@ export const MODALS = [
     ['My mom ___ play the violin.', '우리 엄마는 예전에 바이올린을 켜셨어.', 'used to'],
     ['We ___ live in an apartment.', '우리는 예전에 아파트에 살았어.', 'used to'],
   ] },
-  { id: 'want', meaning: '~하고 싶다 (공손한 바람)', alike: ['would like to', 'want to', 'wants to', 'would'], items: [
+  { id: 'want', meaning: '~하고 싶다 (공손한 바람)', tip: 'would like to + 동사원형 = ~하고 싶어요. want to보다 공손한 말이야.', alike: ['would like to', 'want to', 'wants to', 'would'], items: [
     ['I ___ order a pizza.', '피자를 주문하고 싶어요.', 'would like to'],
     ['I ___ join the club.', '그 동아리에 들어가고 싶어요.', 'would like to'],
     ['We ___ see the menu.', '메뉴를 보고 싶어요.', 'would like to'],
@@ -171,7 +171,7 @@ export const MODALS = [
     ['I ___ try this cake.', '이 케이크를 먹어 보고 싶어요.', 'would like to'],
     ['They ___ meet you.', '그들은 너를 만나고 싶어 해.', 'would like to'],
   ] },
-  { id: 'shall', meaning: '~할까? (제안)', alike: ['shall', 'should', 'can', 'could', 'will', 'would'], items: [
+  { id: 'shall', meaning: '~할까? (제안)', tip: 'Shall we ~? = 우리 ~할까? 같이 하자고 제안할 때 써.', alike: ['shall', 'should', 'can', 'could', 'will', 'would'], items: [
     ['___ we dance?', '우리 춤출까?', 'shall'],
     ['___ we go to the park?', '우리 공원에 갈까?', 'shall'],
     ['___ we start now?', '이제 시작할까?', 'shall'],

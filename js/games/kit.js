@@ -142,3 +142,19 @@ export function listenControls(ctx, text) {
     slow: h('button', { class: 'btn btn-small', onclick: () => play(0.6) }, '🐢 천천히'),
   };
 }
+
+// 문법 배우기 카드: 처음 보는 뜻이면 문제 앞에 짧은 설명과 예문을 보여 준다. '알겠어'를 누르면 resolve
+//   w = { meaning, tip, intro: { word, before, after, ex, exKo } }
+export function learnCard(body, ctx, w) {
+  const { word, before, after, ex, exKo } = w.intro;
+  return new Promise(resolve => {
+    body.replaceChildren(h('div', { class: 'qz-prompt lc-card' },
+      h('div', { class: 'q-sub' }, '처음 보는 뜻이야! 먼저 알아보자 📘'),
+      h('div', { class: 'lc-word' }, word),
+      h('div', { class: 'lc-meaning' }, w.meaning),
+      h('div', { class: 'lc-tip' }, w.tip),
+      h('div', { class: 'lc-ex' }, h('div', { class: 'qz-row' }, h('div', {}, before, h('b', {}, word), after), speakBtn(ctx, ex)), h('div', { class: 'qz-exko' }, exKo))),
+    h('button', { class: 'btn btn-primary lc-go', onclick: () => resolve() }, '알겠어! 문제 풀기'));
+    ctx.say(ex);
+  });
+}

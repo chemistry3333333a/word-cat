@@ -13,6 +13,7 @@ import { partyOverlay, chestArtBig, avatarOf } from '../cheers.js';
 import { currentScene, scenePage } from '../scene.js';
 import { SCENES, iconSvg, gameIconSvg, chestSvg, bossSvg, FLAME, GROUP_ICON } from '../map-art.js';
 import { backupDue } from '../../core/stats.js';
+import { grammarSummary } from './grammar.js';
 
 export function availableStars(state) {
   return state.stats.stars - state.stats.starsSpent;
@@ -59,6 +60,16 @@ function verbMapCard(state) {
       h('small', {}, g ? `지금 할 공부 · ${g.name}` : '동사 100개를 모두 익혔어!')));
 }
 
+function grammarMapCard(state) {
+  const sum = grammarSummary(state);
+  return h('button', { class: 'home-panel home-map g-quiz', onclick: () => go('#grammar') },
+    h('span', { class: 'home-medal', html: gameIconSvg('X') }),
+    h('span', { class: 'grow' },
+      h('span', { class: 'home-map-row' }, h('b', {}, '문법 지도'), h('small', {}, `별 ${sum.stars} / ${sum.max}`)),
+      h('span', { class: 'map-seg' }, sum.sets.map(g => h('i', { class: g.topics.some(t => t.stars) ? 'on' : '', style: { flex: g.topics.length } }))),
+      h('small', {}, sum.next ? `다음에 볼 뜻 · ${sum.next.label} ${sum.next.words[0]}` : '문법 별을 모두 모았어!')));
+}
+
 export function homeScreen(el) {
   const { state } = app;
   const today = app.today();
@@ -97,6 +108,7 @@ export function homeScreen(el) {
     mapCard(state, map, zone),
     gameMapCard(state),
     verbMapCard(state),
+    grammarMapCard(state),
     h('div', { class: 'home-panel home-games' },
       h('div', { class: 'home-grid' }, GROUPS.map(g => h('button', { class: `home-group g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'home-medal', html: iconSvg(GROUP_ICON[g.id]) }), g.name))),
       h('button', { class: 'home-all', onclick: () => go('#games') }, '모든 게임 보기'))));

@@ -3,7 +3,7 @@
 //   preplace: 첫 조각을 미리 놓아 준다(쉬움).
 //   decoys:   문장에 없는 헷갈리는 조각 수(어려움).
 // 놓은 조각 수가 문장 길이와 같아지면 확인 단추가 켜진다(그 전까지 순서를 바꿀 수 있다). 틀리면 틀린 자리 표시 + 정답 문장.
-import { h, topBar, feedback, recorder, listenControls } from './kit.js';
+import { h, topBar, feedback, recorder, listenControls, learnCard } from './kit.js';
 import { sentenceTokens, buildTiles, checkOrder, decoyWords, shuffle } from '../core/choices.js';
 
 // 손가락 위치(x, y)에 놓으면 몇 번째가 되는지. rects = 놓인 조각들의 자리(여러 줄일 수 있다)
@@ -40,6 +40,8 @@ export function makeBuildGame({ id, listen = false, preplace = false, decoys = 0
         bar.setProgress(i / n);
         bar.setRight(`${i + 1}/${n}`);
         const w = words[i];
+        // 문법 문장 만들기: 처음 보는 뜻이면 배우기 카드부터(한 번만)
+        if (w.intro && !w.learned) { w.learned = true; learnCard(body, ctx, w).then(show); return; }
         const tokens = sentenceTokens(w.ex);
         // 문제가 자기 헷갈리는 조각을 갖고 오면 그걸 쓴다(조동사 문장 만들기)
         const extra = !decoys ? [] : w.decoys ? w.decoys.slice(0, decoys) : decoyWords(tokens, round.pool, decoys, ctx.rng);

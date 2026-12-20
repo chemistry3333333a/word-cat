@@ -1,5 +1,5 @@
 // 문법 퀴즈 공통(조동사 X, 의문사 QW, 전치사 QP) — 빈칸에 알맞은 말 고르기, 또는 문장 속 그 말의 뜻 고르기. 문제는 core/grammar.js가 만든다
-import { h, topBar, speakBtn, feedback, recorder } from './kit.js';
+import { h, topBar, speakBtn, feedback, recorder, learnCard } from './kit.js';
 
 export const makeGrammarQuiz = id => ({
   id,
@@ -18,6 +18,8 @@ export const makeGrammarQuiz = id => ({
       bar.setProgress(i / n);
       bar.setRight(`${i + 1}/${n}`);
       const q = qs[i];
+      // 처음 보는 뜻이면 배우기 카드부터(한 번만)
+      if (q.intro && !q.learned) { q.learned = true; learnCard(body, ctx, q).then(show); return; }
       const fill = q.type === 'fill';
       const blank = h('span', { class: fill ? 'qz-blank' : 'qz-blank ok' }, fill ? '____' : q.word);
       const prompt = fill

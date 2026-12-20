@@ -125,3 +125,12 @@
 .sp-scene b { font-size: 14px; color: var(--g-d); }
 .sp-chip.frame { background: var(--g-d); border-color: var(--g-d); color: #fff; }
 .sp-also { width: 100%; text-align: center; font-size: 14px; color: #55625c; }
+
+/* 문법 배우기 카드 */
+.lc-card { gap: 8px; text-align: center; }
+.lc-word { font-size: 30px; font-weight: 900; color: var(--blue-d); }
+.lc-meaning { font-size: 18px; font-weight: 800; }
+.lc-tip { font-size: 15px; font-weight: 600; line-height: 1.5; color: #3d4a44; word-break: keep-all; }
+.lc-ex { margin-top: 4px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .8); font-size: 17px; font-weight: 700; }
+.lc-ex b { color: var(--blue-d); }
+.lc-go { width: 100%; }

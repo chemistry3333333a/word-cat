@@ -1,19 +1,22 @@
 // 문법 게임 공통(조동사·의문사·전치사): 뜻별 문장으로 퀴즈와 문장 만들기 문제를 만든다. 기록은 단어장과 따로 stats[name]에
-//   topics: [{ id, meaning, alike, pair?, close?, items: [[빈칸(___) 문장, 우리말 뜻, 빈칸 말]] }]
+//   topics: [{ id, meaning, tip(짧은 설명), alike, pair?, close?, items: [[빈칸(___) 문장, 우리말 뜻, 빈칸 말]] }]
 //     alike: 빈칸에 넣어도 뜻이 통해서 오답으로 쓰지 않는 말, pair: 꼭 함께 내는 헷갈리는 오답, close: 뜻 보기로 함께 내지 않는 비슷한 뜻
 //   wrong: 빈칸 오답 후보 { statement, question(빈칸이 맨 앞) }, decoys: 문장 만들기에 섞는 한 단어 조각 후보
 import { shuffle } from './choices.js';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function makeGrammar({ name, topics, wrong, decoys: decoyWords }) {
+// 뜻마다 별: 맞힌(마지막에 틀리지 않은) 문장 수 1개 → 1, 3개 → 2, 6개 → 3
+export const STAR_AT = [1, 3, 6];
+
+export function makeGrammar({ name, label, topics, wrong, decoys: decoyWords }) {
   const byId = new Map(topics.map(m => [m.id, m]));
 
   const ITEMS = topics.flatMap(m => m.items.map(([text, ko, answer], i) => {
     const [before, after] = text.split('___');
     const first = before === '';
     const ex = `${before}${first ? cap(answer) : answer}${after}`;
-    return { key: `${name}:${m.id}${i}`, fn: m.id, meaning: m.meaning, before, after, answer, first, ex, en: ex, exKo: ko, ko: [ko] };
+    return { key: `${name}:${m.id}${i}`, fn: m.id, meaning: m.meaning, tip: m.tip, before, after, answer, first, ex, en: ex, exKo: ko, ko: [ko] };
   }));
 
   const recordOf = (state, key) => state.stats[name]?.[key];
@@ -87,9 +90,35 @@ export function makeGrammar({ name, topics, wrong, decoys: decoyWords }) {
 
   const buildWords = (items, rng = Math.random) => items.map(it => ({ ...it, decoys: decoys(it, 2, rng) }));
 
+  // 아직 한 번도 풀어 보지 않은 뜻이면 문제 앞에 배우기 카드를 보여 준다
+  const seen = (state, fn) => ITEMS.some(x => x.fn === fn && recordOf(state, x.key));
+  //   예문은 정답이 드러나지 않게 같은 뜻의 다른 문장으로
+  const withIntro = (state, list) => list.map(x => {
+    if (seen(state, x.fn)) return x;
+    const other = ITEMS.find(y => y.fn === x.fn && y.key !== x.key && y.answer === x.answer) || ITEMS.find(y => y.fn === x.fn && y.key !== x.key);
+    const word = other.first ? other.ex.slice(0, other.answer.length) : other.answer;
+    return { ...x, intro: { word, before: other.before, after: other.after, ex: other.ex, exKo: other.exKo } };
+  });
+
+  // 문법 지도: 뜻마다 별과 기록, 예문 세 개
+  function mastery(state) {
+    return topics.map(m => {
+      const items = ITEMS.filter(x => x.fn === m.id);
+      const recs = items.map(x => recordOf(state, x.key)).filter(Boolean);
+      const good = recs.filter(r => r.right > 0 && !r.missed).length;
+      const right = recs.reduce((t, r) => t + r.right, 0), wrong = recs.reduce((t, r) => t + r.wrong, 0);
+      return { id: m.id, meaning: m.meaning, tip: m.tip, words: Object.entries(items.reduce((c, x) => ((c[x.answer] = (c[x.answer] || 0) + 1), c), {})).sort((p, q) => q[1] - p[1]).map(([w]) => w).slice(0, 3), examples: items.slice(0, 3), stars: STAR_AT.filter(n => good >= n).length, right, wrong, tried: recs.length > 0 };
+    });
+  }
+
+  // 부모님 기록: 틀린 적 있는 뜻을 정답률 낮은 순서로
+  const weak = state => mastery(state).filter(t => t.wrong > 0)
+    .map(t => ({ ...t, label, rate: t.right / (t.right + t.wrong) }))
+    .sort((a, b) => a.rate - b.rate || b.wrong - a.wrong);
+
   return {
-    name, topics, ITEMS, record, pick, fillOptions, meaningOptions, questions, decoys, buildWords,
-    quizRound: (state, n, rng) => questions(pick(state, n, rng), rng),
-    buildRound: (state, n, rng) => buildWords(pick(state, n, rng), rng),
+    name, label, topics, ITEMS, record, pick, fillOptions, meaningOptions, questions, decoys, buildWords, seen, mastery, weak,
+    quizRound: (state, n, rng) => withIntro(state, questions(pick(state, n, rng), rng)),
+    buildRound: (state, n, rng) => withIntro(state, buildWords(pick(state, n, rng), rng)),
   };
 }
