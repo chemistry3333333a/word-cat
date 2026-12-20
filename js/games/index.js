@@ -21,5 +21,6 @@ export const GAME_MODULES = {
   T: () => import('./speak-repeat.js'),
   U: () => import('./speak-blank.js'),
   V: () => import('./speak-build.js'),
+  W: () => import('./speak-talk.js'),
   I: () => import('./boss.js'),
 };

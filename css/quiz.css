@@ -121,3 +121,7 @@
 .sp-note { min-height: 24px; text-align: center; font-weight: 700; color: #24302b; }
 .g-speak .ls-play { width: 72px; height: 72px; font-size: 32px; background: #fff; box-shadow: 0 4px 0 var(--g); animation: none; }
 @media (prefers-reduced-motion: reduce) { .sp-mic.on { animation: none; } }
+.sp-scene { display: flex; flex-direction: column; gap: 4px; padding: 14px 12px; font-size: 18px; line-height: 1.45; color: #24302b; word-break: keep-all; }
+.sp-scene b { font-size: 14px; color: var(--g-d); }
+.sp-chip.frame { background: var(--g-d); border-color: var(--g-d); color: #fff; }
+.sp-also { width: 100%; text-align: center; font-size: 14px; color: #55625c; }

@@ -2,6 +2,7 @@ import { weekKey } from './date.js';
 import { pickNewWords, pickReviewWords, reviewCandidates, remainingNewCap } from './progress.js';
 import { activeEvents } from './rewards.js';
 import { blankSentence, shuffle, sentenceTokens } from './choices.js';
+import { pickSituations } from './talk.js';
 import { lookupWord } from './words.js';
 
 const g = (id, name, group, emoji, extra = {}) => ({ id, name, group, emoji, needs: [], minWords: 4, roundSize: 8, timeLimit: null, ...extra });
@@ -28,6 +29,7 @@ export const GAMES = {
   T: g('T', '따라 말하기', 'speak', '🗣️', { needs: ['build'], roundSize: 6, voice: true, mic: true }),
   U: g('U', '빈칸 말하기', 'speak', '💬', { needs: ['ex', 'build'], roundSize: 6, mic: true }),
   V: g('V', '조건 말하기', 'speak', '🎙️', { needs: ['build'], roundSize: 6, mic: true }),
+  W: g('W', '상황 말하기', 'speak', '🙋', { roundSize: 6, mic: true, apart: true }),
   I: g('I', '오답 보스전', 'event', '🐲', { roundSize: 12, timeLimit: 90 }),
 };
 
@@ -78,6 +80,8 @@ export function gameAvailability(state, basicIndex, today, { hasVoice = true, ha
       out[game.id] = { ok: false, reason: '이 브라우저에선 말하기를 할 수 없어' };
     } else if (game.voice && !hasVoice) {
       out[game.id] = { ok: false, reason: '이 기기엔 영어 음성이 없어' };
+    } else if (game.apart) {
+      out[game.id] = { ok: true }; // 단어장과 상관없이 자기 문제를 낸다
     } else if (game.group === 'learn') {
       // 하루 상한을 채워도 직접 고르면 보너스로 더 배울 수 있다(랜덤·바로 시작에서는 빠짐)
       out[game.id] = hasNew ? { ok: true } : bonusNew ? { ok: true, bonus: true } : { ok: false, reason: '새 단어가 없어' };
@@ -98,7 +102,8 @@ export function gameAvailability(state, basicIndex, today, { hasVoice = true, ha
 export function buildRound(gameId, state, basicIndex, today, rng = Math.random) {
   const game = GAMES[gameId];
   let words;
-  if (game.group === 'learn') words = pickNewWords(state, basicIndex, game.roundSize, today, { bonus: remainingNewCap(state, today) === 0 });
+  if (game.apart) words = pickSituations(state, game.roundSize, rng);
+  else if (game.group === 'learn') words = pickNewWords(state, basicIndex, game.roundSize, today, { bonus: remainingNewCap(state, today) === 0 });
   else if (game.group === 'event') words = shuffle(weeklyWrongWords(state, basicIndex, today), rng).slice(0, game.roundSize);
   else {
     const ranked = pickReviewWords(state, basicIndex, Infinity, today, { rng });

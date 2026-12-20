@@ -5,7 +5,7 @@ import { shuffle } from './choices.js';
 import { grantMapChest } from './map-stops.js';
 
 // 같은 종류가 이어지지 않는 순서. 단계마다 시작점을 옮겨 새롭게 느껴지게 한다
-const ORDER = ['A', 'B', 'C', 'O', 'H', 'D', 'T', 'R', 'L', 'J', 'F', 'U', 'P', 'N', 'G', 'M', 'V', 'Q', 'S'];
+const ORDER = ['A', 'B', 'C', 'O', 'H', 'D', 'T', 'R', 'L', 'J', 'F', 'U', 'P', 'N', 'G', 'V', 'M', 'Q', 'S', 'W'];
 const CHEST_AFTER = [6, 13];
 const GROWING = ['quiz', 'spell', 'listen', 'build']; // 단계가 오르면 문제 수가 느는 종류
 const FIXED_SIZE = ['M']; // 글자판 크기가 정해져 있다
@@ -17,7 +17,7 @@ const recordOf = (state, zone, key) => state.stats.gameMap?.[`${zone}:${key}`];
 export const needStars = zone => (zone === 0 ? 1 : 2);
 
 function zoneOrder(zone) {
-  const at = (zone * 5) % ORDER.length;
+  const at = (zone * 7) % ORDER.length;
   const r = [...ORDER.slice(at), ...ORDER.slice(0, at)];
   return ['E', ...r.slice(0, 8), 'K', ...r.slice(8), 'I'];
 }

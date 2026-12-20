@@ -12,8 +12,8 @@ const ens = Array.from({ length: 40 }, (_, i) => 'word' + String.fromCharCode(97
 const idx = buildBasicIndex({ e5: ens.map(W) });
 const learned = (s, keys) => keys.forEach(k => (s.progress[k] = { ...getProgress(s, k), status: 'learning', lastSeen: T }));
 
-test('GAMES has 22 with spec groups', () => {
-  assert.equal(Object.keys(GAMES).length, 22);
+test('GAMES has 23 with spec groups', () => {
+  assert.equal(Object.keys(GAMES).length, 23);
   assert.deepEqual(['R', 'S'].map(i => GAMES[i].group), ['build', 'build']);
   assert.deepEqual(['O', 'P', 'Q'].map(i => GAMES[i].group), ['listen', 'listen', 'listen']);
   assert.equal(GAMES.O.group, 'listen');
@@ -23,7 +23,7 @@ test('GAMES has 22 with spec groups', () => {
   assert.deepEqual(['C', 'F', 'M'].map(i => GAMES[i].group), Array(3).fill('spell'));
   assert.equal(GAMES.I.group, 'event');
   assert.deepEqual(GROUPS.map(g => g.id), ['learn', 'quiz', 'speed', 'spell', 'listen', 'build', 'speak']);
-  assert.deepEqual(['T', 'U', 'V'].map(i => GAMES[i].group), Array(3).fill('speak'));
+  assert.deepEqual(['T', 'U', 'V', 'W'].map(i => GAMES[i].group), Array(4).fill('speak'));
 });
 test('eligibleWords filters by needs', () => {
   const ws = [...idx.values()].slice(0, 4);
@@ -137,6 +137,15 @@ test('speak T/U/V: need speech recognition, never come up at random', () => {
     assert.notEqual(GAMES[quickStartGame(s, idx, T, seededRng(i))].group, 'speak');
     assert.equal(GAMES[pickGame({ mode: 'group', group: 'speak' }, av, seededRng(i))].group, 'speak');
   }
+});
+
+test('situation talk W: needs only a mic and brings its own sentences', () => {
+  const s = createState(T);
+  assert.equal(gameAvailability(s, idx, T).W.ok, true);
+  assert.equal(gameAvailability(s, idx, T, { hasMic: false }).W.ok, false);
+  const r = buildRound('W', s, idx, T, seededRng(1));
+  assert.equal(r.words.length, 6);
+  assert.ok(r.words.every(w => w.key.startsWith('talk:')));
 });
 
 test('build R/S: work without a voice; R uses short sentences only', () => {

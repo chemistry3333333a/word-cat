@@ -60,7 +60,7 @@ export function resultScreen(el) {
       h('div', { class: 'celebrate' }, outcome.stars === 3 ? '완벽해!' : outcome.stars === 2 ? '잘했어!' : '끝까지 해냈어!'),
       h('div', { class: 'result-nums' }, xpEl, h('span', {}, `별 +${outcome.stars}`), h('span', {}, `Lv.${lv.level}`)),
       news.length ? h('div', { class: 'result-news' }, news.map(t => h('b', {}, t))) : null),
-    wrong.length ? h('div', { class: 'home-panel' }, h('b', {}, `다시 볼 단어 ${wrong.length}개`),
+    wrong.length ? h('div', { class: 'home-panel' }, h('b', {}, `다시 볼 ${result.gameId === 'W' ? '문장' : '단어'} ${wrong.length}개`),
       wrong.map(w => h('div', { class: 'wrong-item' },
         voice ? h('button', { class: 'speak-btn', 'aria-label': '발음 듣기', onclick: () => speak(w.en) }, '🔊') : null,
         h('b', {}, w.en), h('span', { class: 'muted grow' }, w.ko.join(', '))))) : null,

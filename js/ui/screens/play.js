@@ -5,6 +5,7 @@ import { GAMES, gameAvailability, buildRound, pickGame, quickStartGame } from '.
 import { buildMap, pickNodeGame, buildNodeRound } from '../../core/map.js';
 import { findStop, pickStopGame, buildStopRound, finishStop } from '../../core/map-stops.js';
 import { buildGameMap, findLevel, levelReady, buildLevelRound, finishLevel, needStars } from '../../core/game-map.js';
+import { recordTalk } from '../../core/talk.js';
 import { applyRound } from '../../core/rewards.js';
 import { GAME_MODULES } from '../../games/index.js';
 import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
@@ -82,6 +83,8 @@ export function playScreen(el, params, query = {}) {
     // 구역 보스는 주말 보스와 별개라 주간 보상에 섞이지 않게 떼어 둔다
     const win = !!result.bossWin;
     if (stop || level) result.bossWin = false;
+    // 상황 말하기는 단어장 기록과 따로
+    if (GAMES[gameId].apart) { result.apart = true; recordTalk(app.state, result.answers); }
     const outcome = applyRound(app.state, result, today, app.basicIndex);
     const firstClear = stop ? finishStop(app.state, stop, { stars: outcome.stars, win }) : false;
     const passed = level ? { ...finishLevel(app.state, level.zone, level.key, { stars: outcome.stars, win }), zone: level.zone, boss: level.boss, need: needStars(level.zone), replay: level.status === 'done' } : null;

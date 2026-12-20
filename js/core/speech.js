@@ -25,6 +25,7 @@ function plainWords(text) {
     .replace(/\bcannot\b/g, 'can not').replace(/\bcan't\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not')
     .replace(/\blet's\b/g, 'let us')
     .replace(/\b(it|he|she|that|there|here|what|who|where|how)'s\b/g, '$1 is')
+    .replace(/\bgonna\b/g, 'going to').replace(/'d better\b/g, ' had better')
     .replace(/'m\b/g, ' am').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/'ll\b/g, ' will').replace(/'d\b/g, ' would')
     .replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ')
     .filter(w => w && !FILLER.has(w));
@@ -81,7 +82,17 @@ export function judgeSpeech(said, ex, en, { strict = false } = {}) {
   return { ok, ratio, words, heard: heard.map((text, i) => ({ text, ok: used.has(i) })) };
 }
 
+const better = (a, b) => (b.ok > a.ok || (b.ok === a.ok && b.ratio > a.ratio) ? b : a);
+
 // 음성 인식이 내놓은 여러 후보 가운데 가장 잘 맞는 것
 export function bestAttempt(texts, ex, en, opts) {
-  return texts.map(t => judgeSpeech(t, ex, en, opts)).reduce((a, b) => (b.ok > a.ok || (b.ok === a.ok && b.ratio > a.ratio) ? b : a));
+  return texts.map(t => judgeSpeech(t, ex, en, opts)).reduce(better);
+}
+
+// 정답이 여럿일 때(상황 말하기). answers: [{ex, frame}] — frame(핵심 표현)이 꼭 들어가야 하고, 없던 not이 붙으면 뜻이 뒤집히므로 틀린 것이다
+export function bestAnswer(texts, answers) {
+  return answers.map(({ ex, frame }) => texts.map(t => {
+    const got = judgeSpeech(t, ex, frame);
+    return got.heard.some(w => w.text === 'not' && !w.ok) ? { ...got, ok: false } : got;
+  }).reduce(better)).reduce(better);
 }

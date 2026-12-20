@@ -1,13 +1,13 @@
 // 말하기 공통 화면 — 문제를 보고 🎤를 눌러 문장을 말한다
-//   repeat: 들은 문장 따라 말하기, blank: 빈칸을 채워 말하기, build: 우리말과 섞인 조각으로 문장 만들어 말하기
+//   repeat: 들은 문장 따라 말하기, blank: 빈칸을 채워 말하기, build: 우리말과 섞인 조각으로 문장 만들어 말하기, talk: 상황에 맞게 말하기(정답 여러 개)
 // 문장마다 기회는 두 번. 못 알아들은 것(소리 없음·인터넷·마이크)은 기회를 쓰지 않는다.
 // 아직 틀리지 않았으면 기록 없이 넘길 수 있고, 한 번 틀린 뒤에 넘기면 오답이다.
 import { h, topBar, feedback, recorder, highlightWord, listenControls } from './kit.js';
 import { sentenceTokens, buildTiles, decoyWords, blankSentence } from '../core/choices.js';
-import { bestAttempt } from '../core/speech.js';
+import { bestAttempt, bestAnswer } from '../core/speech.js';
 
 const TRIES = 2;
-const ASK = { repeat: '잘 듣고 똑같이 말해 봐!', blank: '빈칸을 채워서 문장 전체를 말해 봐!', build: '알맞은 조각만 골라 문장을 말해 봐!' };
+const ASK = { repeat: '잘 듣고 똑같이 말해 봐!', blank: '빈칸을 채워서 문장 전체를 말해 봐!', build: '알맞은 조각만 골라 문장을 말해 봐!', talk: '이럴 때 뭐라고 말할까?' };
 const TROUBLE = {
   silent: '소리가 안 들렸어. 조금 더 크게 말해 볼래?',
   denied: '마이크를 쓸 수 없어. 주소창 옆 설정에서 마이크를 허용해 줘',
@@ -73,7 +73,7 @@ export function makeSpeakGame({ id, mode }) {
             note.textContent = TROUBLE[r.status] || TROUBLE.error;
             return;
           }
-          judge(bestAttempt(r.texts, w.ex, w.en, { strict: mode === 'build' }));
+          judge(mode === 'talk' ? bestAnswer(r.texts, w.answers) : bestAttempt(r.texts, w.ex, w.en, { strict: mode === 'build' }));
         }
 
         function judge(got) {
@@ -83,6 +83,7 @@ export function makeSpeakGame({ id, mode }) {
           ctx.sfx.play('bad');
           // 정답을 알려 주지 않고 어디가 맞았는지만: 조건 말하기는 들은 말에, 나머지는 문장 자리에 표시
           heardEl.replaceChildren(...marks(mode === 'build' ? got.heard : got.words.map(x => ({ ...x, text: x.ok ? x.text : '____' }))));
+          if (mode === 'talk' && got.words.some(x => x.key && !x.ok)) { note.textContent = `‘${w.frame}’을 넣어서 한 번 더!`; return; }
           note.textContent = got.heard.length && got.heard.every(x => x.ok) ? '빠진 단어가 있어. 한 번 더!' : '아깝다! 한 번 더 말해 볼까?';
         }
 
@@ -129,6 +130,16 @@ export function makeSpeakGame({ id, mode }) {
           return {
             el: h('div', { class: 'sp-ask' }, h('div', { class: 'qz-sentence' }, parts.before, blank, parts.after), h('div', { class: 'qz-exko' }, w.exKo)),
             reveal() { blank.textContent = w.ex.slice(parts.before.length, w.ex.length - parts.after.length); blank.classList.add('ok'); },
+          };
+        },
+        talk(w) {
+          const help = h('div', { class: 'lb-pool' }, h('span', { class: 'sp-chip frame' }, w.frame), w.hints.map(t => h('span', { class: 'sp-chip' }, t)));
+          return {
+            el: h('div', { class: 'sp-ask' }, h('div', { class: 'lb-ko sp-scene' }, h('b', {}, w.name), w.ask), help),
+            reveal() {
+              help.replaceChildren(h('div', { class: 'ls-text' }, w.ex, h('div', { class: 'ls-word' }, w.exKo)),
+                h('div', { class: 'sp-also' }, `이렇게도 말해: ${w.answers.slice(1, 3).map(a => a.ex).join(' / ')}`));
+            },
           };
         },
         build(w) {
