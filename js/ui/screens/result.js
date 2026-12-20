@@ -15,6 +15,7 @@ export function resultScreen(el) {
   if (!r) { setTimeout(() => go('#home', { replace: true }), 0); return; }
   app.lastResult = null; // 뒤로 가기로 다시 열려도 축하 화면이 반복되지 않게
   const { result, outcome, gameId, words, back, passed, zoneClear, mapBossWin } = r;
+  const game = r.game || { ...GAMES[gameId], icon: gameId }; // 동사 지도는 자기 게임 정보를 넘긴다
   const byKey = new Map(words.map(w => [w.key, w]));
   const wrongKeys = [...new Set(result.answers.filter(a => a.kind === 'answer' && !a.correct).map(a => a.key))];
   const wrong = wrongKeys.map(k => byKey.get(k)).filter(Boolean);
@@ -51,7 +52,7 @@ export function resultScreen(el) {
   };
 
   el.append(scenePage(scene, 1000,
-    h('div', { class: `game-title g-${GAMES[gameId].group}` }, h('span', { html: gameIconSvg(gameId) }), GAMES[gameId].name),
+    h('div', { class: `game-title g-${game.group}` }, h('span', { html: gameIconSvg(game.icon) }), game.name),
     h('div', { class: 'home-hero result-hero' },
       h('div', { class: 'result-stars', role: 'img', 'aria-label': `별 ${outcome.stars}개` }, won),
       h('div', { class: `result-cat s${outcome.stars}${scene === 1 ? ' sea' : ''}` }, avatarOf(app.state, 124))),
@@ -66,7 +67,7 @@ export function resultScreen(el) {
     h('div', { class: 'spacer' }),
     h('div', { class: 'result-acts' },
       retry ? h('button', { class: 'home-plain', onclick: leave(back) }, '지도로') : h('button', { class: 'home-plain', onclick: leave('#home') }, '홈으로'),
-      retry ? h('button', { class: 'home-start', onclick: leave(`#play/level?z=${passed.zone}&g=${gameId}`) }, '다시 도전')
+      retry ? h('button', { class: 'home-start', onclick: leave(r.retry || `#play/level?z=${passed.zone}&g=${gameId}`) }, '다시 도전')
         : back ? h('button', { class: 'home-start', onclick: leave(back) }, '지도로')
         : h('button', { class: 'home-start', onclick: leave(`#play/${app.lastPlay || gameId}`) }, '한 판 더'))));
 

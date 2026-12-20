@@ -6,6 +6,8 @@ import { homeScreen } from './ui/screens/home.js';
 import { gameListScreen } from './ui/screens/gamelist.js';
 import { mapScreen } from './ui/screens/map.js';
 import { gameMapScreen } from './ui/screens/gamemap.js';
+import { verbMapScreen } from './ui/screens/verbmap.js';
+import { verbPlayScreen } from './ui/screens/verbplay.js';
 import { playScreen } from './ui/screens/play.js';
 import { resultScreen } from './ui/screens/result.js';
 import { avatarScreen } from './ui/screens/avatar.js';
@@ -22,6 +24,8 @@ const routes = {
   games: gated(gameListScreen),
   map: gated(mapScreen),
   gamemap: gated(gameMapScreen),
+  verbmap: gated(verbMapScreen),
+  'verb/:id': gated(verbPlayScreen),
   'play/:id': gated(playScreen),
   result: gated(resultScreen),
   avatar: gated(avatarScreen),

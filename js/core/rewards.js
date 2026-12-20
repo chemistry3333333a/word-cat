@@ -44,7 +44,8 @@ export function applyRound(state, result, today, basicIndex = null) {
   const isLearnGame = LEARN_GAMES.includes(result.gameId);
   const day = ensureDay(state, today);
   const before = levelFromXp(state.stats.xp).level;
-  for (const a of result.answers) applyAnswer(state, a, today, { isLearnGame });
+  // apart: 동사 지도처럼 단어장과 따로 기록하는 판
+  if (!result.apart) for (const a of result.answers) applyAnswer(state, a, today, { isLearnGame });
 
   const sc = scored(result);
   day.rounds += 1;

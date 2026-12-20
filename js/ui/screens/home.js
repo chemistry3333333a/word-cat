@@ -5,6 +5,7 @@ import { dayProgress, currentStreak } from '../../core/goals.js';
 import { levelFromXp, activeEvents, openChest } from '../../core/rewards.js';
 import { GAMES, GROUPS } from '../../core/games.js';
 import { buildGameMap } from '../../core/game-map.js';
+import { buildVerbMap, VERB_GAMES } from '../../core/verb-map.js';
 import { nodeLabel } from '../../core/map-topics.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
@@ -48,6 +49,16 @@ function gameMapCard(state) {
       h('small', {}, `지금 할 게임 · ${map.current.boss ? '보스전' : g.name}`)));
 }
 
+function verbMapCard(state) {
+  const map = buildVerbMap(state), zone = map.zones[map.zone], g = VERB_GAMES[map.current?.game];
+  return h('button', { class: 'home-panel home-map g-build', onclick: () => go('#verbmap') },
+    h('span', { class: 'home-medal', html: g ? gameIconSvg(g.icon) : iconSvg('trophy') }),
+    h('span', { class: 'grow' },
+      h('span', { class: 'home-map-row' }, h('b', {}, '동사 지도'), h('small', {}, `${map.zone + 1}구역 ${zone.done} / ${zone.levels.length}칸`)),
+      h('span', { class: 'map-seg' }, zone.levels.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
+      h('small', {}, g ? `지금 할 공부 · ${g.name}` : '동사 100개를 모두 익혔어!')));
+}
+
 export function homeScreen(el) {
   const { state } = app;
   const today = app.today();
@@ -85,6 +96,7 @@ export function homeScreen(el) {
     notes,
     mapCard(state, map, zone),
     gameMapCard(state),
+    verbMapCard(state),
     h('div', { class: 'home-panel home-games' },
       h('div', { class: 'home-grid' }, GROUPS.map(g => h('button', { class: `home-group g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'home-medal', html: iconSvg(GROUP_ICON[g.id]) }), g.name))),
       h('button', { class: 'home-all', onclick: () => go('#games') }, '모든 게임 보기'))));

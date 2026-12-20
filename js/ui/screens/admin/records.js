@@ -5,6 +5,7 @@ import { dailySeries, accuracySeries, topWrongWords, gamePlayCounts, knownCount 
 import { currentStreak } from '../../../core/goals.js';
 import { levelFromXp } from '../../../core/rewards.js';
 import { GAMES } from '../../../core/games.js';
+import { VERB_GAMES } from '../../../core/verb-map.js';
 import { speak, hasEnglishVoice } from '../../tts.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -78,5 +79,5 @@ export function recordsScreen(el) {
         h('b', {}, x.word.en), h('span', { class: 'muted grow' }, (x.word.ko || []).join(', ')),
         h('span', { style: { color: 'var(--red)', fontWeight: 800 } }, `✗${x.wrong}`))) : h('div', { class: 'muted' }, '틀린 단어가 아직 없어요')),
     h('div', { class: 'card col' }, h('b', {}, '게임별 플레이 횟수'),
-      plays.length ? plays.map(([g, n]) => h('div', { class: 'list-row' }, h('span', {}, GAMES[g]?.emoji || '🎮'), h('span', { class: 'grow' }, GAMES[g]?.name || g), h('b', {}, `${n}판`))) : h('div', { class: 'muted' }, '아직 기록이 없어요'))));
+      plays.length ? plays.map(([g, n]) => h('div', { class: 'list-row' }, h('span', {}, GAMES[g]?.emoji || (VERB_GAMES[g] ? '🏃' : '🎮')), h('span', { class: 'grow' }, (GAMES[g] || VERB_GAMES[g])?.name || g), h('b', {}, `${n}판`))) : h('div', { class: 'muted' }, '아직 기록이 없어요'))));
 }

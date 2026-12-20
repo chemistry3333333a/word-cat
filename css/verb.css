@@ -1,0 +1,52 @@
+/* 동사 지도와 동사 게임 */
+.map-goal:has(.vb-open) { justify-content: space-between; }
+.vb-open { border: 0; border-radius: 14px; padding: 5px 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.vb-tip { padding: 9px 14px; border-radius: 14px; background: #fff6dc; color: #5c4a1c; font-size: 15px; font-weight: 700; text-align: center; word-break: keep-all; }
+
+/* 카드 */
+.vb-card { width: 100%; display: grid; gap: 14px; padding: 20px 14px; border: 0; border-radius: 22px; background: #f3f7f5; color: #24302b; font: inherit; text-align: center; cursor: pointer; }
+.vb-ko { font-size: 22px; font-weight: 900; word-break: keep-all; }
+.vb-forms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.vb-cell { display: grid; gap: 4px; min-width: 0; padding: 12px 2px; border-radius: 16px; background: #fff; box-shadow: 0 3px 0 #d5ded9; }
+.vb-cell small { color: #55625c; font-size: 12px; font-weight: 700; }
+.vb-cell b { font-size: clamp(13px, 4.2vw, 22px); font-weight: 900; }
+.vb-cell.open { background: #fff0c2; box-shadow: 0 3px 0 #e0b64a; animation: vb-open .3s; }
+@keyframes vb-open { from { transform: rotateY(90deg); } }
+.vb-more { display: grid; gap: 10px; }
+.vb-more p { margin: 0; font-size: 17px; line-height: 1.4; word-break: keep-all; }
+.vb-more b { color: #a85a08; }
+.vb-more small { display: block; color: #55625c; font-size: 14px; }
+.grid2.one { grid-template-columns: 1fr; }
+.vb-listen { display: flex; align-items: center; justify-content: center; gap: 10px; color: #55625c; font-weight: 700; }
+
+/* 문제 */
+.vb-steps { display: flex; gap: 6px; width: 100%; margin: 8px 0; }
+.vb-step { flex: 1; min-width: 0; padding: 14px 2px; border-radius: 16px; background: #fff; color: #24302b; font-size: clamp(13px, 4.2vw, 21px); font-weight: 900; text-align: center; }
+.vb-step.ask { background: #fff0c2; }
+.vb-step.off { color: #8b9690; }
+.vb-step .qz-blank { min-width: 0; border: 0; padding: 0; }
+.vb-verb { padding: 4px 14px; border-radius: 14px; background: #fff; color: #24302b; font-weight: 800; }
+.play .choices.vb-two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.play .choices.vb-two .btn { padding-inline: 6px; word-break: keep-all; }
+.play .choices.vb-two .btn:last-child:nth-child(odd) { grid-column: span 2; }
+.vb-feels { display: grid; gap: 4px; padding: 10px 14px; border-radius: 14px; background: #fff6dc; color: #4a3d1a; font-size: 14px; word-break: keep-all; }
+.vb-feels b { margin-right: 8px; color: #a85a08; font-size: 16px; }
+.qz-boss.vb-boss { width: 104px; }
+
+/* 동사표 */
+.vb-table { max-height: 88vh; overflow: auto; display: grid; gap: 10px; }
+.vb-table h3, .vb-table p { margin: 0; word-break: keep-all; }
+.vb-table p { font-size: 15px; }
+.vb-rows { display: grid; gap: 4px; }
+.vb-row { display: grid; grid-template-columns: .85fr 1.1fr 1.1fr 1.1fr; gap: 3px; align-items: center; padding: 8px 5px; border: 0; border-radius: 10px; background: #f3f7f5; color: #24302b; font: inherit; font-size: 12.500px; text-align: left; }
+button.vb-row { cursor: pointer; }
+.vb-row > * { min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
+.vb-row.head { background: none; padding-block: 0; color: #55625c; font-size: 12px; font-weight: 800; }
+
+@media (max-height: 720px) {
+  .vb-card { padding: 12px; gap: 10px; }
+  .vb-more p { font-size: 15px; }
+  .qz-boss.vb-boss { width: 76px; }
+  .vb-step { padding: 9px 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .vb-cell.open { animation: none; } }
