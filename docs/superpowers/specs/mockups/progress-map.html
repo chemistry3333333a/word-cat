@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>진행 지도 시안</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #f4f1e8; color: #2b2b2b; font-family: system-ui, "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: #6f6a5c; margin: 0 0 18px; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+  figure { margin: 0; width: 320px; }
+  figcaption { margin-bottom: 10px; min-height: 64px; }
+  figcaption b { font-size: 17px; }
+  figcaption p { margin: 4px 0 0; font-size: 13px; color: #6f6a5c; line-height: 1.45; }
+  .phone { position: relative; width: 320px; height: 640px; border-radius: 28px; overflow: hidden; border: 6px solid #33302a; background: #fff; }
+  .phone svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .head { position: absolute; left: 10px; right: 10px; top: 10px; background: #fff; border-radius: 16px; padding: 9px 12px; box-shadow: 0 3px 0 rgba(120,100,60,.16); z-index: 3; }
+  .head .t { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; }
+  .head .bar { height: 9px; background: #eee9da; border-radius: 6px; margin-top: 7px; overflow: hidden; }
+  .head .bar i { display: block; height: 100%; background: #58cc02; border-radius: 6px; }
+  .cat { position: absolute; z-index: 2; animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+  @media (prefers-reduced-motion: reduce) { .cat { animation: none; } }
+  .go { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; background: #58cc02; color: #fff; text-align: center; font-weight: 800; font-size: 16px; border-radius: 16px; padding: 13px; box-shadow: 0 4px 0 #46a302; }
+  text { font-family: inherit; }
+</style>
+</head>
+<body>
+<h1>진행 지도 시안</h1>
+<p class="lead">초5 단어 500개 = 한 칸에 10단어씩 50칸. 같은 진행 상황(5칸 완료, 6칸째 배우는 중)을 세 가지로 그렸어요.</p>
+<div class="row">
+  <figure><figcaption><b>A. 발자국 산책길</b><p>구불구불한 길을 따라 한 칸씩 가요. 다음에 할 칸이 바로 보여요.</p></figcaption><div class="phone" id="a"></div></figure>
+  <figure><figcaption><b>B. 단어 섬 여행</b><p>주제마다 섬 하나. 섬을 다 채우면 배를 타고 다음 섬으로 가요.</p></figcaption><div class="phone" id="b"></div></figure>
+  <figure><figcaption><b>C. 캣타워 오르기</b><p>한 층에 10단어. 아래에서 위로 고양이가 탑을 올라가요.</p></figcaption><div class="phone" id="c"></div></figure>
+</div>
+
+<script type="module">
+import { drawAvatar } from '/js/ui/avatar-svg.js';
+
+const TOPICS = [['🍎', '과일'], ['🥕', '음식'], ['🍕', '간식'], ['🐰', '동물'], ['🐘', '큰 동물'], ['👨‍👩‍👧', '가족'], ['🏫', '학교'], ['⚽', '놀이'], ['🌧️', '날씨']];
+const STARS = [3, 3, 2, 3, 2];
+const CUR = 5;
+const stateOf = i => (i < CUR ? 'done' : i === CUR ? 'cur' : 'lock');
+const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const head = (title, sub, pct) => `<div class="head"><div class="t"><span>${title}</span><span>${sub}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+
+function addCat(phone, x, y, size) {
+  const d = document.createElement('div');
+  d.className = 'cat';
+  d.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
+  const art = drawAvatar('cat', {}, size);
+  if (typeof art === 'string') d.innerHTML = art; else d.append(art);
+  phone.append(d);
+}
+
+// A. 발자국 산책길
+{
+  const p = [[90, 575], [196, 530], [232, 450], [150, 400], [72, 340], [120, 262], [216, 226], [236, 148], [150, 108]];
+  let path = `M${p[0]}`;
+  for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], m = (y0 + y1) / 2; path += ` C${x0},${m} ${x1},${m} ${x1},${y1}`; }
+  const deco = [['🌳', 34, 470], ['🌷', 268, 560], ['🌳', 276, 330], ['🍄', 170, 318], ['🌼', 24, 395], ['🌳', 46, 160], ['🌷', 282, 215]]
+    .map(([e, x, y]) => `<text x="${x}" y="${y}" font-size="26" text-anchor="middle">${e}</text>`).join('');
+  const nodes = p.map(([x, y], i) => {
+    const s = stateOf(i), r = s === 'cur' ? 31 : 25;
+    const fill = { done: '#ffc800', cur: '#a560e8', lock: '#d9d6c8' }[s], edge = { done: '#d9a300', cur: '#8443c9', lock: '#bdb9a8' }[s];
+    return `<g>${s === 'cur' ? `<circle cx="${x}" cy="${y}" r="39" fill="#fff" opacity=".75"/>` : ''}
+      <ellipse cx="${x}" cy="${y + 5}" rx="${r}" ry="${r}" fill="${edge}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>
+      <text x="${x}" y="${y + 8}" font-size="23" text-anchor="middle" ${s === 'lock' ? 'opacity=".4"' : ''}>${TOPICS[i][0]}</text>
+      ${s === 'done' ? `<text x="${x}" y="${y + 44}" font-size="13" font-weight="800" text-anchor="middle" fill="#a87800">${starText(STARS[i])}</text>` : ''}</g>`;
+  }).join('');
+  const el = document.getElementById('a');
+  el.innerHTML = `<svg class="map" viewBox="0 0 308 628" preserveAspectRatio="xMidYMid slice">
+    <rect width="308" height="628" fill="#cdeeb0"/><ellipse cx="40" cy="600" rx="150" ry="80" fill="#bbe598"/><ellipse cx="290" cy="300" rx="130" ry="90" fill="#bbe598"/><ellipse cx="40" cy="150" rx="120" ry="70" fill="#bbe598"/>
+    <path d="${path}" fill="none" stroke="#e2c893" stroke-width="32" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#f7e6c0" stroke-width="24" stroke-linecap="round"/>
+    ${deco}${nodes}</svg>${head('초5 · 1구역', '5 / 50칸', 10)}<div class="go">▶ 6번 칸: 가족 (4/10)</div>`;
+  addCat(el, 14, 214, 76);
+}
+
+// B. 단어 섬 여행
+{
+  const isles = [
+    { x: 92, y: 500, e: ['🍎', '🍌', '🍇'], n: '과일·음식 섬', c: 3, t: 3, s: 'done' },
+    { x: 212, y: 345, dx: -22, e: ['🐰', '🦁'], n: '동물 섬', c: 2, t: 3, s: 'cur' },
+    { x: 92, y: 222, e: ['👨‍👩‍👧', '🏠'], n: '가족 섬', c: 0, t: 4, s: 'lock' },
+    { x: 222, y: 128, e: ['🏫', '✏️'], n: '학교 섬', c: 0, t: 5, s: 'lock' },
+  ];
+  const g = isles.map(o => {
+    const lock = o.s === 'lock', land = lock ? '#cfd3cf' : '#9bdc6a', sand = lock ? '#e0e0da' : '#f6dfa4';
+    const dots = Array.from({ length: o.t }, (_, i) => `<circle cx="${o.x - (o.t - 1) * 8 + i * 16}" cy="${o.y + 59}" r="5.5" fill="${i < o.c ? '#ffc800' : '#fff'}" stroke="${i < o.c ? '#d9a300' : '#9cc7d8'}" stroke-width="2"/>`).join('');
+    return `<g><ellipse cx="${o.x}" cy="${o.y + 15}" rx="80" ry="34" fill="#fff" opacity=".45"/><ellipse cx="${o.x}" cy="${o.y + 9}" rx="72" ry="30" fill="${sand}"/><ellipse cx="${o.x}" cy="${o.y}" rx="60" ry="24" fill="${land}"/>
+      ${o.e.map((e, i) => `<text x="${o.x + (o.dx || 0) + (i - (o.e.length - 1) / 2) * 32}" y="${o.y - 4 - (i % 2) * 7}" font-size="27" text-anchor="middle" ${lock ? 'opacity=".4"' : ''}>${e}</text>`).join('')}
+      <rect x="${o.x - 52}" y="${o.y + 24}" width="104" height="23" rx="11.5" fill="#fff"/><text x="${o.x}" y="${o.y + 40}" font-size="12.5" font-weight="800" text-anchor="middle" fill="${lock ? '#8d8d85' : '#2b2b2b'}">${o.s === 'done' ? '🚩 ' : lock ? '🔒 ' : ''}${o.n}</text>${dots}</g>`;
+  }).join('');
+  const route = isles.slice(1).map((o, i) => `<path d="M${isles[i].x},${isles[i].y} Q${(isles[i].x + o.x) / 2 + (i % 2 ? -50 : 50)},${(isles[i].y + o.y) / 2} ${o.x},${o.y}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"/>`).join('');
+  const waves = [[40, 400], [262, 455], [36, 310], [270, 235], [40, 130], [150, 590]].map(([x, y]) => `<path d="M${x - 14},${y} q7,-7 14,0 t14,0" fill="none" stroke="#fff" opacity=".7" stroke-width="3" stroke-linecap="round"/>`).join('');
+  const el = document.getElementById('b');
+  el.innerHTML = `<svg class="map" viewBox="0 0 308 628" preserveAspectRatio="xMidYMid slice"><rect width="308" height="628" fill="#8fdcf2"/><rect y="330" width="308" height="298" fill="#7ad2ec"/>${waves}${route}${g}<text x="118" y="420" font-size="30" text-anchor="middle">⛵</text></svg>${head('초5 · 단어 바다', '섬 1 / 12', 10)}<div class="go">▶ 동물 섬 이어서 하기</div>`;
+  addCat(el, 204, 274, 74);
+}
+
+// C. 캣타워 오르기
+{
+  const base = 552, step = 66;
+  const floors = Array.from({ length: 7 }, (_, i) => {
+    const y = base - i * step, left = i % 2 === 0, x = left ? 28 : 120, s = stateOf(i);
+    const col = { done: '#ffb3cf', cur: '#a560e8', lock: '#ded8cc' }[s], edge = { done: '#ee88ae', cur: '#8443c9', lock: '#c4bdae' }[s], tx = s === 'cur' ? '#fff' : s === 'lock' ? '#867f70' : '#6b2c46';
+    return `<rect x="${x}" y="${y + 6}" width="160" height="28" rx="14" fill="${edge}"/><rect x="${x}" y="${y}" width="160" height="28" rx="14" fill="${col}"/>
+      <text x="${x + 14}" y="${y + 19}" font-size="13" font-weight="800" fill="${tx}">${i + 1}층 ${TOPICS[i][1]}</text>
+      <text x="${x + 146}" y="${y + 19}" font-size="13" font-weight="800" text-anchor="end" fill="${tx}">${s === 'done' ? starText(STARS[i]) : s === 'cur' ? '4/10' : '🔒'}</text>
+      <text x="${left ? x + 206 : x - 44}" y="${y + 21}" font-size="26" text-anchor="middle" ${s === 'lock' ? 'opacity=".35"' : ''}>${TOPICS[i][0]}</text>`;
+  }).join('');
+  const rope = Array.from({ length: 42 }, (_, i) => `<path d="M142,${100 + i * 12} l24,6" stroke="#c99f62" stroke-width="3"/>`).join('');
+  const el = document.getElementById('c');
+  el.innerHTML = `<svg class="map" viewBox="0 0 308 628" preserveAspectRatio="xMidYMid slice"><rect width="308" height="628" fill="#fff3d9"/><rect x="24" y="120" width="66" height="78" rx="10" fill="#cdeefd" stroke="#fff" stroke-width="6"/><circle cx="72" cy="142" r="10" fill="#ffd84d"/><rect y="586" width="308" height="42" fill="#e9c58e"/>
+    <rect x="142" y="92" width="24" height="500" fill="#e3bd83"/>${rope}${floors}<text x="154" y="112" font-size="30" text-anchor="middle">👑</text></svg>${head('초5 · 캣타워', '6층 / 50층', 10)}<div class="go">▶ 6층 가족 오르기</div>`;
+  addCat(el, 196, base - 5 * step - 70, 76);
+}
+</script>
+</body>
+</html>

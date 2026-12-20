@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>진행 지도 시안 2</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 32px; background: #e9ebe6; color: #24302b; font-family: "Pretendard", "Noto Sans KR", system-ui, "Malgun Gothic", sans-serif; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  figure { margin: 0; width: 340px; }
+  figcaption { margin: 0 4px 12px; font-size: 14px; color: #5c6963; }
+  figcaption b { display: block; font-size: 18px; color: #24302b; margin-bottom: 2px; }
+  .phone { position: relative; width: 340px; height: 700px; border-radius: 38px; overflow: hidden; box-shadow: 0 0 0 8px #1d2320, 0 26px 50px rgba(30, 40, 35, .28); }
+  .phone > svg { position: absolute; inset: 0; }
+  .head { position: absolute; left: 14px; right: 14px; top: 16px; z-index: 3; padding: 12px 16px 13px; border-radius: 22px; background: rgba(255, 255, 255, .8); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(20, 40, 35, .14); }
+  .head .t { display: flex; justify-content: space-between; align-items: baseline; }
+  .head strong { font-size: 17px; letter-spacing: -.02em; }
+  .head span { font-size: 13px; font-weight: 600; color: #5c6963; font-variant-numeric: tabular-nums; }
+  .seg { display: flex; gap: 4px; margin-top: 9px; }
+  .seg i { flex: 1; height: 5px; border-radius: 3px; background: rgba(36, 48, 43, .14); }
+  .seg i.on { background: var(--accent); }
+  .sheet { position: absolute; left: 14px; right: 14px; bottom: 16px; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 18px; border-radius: 26px; background: #fff; box-shadow: 0 10px 28px rgba(20, 40, 35, .24); }
+  .sheet div { flex: 1; }
+  .sheet strong { display: block; font-size: 17px; letter-spacing: -.02em; }
+  .sheet small { font-size: 13px; color: #5c6963; }
+  .sheet button { border: 0; border-radius: 18px; padding: 14px 20px; font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: var(--accent); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 10px rgba(20,40,35,.2); }
+  .cat { position: absolute; z-index: 2; filter: drop-shadow(0 5px 4px rgba(20, 40, 35, .28)); animation: bob 3s ease-in-out infinite; }
+  .halo { transform-box: fill-box; transform-origin: center; animation: halo 2.6s ease-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+  @keyframes halo { from { transform: scale(.85); opacity: .6; } to { transform: scale(1.25); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cat, .halo { animation: none; } }
+</style>
+</head>
+<body>
+<div class="row">
+  <figure><figcaption><b>1구역 초록 숲</b>지금 여기, 6번째 칸을 배우는 중</figcaption><div class="phone" id="forest" style="--accent:#2f8f63"></div></figure>
+  <figure><figcaption><b>2구역 잔잔한 바다</b>숲 10칸을 마치면 열려요</figcaption><div class="phone" id="sea" style="--accent:#1f7fa6"></div></figure>
+  <figure><figcaption><b>5구역 별밤 설산</b>초5의 마지막 구역, 끝에는 트로피</figcaption><div class="phone" id="night" style="--accent:#5b56b8"></div></figure>
+</div>
+
+<script type="module">
+import { drawAvatar } from '/js/ui/avatar-svg.js';
+const W = 340, H = 700;
+
+// 흰색 아이콘 (24x24)
+const ICON = {
+  apple: '<path d="M12 8c-2-2-7-1.500-7 4 0 4.500 3 8.500 5 8.500 1 0 1.200-.6 2-.6s1 .6 2 .6c2 0 5-4 5-8.500 0-5.500-5-6-7-4z"/><path d="M12 7c0-2.500 1.500-4.500 4-4.500 0 2.500-1.500 4.500-4 4.500z"/>',
+  carrot: '<path d="M14.500 9.500c2 2 1.500 4-1 5.500L4 20.500l5.500-9.500c1.500-2.500 3-3.500 5-1.500z"/><path d="M14.500 8.500c-.5-2.500.5-4.500 2-5.500.8 1.200.9 2.300.5 3.500 1.200-.4 2.300-.3 3.500.5-1 1.500-3 2.500-5.500 2z"/>',
+  cup: '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.500a2 2 0 0 1 0 4H17" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 5.500V3M12 5.500V3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+  paw: '<ellipse cx="12" cy="16" rx="5" ry="4.200"/><ellipse cx="5.500" cy="11" rx="2" ry="2.700"/><ellipse cx="9.500" cy="6.800" rx="2" ry="2.800"/><ellipse cx="14.500" cy="6.800" rx="2" ry="2.800"/><ellipse cx="18.500" cy="11" rx="2" ry="2.700"/>',
+  leaf: '<path d="M20 4C10 4 4 9 4 15c0 1.500.4 2.700 1 3.700C8 13 12 10.500 16 9c-3.500 2.500-7 5.500-9 10.500 1 .4 2 .5 3 .5 7 0 10-7 10-16z"/>',
+  people: '<circle cx="8" cy="8" r="3.300"/><circle cx="16.500" cy="9.500" r="2.600"/><path d="M1.800 19c0-4 2.700-6 6.200-6s6.200 2 6.200 6z"/><path d="M15.800 19c0-2.200-.6-3.900-1.700-5.200.7-.3 1.500-.4 2.400-.4 3.200 0 5.700 1.800 5.700 5.600z"/>',
+  lock: '<rect x="5.500" y="10.500" width="13" height="10" rx="2.800"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500" fill="none" stroke="#fff" stroke-width="2.200"/>',
+  trophy: '<path d="M7 3.500h10V9a5 5 0 0 1-10 0z"/><path d="M7 5H4c0 3.500 1 5 3.500 5.500M17 5h3c0 3.500-1 5-3.500 5.500" fill="none" stroke="#fff" stroke-width="1.800"/><path d="M11 13.500h2V17h3v3.500H8V17h3z"/>',
+};
+const star = (x, y, r, fill) => `<path fill="${fill}" d="${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; return `${i ? 'L' : 'M'}${(x + Math.cos(a) * q).toFixed(1)},${(y + Math.sin(a) * q).toFixed(1)}`; }).join('')}z" stroke="${fill}" stroke-width="1.500" stroke-linejoin="round"/>`;
+
+// 종이 겹: 물결 모양 윗선, 아래까지 채움
+function layer(id, y, amp, phase, color) {
+  let d = `M-10,${H + 10} L-10,${y}`;
+  for (let x = -10; x <= W + 10; x += 10) d += ` L${x},${(y + Math.sin(x / 62 + phase) * amp + Math.sin(x / 27 + phase * 2) * amp * .18).toFixed(1)}`;
+  return `<path d="${d} L${W + 10},${H + 10}z" fill="${color}" filter="url(#${id}-paper)"/>`;
+}
+// 둥근 나무 / 침엽수
+const roundTree = (x, y, s, a, b) => `<g transform="translate(${x},${y}) scale(${s})"><ellipse cy="1" rx="15" ry="4" fill="#12392b" opacity=".2"/><rect x="-2" y="-16" width="4" height="17" rx="2" fill="#7c5b43"/><ellipse cy="-30" rx="14" ry="18" fill="${a}"/><path d="M0,-48 a14,18 0 0 1 0,36z" fill="${b}"/></g>`;
+const pine = (x, y, s, a, b, snow) => `<g transform="translate(${x},${y}) scale(${s})"><ellipse cy="1" rx="14" ry="4" fill="#101a3a" opacity=".2"/><rect x="-2" y="-8" width="4" height="9" fill="#6d5244"/><path d="M0,-54 L15,-25 H9 L18,-6 H-18 L-9,-25 H-15z" fill="${a}" stroke="${a}" stroke-width="3" stroke-linejoin="round"/><path d="M0,-54 L15,-25 H9 L18,-6 H0z" fill="${b}" stroke="${b}" stroke-width="1" stroke-linejoin="round"/>${snow ? '<path d="M0,-56 L8,-40 L3,-43 L0,-38 L-4,-43 L-8,-40z" fill="#fff"/>' : ''}</g>`;
+
+function build(id, o) {
+  const pts = o.nodes;
+  let road = `M${pts[0][0] - 60},${pts[0][1] + 70} Q${pts[0][0] - 20},${pts[0][1] + 45} ${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = (y0 + y1) / 2; road += ` C${x0},${m} ${x1},${m} ${x1},${y1}`; }
+  const nodes = pts.map(([x, y, kind, icon, stars], i) => {
+    const r = kind === 'cur' ? 33 : kind === 'goal' ? 32 : 26, sc = r / 17;
+    const glyph = `<g transform="translate(${x - 12 * sc * .72},${y - 12 * sc * .72}) scale(${sc * .72})" fill="#fff" ${kind === 'lock' ? 'opacity=".85"' : ''}>${ICON[icon]}</g>`;
+    if (kind === 'lock') return `<circle cx="${x}" cy="${y + 4}" r="${r}" fill="${o.lockEdge}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${o.lock}"/><circle cx="${x}" cy="${y}" r="${r - 4}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.500"/>${glyph}`;
+    if (kind === 'cur') {
+      const R = r + 8, C = 2 * Math.PI * R;
+      return `<circle class="halo" cx="${x}" cy="${y}" r="${R + 8}" fill="#fff"/><circle cx="${x}" cy="${y + 5}" r="${R + 3}" fill="#12392b" opacity=".2"/><circle cx="${x}" cy="${y}" r="${R + 3}" fill="#fff"/>
+        <circle cx="${x}" cy="${y}" r="${R - 1}" fill="none" stroke="#dfe7e2" stroke-width="5"/><circle cx="${x}" cy="${y}" r="${R - 1}" fill="none" stroke="${o.accent}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C * .4} ${C}" transform="rotate(-90 ${x} ${y})"/>
+        <circle cx="${x}" cy="${y}" r="${r - 1}" fill="url(#${id}-cur)"/>${glyph}`;
+    }
+    const pill = stars ? `<rect x="${x - 27}" y="${y + r - 3}" width="54" height="20" rx="10" fill="#fff" filter="url(#${id}-soft)"/>${[0, 1, 2].map(k => star(x - 15 + k * 15, y + r + 7.500, 5.200, k < stars ? '#eda71c' : '#d9ddd8')).join('')}` : '';
+    return `<circle cx="${x}" cy="${y + 8}" r="${r}" fill="#12392b" opacity=".18"/><circle cx="${x}" cy="${y + 5}" r="${r}" fill="#b97a10"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}-gold)"/><circle cx="${x}" cy="${y}" r="${r - 4.500}" fill="none" stroke="#fff3c9" stroke-width="1.800" opacity=".9"/>${glyph}${pill}`;
+  }).join('');
+  const el = document.getElementById(id);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>
+      <linearGradient id="${id}-sky" x2="0" y2="1"><stop stop-color="${o.sky[0]}"/><stop offset=".45" stop-color="${o.sky[1]}"/></linearGradient>
+      <linearGradient id="${id}-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe08a"/><stop offset=".5" stop-color="#f2b32e"/><stop offset="1" stop-color="#d98f14"/></linearGradient>
+      <linearGradient id="${id}-cur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${o.cur[0]}"/><stop offset="1" stop-color="${o.cur[1]}"/></linearGradient>
+      <filter id="${id}-paper" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="0" dy="-4" stdDeviation="6" flood-color="${o.shade}" flood-opacity=".28"/></filter>
+      <filter id="${id}-soft" x="-30%" y="-60%" width="160%" height="260%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="${o.shade}" flood-opacity=".3"/></filter></defs>
+    <rect width="${W}" height="${H}" fill="url(#${id}-sky)"/>${o.far || ''}
+    ${o.layers.map(([y, amp, ph, c], i) => layer(id, y, amp, ph, c) + ((o.deco || {})[i] || '')).join('')}
+    <path d="${road}" fill="none" stroke="${o.shade}" stroke-opacity=".22" stroke-width="26" stroke-linecap="round" transform="translate(0,5)"/>
+    <path d="${road}" fill="none" stroke="${o.road[0]}" stroke-width="24" stroke-linecap="round"/><path d="${road}" fill="none" stroke="${o.road[1]}" stroke-width="2.500" stroke-linecap="round" stroke-dasharray="1 11"/>
+    ${nodes}${o.front || ''}</svg>
+    <div class="head"><div class="t"><strong>${o.title}</strong><span>${o.count}</span></div><div class="seg">${Array.from({ length: 10 }, (_, i) => `<i class="${i < o.done ? 'on' : ''}"></i>`).join('')}</div></div>
+    <div class="sheet"><div><strong>${o.sheet[0]}</strong><small>${o.sheet[1]}</small></div><button>${o.sheet[2]}</button></div>`;
+  if (!o.cat) return;
+  const cat = document.createElement('div');
+  cat.className = 'cat';
+  cat.style.cssText = `left:${o.cat[0]}px;top:${o.cat[1]}px;width:${o.cat[2]}px;height:${o.cat[2]}px`;
+  const art = drawAvatar('cat', {}, o.cat[2]);
+  if (typeof art === 'string') cat.innerHTML = art; else cat.append(art);
+  el.append(cat);
+}
+
+const cloud = (x, y, s, op = .9) => `<g transform="translate(${x},${y}) scale(${s})" fill="#fff" opacity="${op}"><rect x="-34" y="-8" width="68" height="18" rx="9"/><circle cx="-10" cy="-8" r="13"/><circle cx="10" cy="-6" r="10"/></g>`;
+
+build('forest', {
+  title: '초록 숲', count: '5 / 10칸', done: 5, accent: '#2f8f63', cur: ['#4fc08a', '#237a52'], shade: '#0f3d2c',
+  sky: ['#f6e7c8', '#dcebd0'], road: ['#f8ecd2', '#d3b98a'], lock: '#8fb3a0', lockEdge: '#6f9583',
+  far: `<circle cx="262" cy="128" r="30" fill="#fff6dd"/>${cloud(80, 128, .8)}`,
+  layers: [[176, 16, .4, '#bfdcbc'], [246, 18, 2.2, '#a2cda6'], [330, 18, 4.1, '#84bb8f'], [424, 18, .9, '#67a87a'], [520, 16, 3.2, '#4c9267'], [612, 14, 5.2, '#357b55']],
+  deco: {
+    0: roundTree(40, 190, .55, '#8fc096', '#7db087') + roundTree(62, 194, .42, '#8fc096', '#7db087') + roundTree(300, 184, .5, '#8fc096', '#7db087'),
+    1: roundTree(28, 284, .8, '#6fae80', '#5e9d71') + roundTree(314, 262, .7, '#6fae80', '#5e9d71') + roundTree(292, 270, .5, '#79b688', '#68a678'),
+    2: roundTree(312, 372, .95, '#4f9a6b', '#40885b') + roundTree(286, 380, .65, '#5ba676', '#4c9567'),
+    3: roundTree(30, 478, 1.1, '#3c8459', '#2f734b') + roundTree(62, 486, .75, '#478f63', '#397e54'),
+    4: roundTree(316, 560, 1.2, '#2d7049', '#225f3d'),
+  },
+  nodes: [[86, 566, 'done', 'apple', 3], [186, 516, 'done', 'carrot', 3], [246, 440, 'done', 'cup', 2], [166, 384, 'done', 'paw', 3], [92, 314, 'done', 'leaf', 2], [182, 250, 'cur', 'people'], [262, 190, 'lock', 'lock'], [176, 144, 'lock', 'lock']],
+  cat: [226, 226, 78], sheet: ['가족', '단어 10개 중 4개 배웠어요', '이어하기'],
+});
+
+const boat = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-22,0 H22 L14,13 H-14z" fill="#b5523f"/><path d="M-22,0 H22 L20,4 H-20z" fill="#d3705a"/><rect x="-1.500" y="-40" width="3" height="40" fill="#7c5b43"/><path d="M3,-38 Q26,-20 22,-5 H3z" fill="#fff"/><path d="M-3,-30 Q-18,-16 -16,-5 H-3z" fill="#f3e3c4"/></g>`;
+const lighthouse = `<g transform="translate(290,236)"><ellipse cy="2" rx="40" ry="12" fill="#e9d6a8"/><ellipse cy="-2" rx="29" ry="8" fill="#8fc09a"/><path d="M-9,-4 L-6,-58 H6 L9,-4z" fill="#fff"/><path d="M-8,-20 L-7.200,-34 H7.200 L8,-20z" fill="#d3705a"/><rect x="-8" y="-70" width="16" height="12" rx="2" fill="#ffd875"/><path d="M-10,-70 L0,-80 L10,-70z" fill="#b5523f"/></g>`;
+build('sea', {
+  title: '잔잔한 바다', count: '0 / 10칸', done: 0, accent: '#1f7fa6', cur: ['#54b7d8', '#1c7196'], shade: '#0c3f58',
+  sky: ['#fde3cf', '#d7eef2'], road: ['#fbf1da', '#d9bd86'], lock: '#7fb2c4', lockEdge: '#5f95a9',
+  far: `<circle cx="84" cy="140" r="28" fill="#fff1dc"/>${cloud(226, 132, .8)}${cloud(300, 156, .5, .7)}`,
+  layers: [[190, 7, .4, '#b4dfe6'], [246, 8, 2.2, '#93cfdc'], [318, 9, 4.1, '#70bcd0'], [400, 9, .9, '#4fa5c0'], [492, 9, 3.2, '#358cab'], [588, 9, 5.2, '#237493']],
+  deco: { 0: lighthouse, 2: boat(50, 372, .9), 4: boat(302, 556, 1.05) },
+  nodes: [[92, 556, 'lock', 'lock'], [196, 504, 'lock', 'lock'], [250, 424, 'lock', 'lock'], [160, 364, 'lock', 'lock'], [92, 290, 'lock', 'lock'], [176, 232, 'lock', 'lock']],
+  sheet: ['바다로 가는 길', '숲 5칸이 더 남았어요', '숲으로'],
+});
+
+const stars = [[40, 120], [92, 150], [140, 112], [206, 140], [306, 190], [26, 190], [120, 190], [318, 116]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.600 : 2.400}" fill="#fff" opacity="${i % 2 ? .7 : 1}"/>`).join('');
+build('night', {
+  title: '별밤 설산', count: '9 / 10칸', done: 9, accent: '#5b56b8', cur: ['#8f8ae6', '#4d47a6'], shade: '#12143a',
+  sky: ['#22265c', '#5a5a9e'], road: ['#f3f1ff', '#b5b0de'], lock: '#8f8fc4', lockEdge: '#6d6da6',
+  far: `${stars}<path d="M262,114 a26,26 0 1 0 24,36 a21,21 0 1 1 -24,-36z" fill="#fff3cf"/>
+    <path d="M-10,320 L60,196 L108,262 L176,168 L250,268 L296,214 L350,300 V420 H-10z" fill="#7a7bbb"/><path d="M60,196 L82,226 L68,222 L58,234 L44,224z M176,168 L206,208 L188,202 L176,216 L160,204 L148,208z M296,214 L314,236 L298,234 L284,240 L280,234z" fill="#fff"/>`,
+  layers: [[300, 12, .6, '#9a9bd2'], [372, 14, 2.4, '#b3b5e0'], [452, 14, 4.4, '#cacceb'], [540, 14, 1.1, '#dfe1f5'], [624, 12, 3.4, '#f0f1fb']],
+  deco: {
+    0: pine(304, 330, .6, '#4b4f93', '#3f4383', 1) + pine(322, 334, .45, '#565aa0', '#4a4e92', 1),
+    1: pine(312, 416, .95, '#454a8c', '#393e7c', 1) + pine(288, 420, .65, '#5458a0', '#474b91', 1),
+    2: pine(30, 512, 1.15, '#3f4485', '#333875', 1),
+    3: pine(312, 590, 1.3, '#3a3f7e', '#2e336e', 1) + pine(278, 594, .85, '#484d90', '#3b4080', 1),
+  },
+  nodes: [[92, 566, 'done', 'cup', 3], [190, 520, 'done', 'leaf', 3], [244, 444, 'done', 'paw', 3], [160, 386, 'done', 'people', 2], [118, 318, 'cur', 'apple'], [186, 256, 'goal', 'trophy']],
+  cat: [5, 284, 66], sheet: ['초5 마지막 칸', '끝내면 트로피를 받아요', '도전하기'],
+});
+</script>
+</body>
+</html>

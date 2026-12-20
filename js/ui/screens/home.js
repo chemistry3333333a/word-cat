@@ -5,6 +5,7 @@ import { drawAvatar } from '../avatar-svg.js';
 import { dayProgress, currentStreak } from '../../core/goals.js';
 import { levelFromXp, activeEvents, openChest } from '../../core/rewards.js';
 import { GROUPS } from '../../core/games.js';
+import { buildMap } from '../../core/map.js';
 import { sfx } from '../sfx.js';
 import { backupDue } from '../../core/stats.js';
 
@@ -23,6 +24,16 @@ function bubbleText(state, today, prog, ev) {
 }
 
 const GOAL_ICON = { '새 단어': '🌱', '복습': '🔁', '시간': '⏱', '판 수': '🎮' };
+
+function mapButton(state) {
+  const { nodes, current } = buildMap(state, app.basicIndex);
+  if (!nodes.length) return null;
+  const done = nodes.filter(n => n.status === 'done').length;
+  return h('button', { class: 'map-btn', onclick: () => go('#map') },
+    h('span', { html: '<svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M8 28c0-6 18-4 18-11S11 13 11 7" stroke-dasharray="1 5"/><circle cx="8" cy="28" r="3" fill="#fff"/><path d="M11 8V2l7 2.500L11 7" fill="#ffd35c" stroke="#ffd35c" stroke-linejoin="round"/></svg>' }),
+    h('span', {}, h('b', {}, '단어 지도'), h('small', {}, current < 0 ? '모든 칸을 끝냈어!' : `지금 ${nodes[current].no}번 칸`)),
+    h('span', { class: 'map-btn-n' }, `${done} / ${nodes.length}`));
+}
 
 export function homeScreen(el) {
   const { state } = app;
@@ -56,6 +67,7 @@ export function homeScreen(el) {
         h('div', { class: 'bar' }, h('i', { style: { width: `${p.target ? Math.min(100, (p.done / p.target) * 100) : 100}%` } }))))),
     banners,
     h('button', { class: 'btn btn-primary btn-big start-btn', onclick: () => go('#play/quick') }, '▶ 바로 시작'),
+    mapButton(state),
     h('div', { class: 'grid2' }, GROUPS.map(g => h('button', { class: `btn group-btn g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'e' }, g.emoji), g.name))),
     h('button', { class: 'btn', onclick: () => go('#games') }, '🎮 모든 게임 보기')));
 }
