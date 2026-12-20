@@ -161,7 +161,7 @@ export function makeBuildGame({ id, listen = false, preplace = false, decoys = 0
           rec.answer(w.key, ok);
           if (!ok) answerRow.after(h('div', { class: 'ls-text lb-correct' }, `정답: ${w.ex}`));
           ctx.say(w.ex);
-          await feedback(ctx, ok, w.ex, { ms: ok ? 1800 : 4500 });
+          await feedback(ctx, ok, w.ex, { ms: ok ? 1800 : 4500, cat: !ok && w.tip ? `냥이 힌트: ${w.tip}` : '' });
           if (!alive) return;
           i += 1;
           show();

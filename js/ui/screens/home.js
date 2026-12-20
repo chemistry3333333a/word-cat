@@ -9,7 +9,8 @@ import { buildVerbMap, VERB_GAMES } from '../../core/verb-map.js';
 import { nodeLabel } from '../../core/map-topics.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
-import { partyOverlay, chestArtBig, avatarOf } from '../cheers.js';
+import { partyOverlay, chestArtBig, avatarOf, medalArt } from '../cheers.js';
+import { catGreeting, birthdayPartyDue } from '../../core/cat-talk.js';
 import { currentScene, scenePage } from '../scene.js';
 import { SCENES, iconSvg, gameIconSvg, chestSvg, bossSvg, FLAME, GROUP_ICON } from '../map-art.js';
 import { backupDue } from '../../core/stats.js';
@@ -20,6 +21,8 @@ export function availableStars(state) {
 }
 
 function bubbleText(state, today, prog, ev) {
+  const hi = catGreeting(state, today);
+  if (hi) return hi;
   if (ev.chestReady) return '보물상자가 도착했어! 눌러 봐 🎁';
   if (ev.bossOpen && !ev.bossBeaten) return '주말 보스가 나타났어! 🐲';
   if (prog.met) return '오늘 목표 끝! 최고야! 🎉';
@@ -87,6 +90,12 @@ export function homeScreen(el) {
     partyOverlay({ art: chestArtBig(), title: `별 ${r.stars}개를 얻었어!`, text: '별을 모아 꾸미기 아이템을 사 봐', onClose: () => go('#home') });
   });
   if (ev.bossOpen && !ev.bossBeaten) note(bossSvg(), '주말 오답 보스전이 열렸어!', () => go('#play/I'));
+  // 생일이면 한 해에 한 번 축하 화면
+  if (birthdayPartyDue(state, today)) {
+    state.stats.birthdayParty = today.slice(0, 4);
+    app.save();
+    setTimeout(() => { if (el.isConnected) { sfx.play('win'); partyOverlay({ art: medalArt({ icon: 'star' }), title: `생일 축하해${state.profile.name ? ', ' + state.profile.name : ''}! 🎂`, text: '냥이가 오늘 하루 제일 크게 응원할게냥!' }); } }, 400);
+  }
   if (ev.doubleXp) note(`<span class="home-medal">${iconSvg('bolt')}</span>`, '오늘은 경험치 2배!');
 
   el.append(scenePage(scene, 1000,
@@ -112,5 +121,16 @@ export function homeScreen(el) {
     h('div', { class: 'home-panel home-games' },
       h('div', { class: 'home-grid' }, GROUPS.map(g => h('button', { class: `home-group g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'home-medal', html: iconSvg(GROUP_ICON[g.id]) }), g.name))),
       h('button', { class: 'home-all', onclick: () => go('#games') }, '모든 게임 보기'))));
-  return clearFx;
+  // 켜 둔 채 자정이 지나면 새 날짜로 다시 그린다(오늘의 목표·연속 출석·주말 보스)
+  const stopDayWatch = watchDayChange(today, () => go('#home', { replace: true }));
+  return () => { stopDayWatch(); clearFx(); };
+}
+
+// 날짜가 바뀌었는지 1분마다, 그리고 화면으로 돌아올 때 확인한다. 반환: 정리 함수
+export function watchDayChange(today, onChange, now = () => app.today()) {
+  const check = () => { if (document.visibilityState !== 'hidden' && now() !== today) onChange(); };
+  const id = setInterval(check, 60000);
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('focus', check);
+  return () => { clearInterval(id); document.removeEventListener('visibilitychange', check); window.removeEventListener('focus', check); };
 }

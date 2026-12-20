@@ -8,7 +8,8 @@ import { ICONS, chestSvg } from './map-art.js';
 // 게임에 넘길 sfx. 효과음 이름에 맞춰 화면 효과도 함께 낸다 → 게임 코드는 그대로 둔다
 export function cheeringSfx(sfx, holder, { fast, avatar }) {
   const streak = createStreak(fast);
-  let tap = null, lastHit = -1;
+  let tap = null, lastHit = -1, feverHits = 0;
+  const badge = h('div', { class: 'fever-badge', role: 'status' }, '🔥 피버! 점수 2배');
   holder.addEventListener('pointerup', e => { tap = { x: e.clientX, y: e.clientY, at: performance.now() }; }, true);
   const spot = () => (tap && performance.now() - tap.at < 1200 ? [tap.x, tap.y] : [innerWidth / 2, innerHeight * .42]);
 
@@ -20,8 +21,11 @@ export function cheeringSfx(sfx, holder, { fast, avatar }) {
     const [x, y] = spot();
     burst(x, y, r.milestone ? { count: 34, power: 1.5 } : {});
     holder.querySelector('.play-cat svg')?.animate([{ transform: 'none' }, { transform: 'translateY(-26px) scale(.97, 1.05)' }, { transform: 'scale(1.06, .92)' }, { transform: 'none' }], { duration: calm() ? 0 : 480, easing: 'ease-out' });
-    holder.classList.toggle('hot', r.streak >= 5);
-    if (r.milestone) praise(holder, r.streak, avatar());
+    holder.classList.toggle('hot', r.fever);
+    if (r.fever) { feverHits += 1; if (!badge.isConnected) holder.append(badge); }
+    // 피버가 시작되면 냥이가 알려 준다(빠른 게임은 배지만)
+    if (r.feverStart && !fast) praise(holder, r.streak, avatar(), '피버 타임이다냥! 🔥');
+    else if (r.milestone) praise(holder, r.streak, avatar());
     return r.milestone;
   }
   return {
@@ -29,16 +33,17 @@ export function cheeringSfx(sfx, holder, { fast, avatar }) {
     play(name) {
       if (!holder.isConnected) return;
       if (name === 'ok' || name === 'combo') { if (hit()) name = 'combo'; }
-      else if (name === 'bad') { streak.miss(); holder.classList.remove('hot'); }
+      else if (name === 'bad') { streak.miss(); holder.classList.remove('hot'); badge.remove(); }
       else if (name === 'win') party('cannons');
       sfx.play(name);
     },
+    feverHits: () => feverHits,
   };
 }
 
-function praise(holder, n, art) {
+function praise(holder, n, art, extra = '') {
   holder.querySelector('.streak-pop')?.remove();
-  const el = h('div', { class: 'streak-pop', role: 'status' }, art, h('b', {}, `${n}번 연속 정답!`));
+  const el = h('div', { class: 'streak-pop', role: 'status' }, art, h('b', {}, `${n}번 연속 정답!`, extra ? h('small', {}, extra) : null));
   el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
   holder.append(el);
 }

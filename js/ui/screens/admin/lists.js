@@ -2,7 +2,7 @@ import { app } from '../../../app.js';
 import { h, toast, confirmDialog } from '../../dom.js';
 import { go } from '../../router.js';
 import { header, seg, toggle } from './common.js';
-import { listWords, parsePaste, addWordsToList, wordKey, STAGES, STAGE_NAMES } from '../../../core/words.js';
+import { listWords, parsePaste, addWordsToList, editWord, wordKey, STAGES, STAGE_NAMES } from '../../../core/words.js';
 
 const count = id => listWords(app.state, id, app.basicIndex).length;
 
@@ -61,6 +61,31 @@ export function listScreen(el, query) {
   const nameInput = h('input', { class: 'input', value: list.name, maxlength: '20' });
   const editable = !isBasic;
 
+  // 단어 고치기: 철자, 뜻, 예문(선택)
+  function openEdit(w) {
+    const f = {
+      en: h('input', { class: 'input', value: w.en, placeholder: '영어' }),
+      ko: h('input', { class: 'input', value: w.ko.join(', '), placeholder: '뜻 (쉼표로 여러 개)' }),
+      ex: h('input', { class: 'input', value: w.ex || '', placeholder: '예문 (없어도 돼요)' }),
+      exKo: h('input', { class: 'input', value: w.exKo || '', placeholder: '예문 뜻 (없어도 돼요)' }),
+    };
+    const close = () => back.remove();
+    const save = () => {
+      const r = editWord(app.state, list.id, w.key, { en: f.en.value, ko: f.ko.value.split(/[,;/]/), ex: f.ex.value, exKo: f.exKo.value }, app.basicIndex);
+      if (!r.ok) return toast(r.reason);
+      app.save(); close();
+      toast(r.merged ? '같은 단어가 있어서 뜻을 합쳤어요' : '고쳤어요');
+      rerender();
+    };
+    const back = h('div', { class: 'modal-back', onclick: e => { if (e.target === back) close(); } },
+      h('div', { class: 'modal col', role: 'dialog', 'aria-label': '단어 고치기' },
+        h('b', {}, '단어 고치기'), f.en, f.ko, f.ex, f.exKo,
+        h('div', { class: 'muted' }, '철자를 고쳐도 학습 기록은 그대로 이어져요.'),
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: close }, '취소'), h('button', { class: 'btn btn-primary', onclick: save }, '저장'))));
+    document.body.append(back);
+    f.ko.focus();
+  }
+
   el.append(h('div', { class: 'screen' },
     header(list.name, '#admin/lists'),
     h('div', { class: 'card col' },
@@ -94,6 +119,7 @@ export function listScreen(el, query) {
     h('div', { class: 'section-title' }, `단어 ${words.length}개`),
     h('div', { class: 'card' }, words.length ? words.slice(0, isBasic ? 300 : 2000).map(w => h('div', { class: 'list-row' },
       h('b', {}, w.en), h('span', { class: 'muted grow' }, w.ko.join(', ')),
+      editable ? h('button', { class: 'btn-ghost', 'aria-label': '고치기', onclick: () => openEdit(w) }, '✏️') : null,
       editable ? h('button', {
         class: 'btn-ghost', 'aria-label': '삭제', onclick: () => {
           list.keys = list.keys.filter(k => k !== w.key);

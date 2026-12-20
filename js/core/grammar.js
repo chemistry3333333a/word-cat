@@ -116,8 +116,27 @@ export function makeGrammar({ name, label, topics, wrong, decoys: decoyWords }) 
     .map(t => ({ ...t, label, rate: t.right / (t.right + t.wrong) }))
     .sort((a, b) => a.rate - b.rate || b.wrong - a.wrong);
 
+  // 틀렸을 때 냥이가 하는 말: 고른 말(뜻)이 어느 뜻인지 짚어 준다. 모르면 그 뜻의 설명으로
+  function mixUp(q, picked) {
+    const m = byId.get(q.fn);
+    const p = String(picked).toLowerCase();
+    if (q.type === 'meaning') {
+      const other = topics.find(t => t.meaning === picked);
+      return other && other.items.some(([, , a]) => a === q.answer)
+        ? `‘${q.word}’가 ‘${other.meaning}’일 때도 있지만, 여기선 ‘${m.meaning}’이다냥!`
+        : `여기 ‘${q.word}’는 ‘${m.meaning}’이다냥!`;
+    }
+    // 고른 말이 여러 뜻에 나오면: 이 뜻과 가까운 뜻 → 그 말이 가장 많이 나오는 뜻
+    const uses = t => (t.id === m.id || m.alike.some(a => a.toLowerCase() === p) ? 0 : t.items.filter(([, , a]) => a.toLowerCase() === p).length);
+    const near = new Set([...(m.close || []), ...topics.filter(t => (t.close || []).includes(m.id)).map(t => t.id)]);
+    const other = topics.filter(t => uses(t) > 0).sort((a, b) => near.has(b.id) - near.has(a.id) || uses(b) - uses(a))[0];
+    return other ? `‘${q.right}’ = ${m.meaning}, ‘${picked}’ = ${other.meaning}. 헷갈리지 마냥!` : `냥이 힌트: ${m.tip}`;
+  }
+
   return {
-    name, label, topics, ITEMS, record, pick, fillOptions, meaningOptions, questions, decoys, buildWords, seen, mastery, weak,
+    name, label, topics, ITEMS, record, pick, fillOptions, meaningOptions, questions, decoys, buildWords, seen, mastery, weak, mixUp,
+    // 보스전: 배우기 카드 없이 여러 뜻을 섞어서
+    bossRound: (state, n, rng) => questions(pick(state, n, rng), rng),
     quizRound: (state, n, rng) => withIntro(state, questions(pick(state, n, rng), rng)),
     buildRound: (state, n, rng) => withIntro(state, buildWords(pick(state, n, rng), rng)),
   };

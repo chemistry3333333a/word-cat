@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { MODAL } from '../js/core/modal.js';
 import { WH_SET, PREP_SET, GRAMMAR_GAMES } from '../js/core/grammar-sets.js';
 import { buildRound, GAMES, recordApart } from '../js/core/games.js';
-import { buildLevelRound } from '../js/core/game-map.js';
+import { buildGameMap } from '../js/core/game-map.js';
 import { sentenceTokens, seededRng } from '../js/core/choices.js';
 import { createState } from '../js/core/store.js';
 
@@ -89,8 +89,6 @@ test('grammar games: a quiz round mixes fill and meaning questions over differen
     assert.equal(new Set(r.words.map(q => q.fn)).size, r.words.length, id);
     if (kind === 'quiz') assert.ok(r.words.every(q => q.options.includes(q.right)), id);
     else assert.ok(r.words.every(w => w.decoys.length === 2 && w.exKo), id);
-    const lv = buildLevelRound(id, 2, s, new Map(), '2026-12-20', seededRng(1));
-    assert.ok(lv.words.every(w => w.fn && (kind === 'quiz' ? w.options : w.decoys)), `${id} on the game map`);
   }
   const types = new Set();
   for (let i = 0; i < 20; i++) PREP_SET.questions(PREP_SET.ITEMS.slice(0, 8), seededRng(i)).forEach(q => types.add(q.type));
@@ -164,4 +162,43 @@ test('weak grammar lists missed meanings across topics, lowest right rate first'
   const w = weakGrammar(s);
   assert.deepEqual(w.map(t => [t.label, t.id]), [['의문사', 'howmuch'], ['전치사', 'attime']]);
   assert.equal(w[1].rate, 0.5);
+});
+
+test('grammar games live on the grammar map, not the game map', () => {
+  const keys = buildGameMap(createState('2026-12-20')).zones[0].levels.map(l => l.key);
+  for (const id of Object.keys(GRAMMAR_GAMES)) assert.ok(!keys.includes(id), id);
+  assert.equal(keys.length, 23);
+});
+
+test('grammar bosses: ten mixed questions with no learn cards, wins counted apart, never picked at random', async () => {
+  const { GRAMMAR_BOSSES, recordGrammarBoss, grammarBossWins, BOSS_QUESTIONS } = await import('../js/core/grammar-sets.js');
+  const { buildRound, pickGame, gameAvailability } = await import('../js/core/games.js');
+  for (const id of Object.keys(GRAMMAR_BOSSES)) {
+    const s = createState('2026-12-20');
+    const r = buildRound(id, s, new Map(), '2026-12-20', seededRng(3));
+    assert.equal(r.words.length, BOSS_QUESTIONS);
+    assert.equal(new Set(r.words.map(q => q.fn)).size, BOSS_QUESTIONS, `${id} one sentence per meaning`);
+    assert.ok(r.words.every(q => q.options.includes(q.right) && !q.intro), id);
+    assert.equal(grammarBossWins(s, id), 0);
+    recordGrammarBoss(s, id); recordGrammarBoss(s, id);
+    assert.equal(grammarBossWins(s, id), 2);
+  }
+  const av = gameAvailability(createState('2026-12-20'), new Map(), '2026-12-20');
+  for (let k = 0; k < 40; k++) assert.ok(!['XB', 'WB', 'PB'].includes(pickGame({ mode: 'random' }, av, seededRng(k))));
+});
+
+test('the cat names the meaning of the wrong pick', () => {
+  const sure = MODAL.ITEMS.find(x => x.fn === 'sure');
+  const line = MODAL.mixUp({ ...sure, type: 'fill', right: sure.answer }, 'might');
+  assert.match(line, /might’ = ~일지도 모른다/);
+  assert.match(line, /냥/);
+  // 모르는 말을 고르면 그 뜻의 설명
+  assert.equal(MODAL.mixUp({ ...sure, type: 'fill', right: sure.answer }, 'xyz'), `냥이 힌트: ${MODAL.topics.find(t => t.id === 'sure').tip}`);
+  const duty = MODAL.ITEMS.find(x => x.fn === 'duty' && x.answer === 'must');
+  assert.match(MODAL.mixUp({ ...duty, type: 'meaning', word: 'must' }, '~임에 틀림없다 (강한 추측)'), /일 때도 있지만, 여기선 ‘~해야 한다/);
+});
+
+test('the cat explains a word by its most common meaning', () => {
+  const it = MODAL.ITEMS.find(x => x.fn === 'forbid');
+  assert.match(MODAL.mixUp({ ...it, type: 'fill', right: it.answer }, 'will'), /‘will’ = ~할 것이다/);
 });

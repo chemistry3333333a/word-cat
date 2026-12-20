@@ -50,6 +50,10 @@ export function settingsScreen(el) {
     h('div', { class: 'card col' },
       h('b', {}, '아이 이름'),
       (() => { const i = h('input', { class: 'input', value: app.state.profile.name, maxlength: '12' }); i.addEventListener('change', () => { app.state.profile.name = i.value.trim(); app.save(); toast('저장했어요'); }); return i; })()),
+    h('div', { class: 'card col' },
+      h('b', {}, '아이 생일'),
+      h('div', { class: 'muted' }, '생일에 냥이가 축하해 줘요. 비워 두면 축하하지 않아요.'),
+      birthdayPicker()),
     h('button', { class: 'btn', onclick: () => go('#admin/pin') }, '🔒 비밀번호 바꾸기'),
     h('button', {
       class: 'btn btn-danger', onclick: async () => {
@@ -61,4 +65,20 @@ export function settingsScreen(el) {
         go('#home');
       },
     }, '전체 초기화')));
+}
+
+// 생일: 월·일 고르기 → profile.birthday = 'MM-DD' (둘 다 골라야 저장)
+function birthdayPicker() {
+  const [m0, d0] = (app.state.profile.birthday || '-').split('-');
+  const opt = (n, cur, unit) => h('option', { value: String(n).padStart(2, '0'), selected: String(n).padStart(2, '0') === cur }, `${n}${unit}`);
+  const month = h('select', { class: 'input', 'aria-label': '생일 월' }, h('option', { value: '' }, '월'), Array.from({ length: 12 }, (_, i) => opt(i + 1, m0, '월')));
+  const day = h('select', { class: 'input', 'aria-label': '생일 일' }, h('option', { value: '' }, '일'), Array.from({ length: 31 }, (_, i) => opt(i + 1, d0, '일')));
+  const save = () => {
+    const v = month.value && day.value ? `${month.value}-${day.value}` : null;
+    if (v === (app.state.profile.birthday || null) || (!v && (month.value || day.value))) return;
+    app.state.profile.birthday = v;
+    app.save(); toast(v ? '생일을 저장했어요' : '생일을 지웠어요');
+  };
+  month.addEventListener('change', save); day.addEventListener('change', save);
+  return h('div', { class: 'row' }, month, day);
 }

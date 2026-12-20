@@ -53,3 +53,56 @@ test('allStudiedWords excludes new', () => {
   s.progress.apple = { status: 'learning' }; s.progress.river = { status: 'new' }; s.progress.brave = { status: 'known' };
   assert.deepEqual(allStudiedWords(s, idx).map(w => w.key).sort(), ['apple', 'brave']);
 });
+
+test('editWord fixes meaning and example in place, keeping the key and progress', async () => {
+  const { editWord } = await import('../js/core/words.js');
+  const s = createState('2026-12-20');
+  s.lists.t = { id: 't', name: 't', skipLearn: false, keys: [] };
+  addWordsToList(s, 't', [{ en: 'brave', ko: ['용감한'] }], new Map());
+  s.progress.brave = { status: 'learning', right: 2 };
+  const r = editWord(s, 't', 'brave', { en: 'Brave', ko: ['용감한', ' 씩씩한 ', ''], ex: 'He is brave.', exKo: '그는 용감해.' });
+  assert.deepEqual([r.ok, r.key], [true, 'brave']);
+  assert.deepEqual(s.customWords.brave.ko, ['용감한', '씩씩한']);
+  assert.equal(s.customWords.brave.en, 'Brave');
+  assert.equal(s.customWords.brave.ex, 'He is brave.');
+  assert.equal(s.progress.brave.right, 2);
+  assert.equal(editWord(s, 't', 'brave', { en: 'brave', ko: [] }).ok, false);
+  assert.equal(editWord(s, 't', 'nope', { en: 'x', ko: ['y'] }).ok, false);
+});
+
+test('editWord with a new spelling moves the word and its progress, or merges into an existing one', async () => {
+  const { editWord } = await import('../js/core/words.js');
+  const s = createState('2026-12-20');
+  s.lists.t = { id: 't', name: 't', skipLearn: false, keys: [] };
+  addWordsToList(s, 't', [{ en: 'recieve', ko: ['받다'] }, { en: 'river', ko: ['강'] }], new Map());
+  s.progress.recieve = { status: 'learning', right: 3 };
+  const r = editWord(s, 't', 'recieve', { en: 'receive', ko: ['받다'] });
+  assert.deepEqual([r.ok, r.key, r.merged], [true, 'receive', false]);
+  assert.deepEqual(s.lists.t.keys, ['receive', 'river']);
+  assert.equal(s.progress.receive.right, 3);
+  assert.equal(s.progress.recieve, undefined);
+  assert.equal(s.customWords.recieve, undefined);
+  // 이미 있는 단어로 고치면 뜻을 합치고 한 번만 남긴다
+  const m = editWord(s, 't', 'receive', { en: 'river', ko: ['하천'] });
+  assert.equal(m.merged, true);
+  assert.deepEqual(s.lists.t.keys, ['river']);
+  assert.deepEqual(s.customWords.river.ko, ['강', '하천']);
+});
+
+test('editWord keeps the old word when another list still uses it, and never moves basic progress', async () => {
+  const { editWord } = await import('../js/core/words.js');
+  const s = createState('2026-12-20');
+  s.lists.a = { id: 'a', name: 'a', keys: [] }; s.lists.b = { id: 'b', name: 'b', keys: [] };
+  addWordsToList(s, 'a', [{ en: 'colour', ko: ['색'] }], new Map());
+  addWordsToList(s, 'b', [{ en: 'colour', ko: ['색'] }], new Map());
+  s.progress.colour = { status: 'learning', right: 1 };
+  editWord(s, 'a', 'colour', { en: 'color', ko: ['색'] });
+  assert.deepEqual([s.lists.a.keys, s.lists.b.keys], [['color'], ['colour']]);
+  assert.ok(s.customWords.colour && s.progress.colour);
+  const idx = new Map([['apple', { key: 'apple', en: 'apple', ko: ['사과'], ex: 'An apple.', stage: 'e5' }]]);
+  s.lists.fav.keys = ['apple'];
+  s.progress.apple = { status: 'learning', right: 5 };
+  editWord(s, 'fav', 'apple', { en: 'apples', ko: ['사과들'] }, idx);
+  assert.equal(s.progress.apple.right, 5);
+  assert.equal(s.customWords.apples.ex, 'An apple.');
+});

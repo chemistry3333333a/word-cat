@@ -22,7 +22,8 @@ test('every zone holds every game once, starts with cards and ends with the boss
   const s = make(); clearZone(s, 0); clearZone(s, 1); clearZone(s, 2);
   for (const z of buildGameMap(s).zones) {
     const ids = z.levels.map(l => l.key);
-    assert.deepEqual([...ids].sort(), Object.keys(GAMES).sort());
+    const grammar = ['X', 'Y', 'QW', 'BW', 'QP', 'BP', 'XB', 'WB', 'PB']; // 문법 게임은 문법 지도에서
+    assert.deepEqual([...ids].sort(), Object.keys(GAMES).filter(id => !grammar.includes(id)).sort());
     assert.equal(ids[0], 'E'); assert.equal(ids.at(-1), 'I');
     assert.equal(z.slots.filter(x => x.type === 'chest').length, 2);
     for (let i = 1; i < ids.length; i++) assert.notEqual(GAMES[ids[i]].group, GAMES[ids[i - 1]].group, ids.join(''));
@@ -42,7 +43,7 @@ test('passing a level opens the next; beating the boss opens a new zone without 
   assert.equal(m.current, m.zones[0].levels[1]);
   for (let z = 0; z < 7; z++) clearZone(s, z);
   m = buildGameMap(s);
-  assert.deepEqual([m.zone, m.current.key, m.zones.length, m.cleared], [7, 'E', 9, 7 * 29]);
+  assert.deepEqual([m.zone, m.current.key, m.zones.length, m.cleared], [7, 'E', 9, 7 * 23]);
 });
 test('later zones need two stars, and the boss has to be beaten', () => {
   const s = make();

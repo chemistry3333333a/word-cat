@@ -56,3 +56,13 @@ test('auto speak: on by default, kept on migrate of old state', () => {
   assert.equal(migrate({ version: 1, settings: { pin: '1' } }).settings.autoSpeak, true);
   assert.equal(migrate({ version: 1, settings: { autoSpeak: false } }).settings.autoSpeak, false);
 });
+
+test('saveState reports a full or blocked storage instead of throwing', () => {
+  const full = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } };
+  assert.equal(saveState(createState(T), full), false);
+  assert.equal(saveState(createState(T), null), false);
+  const mem = memStorage();
+  assert.equal(saveState(createState(T), mem), true);
+  const blocked = { getItem: () => { throw new Error('SecurityError'); } };
+  assert.equal(loadState(blocked, T).stats.xp, 0);
+});

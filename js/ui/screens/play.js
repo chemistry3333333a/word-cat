@@ -2,6 +2,7 @@ import { app } from '../../app.js';
 import { h, toast, confirmDialog } from '../dom.js';
 import { go } from '../router.js';
 import { GAMES, gameAvailability, buildRound, pickGame, quickStartGame, recordApart } from '../../core/games.js';
+import { recordGrammarBoss } from '../../core/grammar-sets.js';
 import { buildMap, pickNodeGame, buildNodeRound } from '../../core/map.js';
 import { findStop, pickStopGame, buildStopRound, finishStop } from '../../core/map-stops.js';
 import { buildGameMap, findLevel, levelReady, buildLevelRound, finishLevel, needStars } from '../../core/game-map.js';
@@ -40,7 +41,8 @@ export function playScreen(el, params, query = {}) {
   const stop = routeId === 'stop' ? findStop(map, query.k) : null;
   // 게임 지도: #play/level?z=단계&g=게임
   const level = routeId === 'level' ? findLevel(buildGameMap(app.state), Number(query.z), query.g) : null;
-  const back = fromMap ? '#map' : routeId === 'level' ? '#gamemap' : '#home';
+  // 문법 지도에서 시작한 판(?from=grammar)은 문법 지도로 돌아간다
+  const back = fromMap ? '#map' : routeId === 'level' ? '#gamemap' : query.from === 'grammar' ? '#grammar' : '#home';
   const gameId = routeId === 'level'
     ? (level && level.status !== 'lock' && levelReady(level.key, app.state, app.basicIndex, app.today(), { hasVoice: hasEnglishVoice(), hasMic: canListen() }).ok ? level.key : null)
     : routeId === 'stop' ? pickStopGame(stop, app.state, { hasVoice: hasEnglishVoice() }) : fromMap ? pickNodeGame(node, app.state, query.m, { hasVoice: hasEnglishVoice() }) : resolveGame(routeId);
@@ -61,12 +63,14 @@ export function playScreen(el, params, query = {}) {
   const zone = map?.zones.find(z => (stop ? z.stops.includes(stop) : z.nodes.includes(node)));
   const scene = level ? stageScene(level.zone) : zone ? zone.no % SCENES.length : currentScene().scene;
   const mapBoss = level?.boss || stop?.type === 'boss';
+  if (GAMES[gameId].group === 'gboss') round.bossScene = scene;
   if (mapBoss) round.bossScene = scene;
   const holder = h('div', { class: `screen play g-${GAMES[gameId].group}${loose ? ' loose' : ''}` });
   el.append(sceneBackdrop(scene), holder);
 
   const ctx = {
     speak, stopSpeaking, hasVoice: hasEnglishVoice(), rng: Math.random,
+    avatar: () => avatarOf(app.state, 40),
     sfx: cheeringSfx(sfx, holder, { fast: GAMES[gameId].group === 'speed', avatar: () => avatarOf(app.state, 64) }),
     // 자동 읽기: 영어가 화면에 나오거나 맞혔을 때 (관리자 설정에서 끌 수 있음)
     say(text, opts) { if (app.state.settings.autoSpeak !== false) speak(text, opts); },
@@ -84,11 +88,13 @@ export function playScreen(el, params, query = {}) {
     if (stop || level) result.bossWin = false;
     // 상황 말하기·조동사는 단어장 기록과 따로
     if (GAMES[gameId].apart) { result.apart = true; recordApart(app.state, gameId, result.answers); }
+    if (result.gbossWin) recordGrammarBoss(app.state, gameId);
+    result.feverHits = ctx.sfx.feverHits();
     const outcome = applyRound(app.state, result, today, app.basicIndex);
     const firstClear = stop ? finishStop(app.state, stop, { stars: outcome.stars, win }) : false;
     const passed = level ? { ...finishLevel(app.state, level.zone, level.key, { stars: outcome.stars, win }), zone: level.zone, boss: level.boss, need: needStars(level.zone), replay: level.status === 'done' } : null;
     app.save();
-    app.lastResult = { result, outcome, gameId, words: round.words, scene, back: back === '#home' ? null : back, passed, zoneClear: firstClear && stop.type === 'boss', mapBossWin: (stop?.type === 'boss' || !!level) && win };
+    app.lastResult = { result, outcome, gameId, words: round.words, scene, back: back === '#home' ? null : back, passed, zoneClear: firstClear && stop.type === 'boss', mapBossWin: ((stop?.type === 'boss' || !!level) && win) || !!result.gbossWin };
     if (back === '#home') app.lastPlay = routeId;
     go('#result', { replace: true });
   };

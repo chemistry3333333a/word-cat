@@ -116,6 +116,8 @@ h3 { font-size: 17px; }
 .feedback.ok { background: var(--green-l); color: var(--green-d); }
 .feedback.bad { background: var(--red-l); color: var(--red-d); }
 .feedback small { display: block; font-size: 15px; font-weight: 700; margin-top: 2px; }
+.feedback .fb-cat { display: flex; align-items: center; gap: 8px; margin: 8px auto 0; max-width: 440px; padding: 6px 12px 6px 6px; border-radius: 16px; background: rgba(255,255,255,.75); color: var(--ink, #333); font-size: 14px; font-weight: 700; text-align: left; }
+.feedback .fb-cat svg { flex: none; width: 40px; height: 40px; }
 .feedback small.fb-skip { font-size: 13px; font-weight: 600; opacity: .7; margin-top: 6px; }
 .big-emoji { font-size: 96px; text-align: center; line-height: 1.1; }
 .timer { font-size: 28px; font-weight: 900; text-align: center; color: var(--red); }
@@ -215,6 +217,7 @@ textarea.input { min-height: 140px; resize: vertical; }
 .g-speed { --g: #ff9600; --g-d: #e07c00; --g-l: #fff1dc; }
 .g-spell { --g: #ff6fa8; --g-d: #e04f8a; --g-l: #ffe8f1; }
 .g-event { --g: #e5484d; --g-d: #c2363b; --g-l: #ffe5e6; }
+.g-gboss { --g: #7a4fd1; --g-d: #5b3fa8; --g-l: #efe7ff; }
 
 html, body {
   background-color: var(--bg);

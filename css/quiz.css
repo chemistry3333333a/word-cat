@@ -134,3 +134,6 @@
 .lc-ex { margin-top: 4px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .8); font-size: 17px; font-weight: 700; }
 .lc-ex b { color: var(--blue-d); }
 .lc-go { width: 100%; }
+/* 문법 보스전 하트 */
+.gb-hearts { display: flex; gap: 4px; font-size: 22px; line-height: 1; }
+.gb-hearts span:not(.on) { opacity: .5; }

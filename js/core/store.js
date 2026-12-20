@@ -51,7 +51,10 @@ export function migrate(raw) {
   return merged;
 }
 
-export function loadState(storage = globalThis.localStorage, today = todayKey()) {
+// 일부 브라우저(시크릿 모드 등)는 localStorage에 손대기만 해도 오류를 낸다. 그래도 앱은 새 상태로 열린다
+const browserStorage = () => { try { return globalThis.localStorage; } catch { return null; } };
+
+export function loadState(storage = browserStorage(), today = todayKey()) {
   try {
     const text = storage?.getItem(STORAGE_KEY);
     if (!text) return createState(today);
@@ -63,8 +66,15 @@ export function loadState(storage = globalThis.localStorage, today = todayKey())
   }
 }
 
-export function saveState(state, storage = globalThis.localStorage) {
-  storage?.setItem(STORAGE_KEY, JSON.stringify(state));
+// 저장 공간이 가득 찼거나 막혀 있으면 false (앱은 멈추지 않고 계속된다)
+export function saveState(state, storage = browserStorage()) {
+  try {
+    if (!storage) return false;
+    storage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function serializeBackup(state) {

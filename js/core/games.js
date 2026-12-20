@@ -3,7 +3,7 @@ import { pickNewWords, pickReviewWords, reviewCandidates, remainingNewCap } from
 import { activeEvents } from './rewards.js';
 import { blankSentence, shuffle, sentenceTokens } from './choices.js';
 import { pickSituations, recordTalk } from './talk.js';
-import { GRAMMAR_GAMES } from './grammar-sets.js';
+import { GRAMMAR_GAMES, GRAMMAR_BOSSES, BOSS_QUESTIONS } from './grammar-sets.js';
 import { lookupWord } from './words.js';
 
 const g = (id, name, group, emoji, extra = {}) => ({ id, name, group, emoji, needs: [], minWords: 4, roundSize: 8, timeLimit: null, ...extra });
@@ -38,6 +38,10 @@ export const GAMES = {
   V: g('V', '조건 말하기', 'speak', '🎙️', { needs: ['build'], roundSize: 6, mic: true }),
   W: g('W', '상황 말하기', 'speak', '🙋', { roundSize: 6, mic: true, apart: true }),
   I: g('I', '오답 보스전', 'event', '🐲', { roundSize: 12, timeLimit: 90 }),
+  // 문법 보스전(문법 지도에서만): 묶음의 뜻을 섞은 10문제를 하트 3개로
+  XB: g('XB', '조동사 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
+  WB: g('WB', '의문사 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
+  PB: g('PB', '전치사 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
 };
 
 export const GROUPS = [
@@ -110,6 +114,7 @@ export function gameAvailability(state, basicIndex, today, { hasVoice = true, ha
 const APART = {
   W: { pick: pickSituations, record: recordTalk },
   ...Object.fromEntries(Object.entries(GRAMMAR_GAMES).map(([id, { set, kind }]) => [id, { pick: kind === 'quiz' ? set.quizRound : set.buildRound, record: set.record }])),
+  ...Object.fromEntries(Object.entries(GRAMMAR_BOSSES).map(([id, set]) => [id, { pick: set.bossRound, record: set.record }])),
 };
 export const recordApart = (state, gameId, answers) => APART[gameId]?.record(state, answers);
 
@@ -131,7 +136,7 @@ export function buildRound(gameId, state, basicIndex, today, rng = Math.random) 
 // 전체 랜덤에서는 말하기를 뺀다(밖에서 갑자기 말하게 되지 않게)
 export function pickGame({ mode = 'random', group } = {}, availability, rng = Math.random) {
   const ids = Object.values(GAMES)
-    .filter(x => x.group !== 'event' && availability[x.id]?.ok && !availability[x.id].bonus && (mode === 'group' ? x.group === group : x.group !== 'speak'))
+    .filter(x => x.group !== 'event' && x.group !== 'gboss' && availability[x.id]?.ok && !availability[x.id].bonus && (mode === 'group' ? x.group === group : x.group !== 'speak'))
     .map(x => x.id);
   return ids.length ? ids[Math.floor(rng() * ids.length)] : null;
 }

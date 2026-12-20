@@ -58,3 +58,11 @@
 .wrong-item.long b { flex: 1 1 0; min-width: 0; }
 .wrong-item.long .grow { flex-basis: 100%; }
 .result-acts { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
+
+/* 피버 타임: 이어서 5번 맞히면 화면 가장자리가 불타듯 반짝이고 점수 2배 */
+.play.hot::after { content: ''; position: fixed; inset: 0; z-index: 4; pointer-events: none; box-shadow: inset 0 0 0 4px rgba(240,114,44,.55), inset 0 0 38px rgba(242,179,46,.55); animation: fx-fever 1.1s ease-in-out infinite alternate; }
+@keyframes fx-fever { from { opacity: .55; } to { opacity: 1; } }
+.fever-badge { position: fixed; right: 12px; top: max(108px, calc(env(safe-area-inset-top) + 100px)); z-index: 24; padding: 4px 12px; border-radius: 20px; background: linear-gradient(90deg, #f2b32e, #f0722c); color: #fff; font-weight: 900; font-size: 13px; box-shadow: 0 3px 10px rgba(240,114,44,.45); pointer-events: none; animation: fx-badge .9s ease-in-out infinite alternate; }
+@keyframes fx-badge { to { transform: scale(1.08); } }
+.streak-pop b small { display: block; font-size: 13px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .play.hot::after, .fever-badge { animation: none; } }

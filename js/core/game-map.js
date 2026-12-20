@@ -5,7 +5,8 @@ import { shuffle } from './choices.js';
 import { grantMapChest } from './map-stops.js';
 
 // 같은 종류가 이어지지 않는 순서. 단계마다 시작점을 옮겨 새롭게 느껴지게 한다
-const ORDER = ['A', 'B', 'C', 'O', 'H', 'D', 'T', 'R', 'L', 'J', 'F', 'U', 'P', 'N', 'G', 'V', 'M', 'Q', 'S', 'W', 'X', 'Y', 'QW', 'BP', 'QP', 'BW'];
+const ORDER = ['A', 'B', 'C', 'O', 'H', 'D', 'T', 'R', 'L', 'J', 'F', 'U', 'P', 'N', 'G', 'V', 'M', 'Q', 'S', 'W'];
+// 문법 게임(조동사·의문사·전치사)은 게임 지도 대신 문법 지도에서 한다
 const CHEST_AFTER = [6, 13];
 const GROWING = ['quiz', 'spell', 'listen', 'build']; // 단계가 오르면 문제 수가 느는 종류
 const FIXED_SIZE = ['M']; // 글자판 크기가 정해져 있다

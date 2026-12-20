@@ -42,5 +42,6 @@ export function adminScreen(el, params, query) {
 
 // 관리자 메뉴 밖으로 나가면 다시 잠금
 function relock() {
+  document.querySelectorAll('.modal-back').forEach(x => x.remove()); // 화면을 떠나면 열려 있던 창도 닫는다
   setTimeout(() => { if (!location.hash.startsWith('#admin')) unlocked = false; }, 0);
 }

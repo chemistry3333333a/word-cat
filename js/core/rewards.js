@@ -29,8 +29,11 @@ export function starsFor(result) {
   return acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
 }
 
+// 피버 타임에 맞힌 문제는 한 번 더 센다(맞힌 수보다 많을 수는 없다)
+export const feverBonus = result => Math.min(result.feverHits || 0, scored(result).filter(a => a.correct).length);
+
 export function xpFor(result, today) {
-  const base = scored(result).filter(a => a.correct).length * 2 + 10;
+  const base = (scored(result).filter(a => a.correct).length + feverBonus(result)) * 2 + 10;
   return dayOfWeek(today) === DOUBLE_XP_DAY ? base * 2 : base;
 }
 
@@ -68,7 +71,8 @@ export function applyRound(state, result, today, basicIndex = null) {
   const goal = markGoalIfMet(state, today, basicIndex);
   const levelUp = levelFromXp(state.stats.xp).level > before;
   result.newBest = newBest;
-  return { stars, xp, levelUp, goal, newBest };
+  const feverXp = feverBonus(result) * 2 * (dayOfWeek(today) === DOUBLE_XP_DAY ? 2 : 1);
+  return { stars, xp, levelUp, goal, newBest, feverXp };
 }
 
 export function activeEvents(state, today) {

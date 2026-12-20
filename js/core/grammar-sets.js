@@ -14,12 +14,27 @@ export const GRAMMAR_GAMES = {
   QP: { set: PREP_SET, kind: 'quiz' }, BP: { set: PREP_SET, kind: 'build' },
 };
 
+// 문법 보스전: 묶음마다 10문제, 하트 3개
+export const GRAMMAR_BOSSES = { XB: MODAL, WB: WH_SET, PB: PREP_SET };
+export const BOSS_QUESTIONS = 10, BOSS_HEARTS = 3;
+
 // 문법 지도에 나오는 순서와 각 묶음의 게임
 export const GRAMMAR_SETS = [
-  { set: MODAL, quiz: 'X', build: 'Y' },
-  { set: WH_SET, quiz: 'QW', build: 'BW' },
-  { set: PREP_SET, quiz: 'QP', build: 'BP' },
+  { set: MODAL, quiz: 'X', build: 'Y', boss: 'XB' },
+  { set: WH_SET, quiz: 'QW', build: 'BW', boss: 'WB' },
+  { set: PREP_SET, quiz: 'QP', build: 'BP', boss: 'PB' },
 ];
+
+// 보스를 이긴 횟수: stats.grammarBoss[게임 id]
+export function recordGrammarBoss(state, gameId) {
+  const all = (state.stats.grammarBoss ||= {});
+  all[gameId] = (all[gameId] || 0) + 1;
+}
+export const grammarBossWins = (state, gameId) => state.stats.grammarBoss?.[gameId] || 0;
+
+// 틀린 답에 맞춘 냥이 한마디(문법 퀴즈·보스전)
+const SET_OF = { X: MODAL, QW: WH_SET, QP: PREP_SET, ...GRAMMAR_BOSSES };
+export const grammarMixUp = (gameId, q, picked) => SET_OF[gameId]?.mixUp(q, picked) || '';
 
 // 부모님 기록: 세 묶음을 통틀어 가장 많이 틀리는 뜻
 export const weakGrammar = (state, n = 5) => GRAMMAR_SETS.flatMap(g => g.set.weak(state)).sort((a, b) => a.rate - b.rate || b.wrong - a.wrong).slice(0, n);

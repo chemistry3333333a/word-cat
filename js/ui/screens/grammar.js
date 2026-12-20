@@ -2,7 +2,7 @@
 import { app } from '../../app.js';
 import { h } from '../dom.js';
 import { go } from '../router.js';
-import { GRAMMAR_SETS } from '../../core/grammar-sets.js';
+import { GRAMMAR_SETS, grammarBossWins, BOSS_QUESTIONS, BOSS_HEARTS } from '../../core/grammar-sets.js';
 import { hasEnglishVoice, speak, stopSpeaking } from '../tts.js';
 import { avatarOf } from '../cheers.js';
 import { currentScene, scenePage } from '../scene.js';
@@ -41,8 +41,8 @@ export function grammarScreen(el) {
           h('b', {}, x.ex), h('span', { class: 'muted' }, x.exKo)))),
         voice ? h('small', { class: 'muted' }, '문장을 누르면 읽어 줘') : null,
         h('div', { class: 'gm-acts' },
-          h('button', { class: 'btn', onclick: () => { close(); go(`#play/${set.build}`); } }, '문장 만들기'),
-          h('button', { class: 'btn btn-primary', onclick: () => { close(); go(`#play/${set.quiz}`); } }, '퀴즈 풀기'))));
+          h('button', { class: 'btn', onclick: () => { close(); go(`#play/${set.build}?from=grammar`); } }, '문장 만들기'),
+          h('button', { class: 'btn btn-primary', onclick: () => { close(); go(`#play/${set.quiz}?from=grammar`); } }, '퀴즈 풀기'))));
     document.body.append(back);
   }
 
@@ -56,8 +56,18 @@ export function grammarScreen(el) {
         h('span', { class: 'gm-text grow' }, h('b', {}, t.words.join(' / ')), h('small', {}, t.meaning)),
         t.tried ? starRow(t.stars) : h('span', { class: 'gm-new' }, 'NEW')))),
       h('div', { class: 'gm-acts' },
-        h('button', { class: 'btn', onclick: () => go(`#play/${g.build}`) }, '문장 만들기'),
-        h('button', { class: 'btn btn-primary', onclick: () => go(`#play/${g.quiz}`) }, '퀴즈 풀기')));
+        h('button', { class: 'btn', onclick: () => go(`#play/${g.build}?from=grammar`) }, '문장 만들기'),
+        h('button', { class: 'btn btn-primary', onclick: () => go(`#play/${g.quiz}?from=grammar`) }, '퀴즈 풀기')),
+      bossButton(g));
+  };
+
+  // 묶음 보스: 뜻을 섞은 10문제, 하트 3개. 이긴 횟수만큼 왕관
+  const bossButton = g => {
+    const wins = grammarBossWins(app.state, g.boss);
+    return h('button', { class: 'gm-boss', onclick: () => go(`#play/${g.boss}?from=grammar`) },
+      h('span', { class: 'gm-boss-ic' }, wins ? '👑' : '🐲'),
+      h('span', { class: 'grow' }, h('b', {}, `${g.set.label} 보스전`), h('small', {}, `여러 뜻을 섞은 ${BOSS_QUESTIONS}문제 · 하트 ${BOSS_HEARTS}개`)),
+      h('small', { class: 'gm-boss-win' }, wins ? `${wins}번 이김` : '도전!'));
   };
 
   el.append(scenePage(scene, 2600,

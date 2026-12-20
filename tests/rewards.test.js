@@ -76,3 +76,12 @@ test('boss win records week and gives chest', () => {
   assert.deepEqual(s.stats.bossWins, ['2026-12-14']); assert.equal(s.stats.chests.length, 1);
   assert.equal(activeEvents(s, '2026-12-20').bossBeaten, true);
 });
+
+test('fever answers count twice for XP, never more than the right answers', async () => {
+  const { xpFor, feverBonus } = await import('../js/core/rewards.js');
+  const answers = Array.from({ length: 8 }, (_, i) => ({ key: 'w' + i, correct: i !== 0, kind: 'answer' }));
+  const plain = xpFor({ gameId: 'A', answers }, '2026-12-21');
+  assert.equal(plain, 7 * 2 + 10);
+  assert.equal(xpFor({ gameId: 'A', answers, feverHits: 3 }, '2026-12-21'), plain + 6);
+  assert.equal(feverBonus({ gameId: 'A', answers, feverHits: 99 }), 7);
+});
