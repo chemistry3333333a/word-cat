@@ -2,6 +2,7 @@
 import { listWords, STAGE_NAMES } from './words.js';
 import { GAMES, eligibleWords } from './games.js';
 import { shuffle } from './choices.js';
+import { buildStops, zoneSlots } from './map-stops.js';
 
 export const NODE_WORDS = 10;
 export const ZONE_NODES = 10;
@@ -38,16 +39,20 @@ export function buildMap(state, basicIndex) {
       const id = nodes.length;
       if (!done && current < 0) current = id;
       const node = {
-        id, no: i + 1, words: ws, total: ws.length, learned, goal: i === groups.length - 1,
+        id, no: i + 1, words: ws, total: ws.length, learned,
         mastered: ws.filter(w => mastered(state.progress[w.key])).length,
         status: done ? 'done' : id === current ? 'cur' : 'lock', stars: done ? starsOf(ws, state) : 0,
       };
       nodes.push(node);
       return node;
     });
-    chunk(secNodes, ZONE_NODES).forEach((ns, i) => zones.push({
-      section: sec.title, index: i, nodes: ns, done: ns.filter(n => n.status === 'done').length,
-    }));
+    chunk(secNodes, ZONE_NODES).forEach((ns, i, all) => {
+      const stops = buildStops(state, ns, { keyBase: sec.stage ? `${listId}:${sec.stage}` : listId, zoneIndex: i, isLast: i === all.length - 1 });
+      zones.push({
+        section: sec.title, index: i, nodes: ns, stops, slots: zoneSlots(ns, stops), done: ns.filter(n => n.status === 'done').length,
+        cleared: stops.some(s => s.type === 'boss' && s.status === 'done'),
+      });
+    });
   }
   return { zones, nodes, current };
 }

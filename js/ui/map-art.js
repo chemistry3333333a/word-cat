@@ -1,5 +1,5 @@
 // 단어 지도 그림: 종이를 겹친 듯한 풍경 5종 + 길 + 메달 칸. 모두 정적 SVG 문자열(사용자 입력은 들어가지 않는다)
-export const W = 340, H = 920;
+export const W = 340, MIN_H = 920;
 
 export const ICONS = {
   apple: '<path d="M12 8c-2-2-7-1.5-7 4 0 4.500 3 8.500 5 8.500 1 0 1.200-.6 2-.6s1 .6 2 .6c2 0 5-4 5-8.500 0-5.500-5-6-7-4z"/><path d="M12 7c0-2.500 1.500-4.500 4-4.500 0 2.500-1.500 4.500-4 4.500z"/>',
@@ -24,16 +24,21 @@ export const ICONS = {
   chat: '<path d="M5 4h14a2.500 2.500 0 0 1 2.500 2.500v7A2.500 2.500 0 0 1 19 16h-7l-5 4.500V16H5a2.500 2.500 0 0 1-2.500-2.500v-7A2.500 2.500 0 0 1 5 4z"/>',
   star: '<path d="m12 2.800 2.800 6 6.500.8-4.800 4.500 1.200 6.500L12 17.400l-5.700 3.200 1.200-6.500L2.700 9.600l6.500-.8z"/>',
   pin: '<path d="M12 2.500a7 7 0 0 1 7 7c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 7-7zm0 4.300a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400z" fill-rule="evenodd"/>',
+  ear: '<path d="M4 13v-1a8 8 0 0 1 16 0v1" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/><rect x="2.800" y="12.500" width="5" height="8" rx="2.400"/><rect x="16.200" y="12.500" width="5" height="8" rx="2.400"/>',
+  blocks: '<rect x="2.500" y="13" width="9" height="7" rx="1.800"/><rect x="12.800" y="13" width="8.700" height="7" rx="1.800"/><rect x="7.500" y="4.500" width="9" height="7" rx="1.800"/>',
+  pencil: '<path d="M15.500 3.500 20.500 8.500 9 20l-6 1 1-6z"/><path d="m13 6 5 5" stroke="#000" stroke-opacity=".22" stroke-width="1.800"/>',
   lock: '<rect x="5.500" y="10.500" width="13" height="10" rx="2.800"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500" fill="none" stroke="#fff" stroke-width="2.200"/>',
   trophy: '<path d="M7 3.500h10V9a5 5 0 0 1-10 0z"/><path d="M7 5H4c0 3.500 1 5 3.500 5.500M17 5h3c0 3.500-1 5-3.500 5.500" fill="none" stroke="#fff" stroke-width="1.800"/><path d="M11 13.500h2V17h3v3.500H8V17h3z"/>',
 };
 
 // 칸 위치(아래 → 위). 양끝은 고양이가 설 자리를 남긴다
 const XS = [106, 172, 236, 172];
-export const nodePos = i => [XS[i % 4], 752 - i * 62];
+const GAP = 62, BOTTOM = 168;
+export const sceneHeight = count => Math.max(MIN_H, BOTTOM + (count - 1) * GAP + 200);
+export const nodePos = (i, H) => [XS[i % 4], H - BOTTOM - i * GAP];
 export const CAT = 64;
-export function catPos(i) {
-  const [x, y] = nodePos(i);
+export function catPos(i, H) {
+  const [x, y] = nodePos(i, H);
   if (x === 106) return [0, y - 34];
   if (x === 236) return [W - CAT - 0, y - 34];
   return i % 4 === 1 ? [x + 45, y - 22] : [x - 45 - CAT, y - 22];
@@ -77,7 +82,7 @@ export const SCENES = [
     deco: spread(() => pine).filter((_, i) => i > 2) },
 ];
 
-function layer(y, amp, phase, color) {
+function layer(y, amp, phase, color, H) {
   let d = `M-10,${H + 10} L-10,${y}`;
   for (let x = -10; x <= W + 10; x += 10) d += ` L${x},${(y + Math.sin(x / 62 + phase) * amp + Math.sin(x / 27 + phase * 2) * amp * .18).toFixed(1)}`;
   return `<path d="${d} L${W + 10},${H + 10}z" fill="${color}" filter="url(#mp-paper)"/>`;
@@ -85,11 +90,11 @@ function layer(y, amp, phase, color) {
 
 const starShape = (x, y, r, fill) => `<path fill="${fill}" stroke="${fill}" stroke-width="1.500" stroke-linejoin="round" d="${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; return `${i ? 'L' : 'M'}${(x + Math.cos(a) * q).toFixed(1)},${(y + Math.sin(a) * q).toFixed(1)}`; }).join('')}z"/>`;
 
-// n = { id, status, stars, ratio, icon, goal }. 읽어 줄 이름(aria-label)은 화면 쪽에서 붙인다
-function medal(n, i, sc) {
-  const [x, y] = nodePos(i), cur = n.status === 'cur', lock = n.status === 'lock';
+// n = { id, status, stars, ratio, icon }. 읽어 줄 이름(aria-label)은 화면 쪽에서 붙인다
+function medal(n, i, sc, H) {
+  const [x, y] = nodePos(i, H), cur = n.status === 'cur', lock = n.status === 'lock';
   const r = cur ? 31 : 26, k = r / 17 * .72;
-  const icon = n.goal ? 'trophy' : lock ? 'lock' : n.icon;
+  const icon = lock ? 'lock' : n.icon;
   const glyph = `<g transform="translate(${x - 12 * k},${y - 12 * k}) scale(${k})" fill="#fff">${ICONS[icon]}</g>`;
   let body;
   if (lock) body = `<circle cx="${x}" cy="${y + 4}" r="${r}" fill="${sc.lock[1]}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${sc.lock[0]}"/><circle cx="${x}" cy="${y}" r="${r - 4}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.500"/>${glyph}`;
@@ -98,18 +103,59 @@ function medal(n, i, sc) {
     body = `<circle class="mp-halo" cx="${x}" cy="${y}" r="${R + 7}" fill="#fff"/><circle cx="${x}" cy="${y + 5}" r="${R + 3}" fill="${sc.shade}" opacity=".22"/><circle cx="${x}" cy="${y}" r="${R + 3}" fill="#fff"/>
       <circle cx="${x}" cy="${y}" r="${R - 1}" fill="none" stroke="#dfe5e6" stroke-width="5"/>${n.ratio ? `<circle cx="${x}" cy="${y}" r="${R - 1}" fill="none" stroke="${sc.accent}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * n.ratio).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/>` : ''}
       <circle cx="${x}" cy="${y}" r="${r - 1}" fill="url(#mp-cur)"/>${glyph}`;
-  } else body = `<circle cx="${x}" cy="${y + 8}" r="${r}" fill="${sc.shade}" opacity=".2"/><circle cx="${x}" cy="${y + 5}" r="${r}" fill="#b97a10"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#mp-gold)"/><circle cx="${x}" cy="${y}" r="${r - 4.500}" fill="none" stroke="#fff3c9" stroke-width="1.800" opacity=".9"/>${glyph}
-      <rect x="${x - 27}" y="${y + r - 3}" width="54" height="20" rx="10" fill="#fff" filter="url(#mp-soft)"/>${[0, 1, 2].map(j => starShape(x - 15 + j * 15, y + r + 7.500, 5.200, j < n.stars ? '#eda71c' : '#d5d9d6')).join('')}`;
+  } else body = `<circle cx="${x}" cy="${y + 8}" r="${r}" fill="${sc.shade}" opacity=".2"/><circle cx="${x}" cy="${y + 5}" r="${r}" fill="#b97a10"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#mp-gold)"/><circle cx="${x}" cy="${y}" r="${r - 4.500}" fill="none" stroke="#fff3c9" stroke-width="1.800" opacity=".9"/>${glyph}${pill(x, y + r - 3, n.stars)}`;
   return `<g class="mp-node" data-node="${n.id}" role="button" tabindex="0"><circle class="mp-focus" cx="${x}" cy="${y}" r="${r + 12}" fill="transparent"/>${body}</g>`;
 }
 
-export function zoneSvg(sceneIndex, nodes) {
+const pill = (x, y, stars) => `<rect x="${x - 27}" y="${y}" width="54" height="20" rx="10" fill="#fff" filter="url(#mp-soft)"/>${[0, 1, 2].map(j => starShape(x - 15 + j * 15, y + 10.500, 5.200, j < stars ? '#eda71c' : '#d5d9d6')).join('')}`;
+
+// 보물상자(가운데 0,0). 잠김은 색을 죽이고, 열면 뚜껑이 올라간다
+function chestArt(status) {
+  const [wood, dark, trim] = status === 'lock' ? ['#a9a59c', '#8b877f', '#c9c6bf'] : ['#b5683a', '#8f4d27', '#f4bd3c'];
+  const lid = status === 'done'
+    ? `<path d="M-24,-10 L-21,-27 Q0,-36 21,-27 L24,-10z" fill="${dark}"/><path d="M-24,-8 H24 V-2 H-24z" fill="#5d3018"/><circle cx="-9" cy="-9" r="5" fill="#ffe08a"/><circle cx="2" cy="-11" r="6" fill="#f7c948"/><circle cx="12" cy="-8" r="5" fill="#ffe08a"/>`
+    : `<path d="M-25,-3 V-9 Q-25,-24 -10,-24 H10 Q25,-24 25,-9 V-3z" fill="${wood}"/><path d="M-14,-23.500 H-8 V-3 H-14z M8,-23.500 H14 V-3 H8z" fill="${trim}"/>`;
+  return `<ellipse cy="23" rx="28" ry="5" fill="#12303a" opacity=".25"/>${lid}<rect x="-25" y="-3" width="50" height="25" rx="4" fill="${wood}"/><path d="M-25,-3 H25 V2 H-25z" fill="${dark}"/><path d="M-14,-3 H-8 V22 H-14z M8,-3 H14 V22 H8z" fill="${trim}"/><rect x="-6" y="-5" width="12" height="13" rx="3" fill="${trim}" stroke="${dark}" stroke-width="1.500"/><circle cy="1" r="2" fill="${dark}"/>`;
+}
+
+// 아기 용 얼굴(가운데 0,0)
+function bossArt(status) {
+  const [body, dark, belly, horn] = status === 'lock' ? ['#9aa39f', '#7b8581', '#b9c0bc', '#d5d9d6'] : ['#58b368', '#3b8d4d', '#c8ebb6', '#ffe08a'];
+  const eyes = status === 'done'
+    ? '<path d="M-14,-5 q4,-5 8,0 M6,-5 q4,-5 8,0" fill="none" stroke="#24302b" stroke-width="2.600" stroke-linecap="round"/>'
+    : '<circle cx="-10" cy="-6" r="5.500" fill="#fff"/><circle cx="10" cy="-6" r="5.500" fill="#fff"/><circle cx="-9" cy="-5" r="3" fill="#24302b"/><circle cx="9" cy="-5" r="3" fill="#24302b"/><path d="M-17,-14 L-5,-11 M17,-14 L5,-11" stroke="#24302b" stroke-width="2.600" stroke-linecap="round"/>';
+  return `<path d="M-13,-20 Q-22,-27 -19,-38 Q-10,-32 -5,-23z M13,-20 Q22,-27 19,-38 Q10,-32 5,-23z" fill="${horn}"/><path d="M-22,-8 L-38,-16 L-33,-4 L-38,4 L-22,6z M22,-8 L38,-16 L33,-4 L38,4 L22,6z" fill="${dark}"/><path d="M0,-27 C18,-27 26,-15 25,0 C24,17 14,25 0,25 C-14,25 -24,17 -25,0 C-26,-15 -18,-27 0,-27z" fill="${body}"/><path d="M-5,-27 L0,-35 L5,-27z" fill="${dark}"/><ellipse cy="11" rx="17" ry="11" fill="${belly}"/><circle cx="-5" cy="6" r="1.800" fill="${dark}"/><circle cx="5" cy="6" r="1.800" fill="${dark}"/><path d="M-9,13 Q0,20 9,13" fill="none" stroke="${dark}" stroke-width="2.200" stroke-linecap="round"/><path d="M4,16 l2,4 2.500,-5z" fill="#fff"/>${eyes}`;
+}
+
+// key에는 불러온 백업의 단어장 id가 들어갈 수 있다
+const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+
+// 특별 칸: 게임 = 네모 카드, 보물상자, 보스. s = { key, type, status, stars, icon, final }
+function stopArt(s, i, sc, H) {
+  const [x, y] = nodePos(i, H), lock = s.status === 'lock', done = s.status === 'done', open = s.status === 'open';
+  let body;
+  if (s.type === 'game') {
+    const [face, edge] = lock ? sc.lock : done ? ['url(#mp-gold)', '#b97a10'] : ['url(#mp-cur)', sc.shade];
+    const k = 1.15, tile = (dy, fill, extra = '') => `<rect x="${x - 24}" y="${y - 24 + dy}" width="48" height="48" rx="15" fill="${fill}" ${extra}/>`;
+    body = `${tile(8, sc.shade, 'opacity=".2"')}${tile(4, edge)}${tile(0, face)}<rect x="${x - 20.500}" y="${y - 20.500}" width="41" height="41" rx="12" fill="none" stroke="#fff" stroke-opacity="${lock ? .3 : .75}" stroke-width="1.800"/><g transform="translate(${x - 12 * k},${y - 12 * k}) scale(${k})" fill="#fff" opacity="${lock ? .65 : 1}">${ICONS[s.icon]}</g>${done ? pill(x, y + 21, s.stars) : ''}`;
+  } else if (s.type === 'chest') body = `<g transform="translate(${x},${y})">${chestArt(s.status)}</g>`;
+  else body = `<circle cx="${x}" cy="${y + 6}" r="37" fill="${sc.shade}" opacity=".28"/><circle cx="${x}" cy="${y}" r="37" fill="${lock ? sc.lock[0] : done ? 'url(#mp-gold)' : '#fff'}"/><circle cx="${x}" cy="${y}" r="32" fill="${lock ? sc.lock[1] : done ? '#fff6dc' : sc.sky[1]}"/><g transform="translate(${x},${y + 2}) scale(.82)">${bossArt(s.status)}</g>${done ? pill(x, y + 30, s.stars) : ''}${s.final ? `<g transform="translate(${x + 14},${y - 46}) scale(1.100)"><circle cx="12" cy="12" r="14" fill="${lock ? sc.lock[1] : '#e09a17'}" stroke="#fff" stroke-width="2"/><g transform="translate(3.500,3.500) scale(.71)" fill="#fff">${ICONS.trophy}</g></g>` : ''}`;
+  return `<g class="mp-node mp-stop${open ? ' is-open' : ''}" data-stop="${esc(s.key)}" role="button" tabindex="0"><circle class="mp-focus" cx="${x}" cy="${y}" r="${s.type === 'boss' ? 46 : 38}" fill="transparent"/><g class="mp-hop">${body}</g></g>`;
+}
+
+const mirrored = deco => deco.filter(d => d[0] > 0 && d[0] < 5).map(([l, body]) => [l, body, true]);
+
+export function zoneSvg(sceneIndex, slots) {
+  const H = sceneHeight(slots.length);
   const sc = SCENES[sceneIndex % SCENES.length];
-  const pts = nodes.map((_, i) => nodePos(i));
-  let road = `M40,${H + 20} Q50,820 ${pts[0]}`;
+  const pts = slots.map((_, i) => nodePos(i, H));
+  let road = `M40,${H + 20} Q50,${H - 100} ${pts[0]}`;
   for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = (y0 + y1) / 2; road += ` C${x0},${m} ${x1},${m} ${x1},${y1}`; }
-  const base = sc.base || 216, step = (800 - base) / 6;
-  const hills = sc.layers.map((c, i) => layer(base + step * i, sc.amp, .4 + i * 1.8, c) + sc.deco.filter(d => d[0] === i).map(d => d[1]).join('')).join('');
+  const base = sc.base || 216, step = (H - 120 - base) / 6, tall = H > MIN_H + 150;
+  // 그림은 기본 높이(920) 기준이라, 길이가 길어지면 겹과 함께 내려 주고 사이를 뒤집은 그림으로 채운다
+  const shift = i => i * (step - (800 - base) / 6);
+  const deco = tall ? [...sc.deco, ...mirrored(sc.deco)] : sc.deco;
+  const hills = sc.layers.map((c, i) => layer(base + step * i, sc.amp, .4 + i * 1.8, c, H) + deco.filter(d => d[0] === i).map(d => `<g transform="${d[2] ? `translate(${W},${shift(i) + 62}) scale(-1,1)` : `translate(0,${shift(i)})`}">${d[1]}</g>`).join('')).join('');
   return `<svg class="mp-svg" viewBox="0 0 ${W} ${H}"><defs>
     <linearGradient id="mp-sky" x2="0" y2="1"><stop stop-color="${sc.sky[0]}"/><stop offset=".35" stop-color="${sc.sky[1]}"/></linearGradient>
     <linearGradient id="mp-gold" x2="1" y2="1"><stop stop-color="#ffe08a"/><stop offset=".5" stop-color="#f2b32e"/><stop offset="1" stop-color="#d98f14"/></linearGradient>
@@ -119,5 +165,5 @@ export function zoneSvg(sceneIndex, nodes) {
     <rect width="${W}" height="${H}" fill="url(#mp-sky)"/>${sc.far}${hills}
     <path d="${road}" fill="none" stroke="${sc.shade}" stroke-opacity=".22" stroke-width="25" stroke-linecap="round" transform="translate(0,5)"/>
     <path d="${road}" fill="none" stroke="${sc.road[0]}" stroke-width="23" stroke-linecap="round"/><path d="${road}" fill="none" stroke="${sc.road[1]}" stroke-width="2.500" stroke-linecap="round" stroke-dasharray="1 11"/>
-    ${nodes.map((n, i) => medal(n, i, sc)).join('')}<g class="mp-cat"></g></svg>`;
+    ${slots.map((n, i) => (n.type ? stopArt(n, i, sc, H) : medal(n, i, sc, H))).join('')}<g class="mp-cat"></g></svg>`;
 }

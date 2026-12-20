@@ -19,7 +19,7 @@ test('map: 10 words per node, 10 nodes per zone, stages never share a node', () 
   assert.equal(m.nodes.length, 15);
   assert.equal(m.nodes[12].words.length, 5);
   assert.equal(m.nodes[13].words[0].key, e6[0]);
-  assert.deepEqual(m.nodes.map(n => n.goal).map((g, i) => g && i).filter(Boolean), [12, 14]);
+  assert.deepEqual(m.zones.map(z => !!z.stops.at(-1).final), [false, true, true]);
 });
 test('map: first unfinished node is current, later ones locked', () => {
   const s = createState(T); set(s, e5.slice(0, 14));

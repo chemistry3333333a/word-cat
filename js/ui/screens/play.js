@@ -3,6 +3,7 @@ import { h, toast, confirmDialog } from '../dom.js';
 import { go } from '../router.js';
 import { GAMES, gameAvailability, buildRound, pickGame, quickStartGame } from '../../core/games.js';
 import { buildMap, pickNodeGame, buildNodeRound } from '../../core/map.js';
+import { findStop, pickStopGame, buildStopRound, finishStop } from '../../core/map-stops.js';
 import { applyRound } from '../../core/rewards.js';
 import { GAME_MODULES } from '../../games/index.js';
 import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
@@ -23,16 +24,21 @@ export function playScreen(el, params, query = {}) {
   let cleanup = null, finished = false;
   const routeId = params.id;
   // 지도에서 온 판: #play/node?n=칸번호&m=learn|skip|review → 그 칸 단어로만 한다
-  const fromMap = routeId === 'node';
-  const node = fromMap ? buildMap(app.state, app.basicIndex).nodes[Number(query.n)] : null;
+  //              #play/stop?k=칸키 → 게임 칸·구역 보스
+  const fromMap = routeId === 'node' || routeId === 'stop';
+  const map = fromMap ? buildMap(app.state, app.basicIndex) : null;
+  const node = routeId === 'node' ? map.nodes[Number(query.n)] : null;
+  const stop = routeId === 'stop' ? findStop(map, query.k) : null;
   const back = fromMap ? '#map' : '#home';
-  const gameId = fromMap ? pickNodeGame(node, app.state, query.m, { hasVoice: hasEnglishVoice() }) : resolveGame(routeId);
+  const gameId = routeId === 'stop' ? pickStopGame(stop, app.state, { hasVoice: hasEnglishVoice() }) : fromMap ? pickNodeGame(node, app.state, query.m, { hasVoice: hasEnglishVoice() }) : resolveGame(routeId);
   if (!gameId || !GAMES[gameId]) {
     toast(routeId === 'quick' ? '지금 할 수 있는 게임이 없어. 단어장을 확인해 줘!' : '지금은 이 게임을 할 수 없어');
     setTimeout(() => go(back, { replace: true }), 0);
     return;
   }
-  const round = fromMap
+  const round = stop
+    ? buildStopRound(gameId, stop, app.state, app.basicIndex, app.today())
+    : fromMap
     ? buildNodeRound(gameId, node, app.state, app.basicIndex, app.today())
     : buildRound(gameId, app.state, app.basicIndex, app.today());
   const holder = h('div', { class: `screen play g-${GAMES[gameId].group}` });
@@ -48,9 +54,13 @@ export function playScreen(el, params, query = {}) {
     if (finished) return;
     finished = true;
     const today = app.today();
+    // 구역 보스는 주말 보스와 별개라 주간 보상에 섞이지 않게 떼어 둔다
+    const win = !!result.bossWin;
+    if (stop) result.bossWin = false;
     const outcome = applyRound(app.state, result, today, app.basicIndex);
+    const firstClear = stop ? finishStop(app.state, stop, { stars: outcome.stars, win }) : false;
     app.save();
-    app.lastResult = { result, outcome, gameId, words: round.words, fromMap };
+    app.lastResult = { result, outcome, gameId, words: round.words, fromMap, zoneClear: firstClear && stop.type === 'boss', mapBossWin: stop?.type === 'boss' && win };
     if (!fromMap) app.lastPlay = routeId;
     go('#result', { replace: true });
   };

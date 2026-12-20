@@ -19,7 +19,7 @@ export function createState(today = todayKey()) {
     customWords: {},
     progress: {},
     days: {},
-    stats: { xp: 0, stars: 0, starsSpent: 0, streak: 0, lastGoalDay: null, best: {}, chests: [], bossWins: [] },
+    stats: { xp: 0, stars: 0, starsSpent: 0, streak: 0, lastGoalDay: null, best: {}, chests: [], bossWins: [], mapStops: {} },
     avatar: { owned: { cat: [], blocky: [] }, equipped: { cat: {}, blocky: {} } },
   };
 }

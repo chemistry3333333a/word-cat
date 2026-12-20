@@ -9,6 +9,9 @@
 .mp-halo { transform-box: fill-box; transform-origin: center; animation: mp-halo 2.6s ease-out infinite; pointer-events: none; }
 .mp-cat { pointer-events: none; filter: drop-shadow(0 4px 3px rgba(20, 40, 35, .3)); }
 .mp-bob { animation: mp-bob 3s ease-in-out infinite; }
+/* 아직 안 한 특별 칸은 살짝 통통 튄다 */
+.mp-stop.is-open .mp-hop { animation: mp-hop 2.4s ease-in-out infinite; }
+@keyframes mp-hop { 0%, 60%, 100% { transform: none; } 72% { transform: translateY(-6px); } 84% { transform: translateY(1px); } }
 @keyframes mp-halo { from { transform: scale(.85); opacity: .6; } to { transform: scale(1.22); opacity: 0; } }
 @keyframes mp-bob { 50% { transform: translateY(-4px); } }
 
@@ -20,6 +23,7 @@
 .map-title-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .map-title strong { font-size: 16px; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .map-count { flex: none; font-size: 13px; font-weight: 600; color: #55625c; font-variant-numeric: tabular-nums; }
+.map-count.clear { color: var(--accent); font-weight: 800; }
 .map-seg { display: flex; gap: 4px; margin-top: 8px; }
 .map-seg i { flex: 1; height: 5px; border-radius: 3px; background: rgba(36, 48, 43, .15); }
 .map-seg i.on { background: var(--accent); }
@@ -27,6 +31,17 @@
 .map-nav { width: 34px; font-size: 26px; color: var(--accent); }
 .map-nav:disabled { opacity: .25; cursor: default; }
 .map-back:active, .map-nav:active:not(:disabled) { background: rgba(36, 48, 43, .08); }
+
+.map-goal {
+  position: absolute; left: 12px; right: 12px; top: calc(max(12px, env(safe-area-inset-top)) + 68px); width: fit-content; max-width: calc(100% - 24px); margin: 0 auto;
+  display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 16px; background: rgba(255, 255, 255, .88); box-shadow: 0 4px 12px rgba(20, 40, 35, .14);
+  font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+}
+.map-goal > span:first-child { display: flex; }
+.map-goal-part { display: flex; align-items: center; gap: 5px; margin-left: 6px; color: #55625c; }
+.map-goal-part i { width: 30px; height: 5px; border-radius: 3px; background: rgba(36, 48, 43, .15); overflow: hidden; }
+.map-goal-part u { display: block; height: 100%; background: var(--accent); }
+.map-goal-met { margin-left: 6px; font-weight: 700; color: var(--accent); }
 
 .map-sheet {
   position: absolute; left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px;
@@ -54,7 +69,7 @@
 .map-btn b { display: block; font-size: 17px; }
 .map-btn small { font-size: 13px; opacity: .92; }
 .map-btn .map-btn-n { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { .mp-halo, .mp-bob { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mp-halo, .mp-bob, .mp-stop.is-open .mp-hop { animation: none; } }
 
 /* 알림이 아래 카드에 가리지 않게 */
 body:has(.map-screen) .toast { bottom: 170px; z-index: 60; }
