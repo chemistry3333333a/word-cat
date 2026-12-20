@@ -9,7 +9,12 @@ import { GAME_MODULES } from '../../games/index.js';
 import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
+import { currentScene, sceneBackdrop } from '../scene.js';
+import { gameIconSvg } from '../map-art.js';
 import { cheeringSfx, avatarOf } from '../cheers.js';
+
+// 카드가 화면을 크게 쓰는 게임은 풍경 위에 바로, 나머지는 흰 종이 위에 놓는다
+const LOOSE = ['E', 'K', 'J', 'D', 'G', 'N', 'B'];
 
 function resolveGame(id) {
   const { state, basicIndex } = app;
@@ -43,8 +48,10 @@ export function playScreen(el, params, query = {}) {
     : fromMap
     ? buildNodeRound(gameId, node, app.state, app.basicIndex, app.today())
     : buildRound(gameId, app.state, app.basicIndex, app.today());
-  const holder = h('div', { class: `screen play g-${GAMES[gameId].group}` });
-  el.append(holder);
+  const loose = LOOSE.includes(gameId);
+  const { scene } = currentScene();
+  const holder = h('div', { class: `screen play g-${GAMES[gameId].group}${loose ? ' loose' : ''}` });
+  el.append(sceneBackdrop(scene), holder);
 
   const ctx = {
     speak, stopSpeaking, hasVoice: hasEnglishVoice(), rng: Math.random,
@@ -70,9 +77,15 @@ export function playScreen(el, params, query = {}) {
 
   GAME_MODULES[gameId]().then(mod => {
     if (finished || !holder.isConnected) return;
-    holder.append(h('div', { class: 'game-title' }, `${GAMES[gameId].emoji} ${GAMES[gameId].name}`));
+    holder.append(h('div', { class: 'game-title' }, h('span', { html: gameIconSvg(gameId) }), GAMES[gameId].name));
     const area = h('div', { class: 'game' });
     holder.append(area);
+    // 남는 자리에서 캐릭터가 응원한다(자리가 없으면 숨는다)
+    if (!loose) {
+      const ground = h('div', { class: 'play-ground', 'aria-hidden': 'true' }, h('div', { class: `play-cat${scene === 1 ? ' sea' : ''}` }, avatarOf(app.state, 96)));
+      holder.append(ground);
+      new ResizeObserver(() => ground.classList.toggle('tight', ground.clientHeight < 186)).observe(ground);
+    }
     cleanup = mod.default.mount(area, round, ctx, done);
   }).catch(err => {
     console.error(err);

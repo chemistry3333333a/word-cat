@@ -36,7 +36,7 @@
   padding: 10px 16px; font-size: 20px; font-weight: 900; color: var(--blue-d); text-align: center; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; will-change: transform;
 }
-.fall-block.hit { background: var(--green-l); border-color: var(--green); color: #2f7d00; box-shadow: 0 4px 0 var(--green-d); }
+.fall-block.hit { background: var(--green-l); border-color: var(--green); color: var(--green-d); box-shadow: 0 4px 0 var(--green-d); }
 .fall-block.miss { background: var(--red-l); border-color: var(--red); color: var(--red-d); box-shadow: 0 4px 0 var(--red-d); }
 .fall-block.over { white-space: normal; border-color: var(--gold); box-shadow: 0 4px 0 var(--gold-d); color: var(--text); }
 .fall-choices .btn { font-size: 18px; padding: 14px 8px; overflow-wrap: anywhere; }

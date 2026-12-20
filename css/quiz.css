@@ -10,7 +10,7 @@
   padding: 16px; font-size: 20px; font-weight: 700; line-height: 1.6; text-align: center; word-break: break-word;
 }
 .qz-blank { display: inline-block; min-width: 64px; border-bottom: 3px solid var(--blue); color: var(--blue-d); padding: 0 4px; }
-.qz-blank.ok { color: #2f7d00; border-color: var(--green); }
+.qz-blank.ok { color: var(--green-d); border-color: var(--green); }
 .qz-blank.bad { color: var(--red-d); border-color: var(--red); }
 .qz-sentence .speak-btn { width: 36px; height: 36px; font-size: 16px; vertical-align: middle; }
 .qz-exko { text-align: center; color: var(--muted); font-size: 15px; }
@@ -48,7 +48,7 @@
 .qz-hp i { display: block; height: 100%; width: 100%; background: var(--red); border-radius: 11px; transition: width .35s; }
 .qz-hp i.low { background: var(--gold-d); }
 .qz-hp-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
-.qz-boss { font-size: 96px; line-height: 1.1; user-select: none; transition: transform .6s, opacity .6s; }
+.qz-boss { width: 132px; user-select: none; transition: transform .6s, opacity .6s; }
 .qz-boss.hit { animation: qz-hit .35s; }
 @keyframes qz-hit {
   0% { transform: scale(1); filter: none; }
@@ -63,7 +63,7 @@
 }
 @keyframes qz-dmg { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -50px; } }
 .qz-boss-msg { text-align: center; font-size: 24px; font-weight: 900; padding: 24px 0; }
-.qz-boss-msg.win { color: #2f7d00; }
+.qz-boss-msg.win { color: var(--green-d); }
 .qz-boss-msg.lose { color: var(--red-d); }
 
 /* O 문장 듣고 뜻 */

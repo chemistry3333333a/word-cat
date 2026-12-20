@@ -3,19 +3,19 @@
   --bg: #fffbea;
   --card: #ffffff;
   --line: #e8e4d8;
-  --text: #2b2b2b;
+  --text: #24302b;
   --muted: #8a8577;
-  --green: #58cc02;
-  --green-d: #46a302;
-  --green-l: #e9f9d9;
-  --red: #ff4b4b;
-  --red-d: #d93a3a;
-  --red-l: #ffe5e5;
-  --blue: #1cb0f6;
-  --blue-d: #1593d0;
-  --blue-l: #e1f5fe;
-  --gold: #ffc800;
-  --gold-d: #e0a800;
+  --green: #3f9d6b;
+  --green-d: #2a744d;
+  --green-l: #e2f3e9;
+  --red: #d9574a;
+  --red-d: #ad3c31;
+  --red-l: #fbe7e3;
+  --blue: #3a93bb;
+  --blue-d: #25708f;
+  --blue-l: #e2f1f7;
+  --gold: #f2b32e;
+  --gold-d: #b97a10;
   --purple: #a560e8;
   --radius: 16px;
   --font: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
@@ -65,7 +65,7 @@ h3 { font-size: 17px; }
 .btn-big { font-size: 20px; padding: 16px; border-radius: 18px; }
 .btn-small { font-size: 13px; padding: 6px 10px; border-bottom-width: 3px; border-radius: 10px; }
 .btn-ghost { background: transparent; border: none; padding: 6px; font-size: 20px; cursor: pointer; }
-.btn.is-ok { background: var(--green-l); border-color: var(--green); color: #2f7d00; }
+.btn.is-ok { background: var(--green-l); border-color: var(--green); color: var(--green-d); }
 .btn.is-bad { background: var(--red-l); border-color: var(--red); color: var(--red-d); }
 .btn.is-picked { background: var(--blue-l); border-color: var(--blue); }
 
@@ -113,7 +113,7 @@ h3 { font-size: 17px; }
   font-weight: 800; font-size: 18px; transform: translateY(100%); transition: transform .18s; z-index: 20;
 }
 .feedback.show { transform: none; }
-.feedback.ok { background: var(--green-l); color: #2f7d00; }
+.feedback.ok { background: var(--green-l); color: var(--green-d); }
 .feedback.bad { background: var(--red-l); color: var(--red-d); }
 .feedback small { display: block; font-size: 15px; font-weight: 700; margin-top: 2px; }
 .big-emoji { font-size: 96px; text-align: center; line-height: 1.1; }
@@ -165,18 +165,12 @@ h3 { font-size: 17px; }
 
 /* 결과 */
 .celebrate { text-align: center; font-size: 24px; font-weight: 900; }
-.wrong-list .item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 
 /* 아바타 */
 .avatar svg { width: 100%; height: 100%; display: block; }
 .char-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .char-pick .card { cursor: pointer; text-align: center; }
 .char-pick .card.sel { border-color: var(--green); background: var(--green-l); }
-.item-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.item { text-align: center; padding: 8px 4px; font-size: 12px; }
-.item .ico { font-size: 28px; }
-.item.owned { border-color: var(--blue); }
-.item.equipped { border-color: var(--green); background: var(--green-l); }
 
 /* 관리자 */
 .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0; }
@@ -247,24 +241,10 @@ html, body {
 .game-card.dim { opacity: .55; filter: grayscale(.6); }
 .section-title { margin-top: 10px; }
 
-/* 게임 화면: 그룹 색 */
-.screen.play { margin: -12px -14px 0; padding: 12px 14px 0; background: linear-gradient(180deg, var(--g-l) 0%, transparent 220px); border-radius: 0 0 24px 24px; }
-.game-title {
-  align-self: center; background: #fff; color: var(--g-d); font-weight: 800; font-size: 13px;
-  padding: 4px 12px; border-radius: 999px; box-shadow: var(--shadow-s);
-}
-.play .bar > i { background: var(--g); }
-.play .bar { background: rgba(255, 255, 255, .8); }
-.play .q-word { color: #2b2b2b; }
-.play .speak-btn { background: var(--g-l); border-color: var(--g); box-shadow: var(--shadow-s); }
-.play .choices .btn { border-radius: 18px; padding: 16px 14px; box-shadow: var(--shadow-s); }
-.qz-prompt, .ox-card, .flip-face, .swipe-card, .qz-sort-card { box-shadow: var(--shadow) !important; border-color: transparent !important; }
-
 /* 피드백 띠 */
 .feedback { border-radius: 22px 22px 0 0; box-shadow: 0 -6px 20px rgba(0, 0, 0, .08); font-size: 20px; }
-.feedback.ok { background: linear-gradient(180deg, #e9fbd6, #d7f5b8); }
-.feedback.bad { background: linear-gradient(180deg, #ffeaea, #ffd6d6); }
+.feedback.ok { background: linear-gradient(180deg, #eef9f2, #cfead9); }
+.feedback.bad { background: linear-gradient(180deg, #fdf0ed, #f8d6cf); }
 
-.play .qz-prompt { background: #fff; border-radius: 22px; padding: 20px 12px 18px; margin: 4px 0 6px; }
 .g-listen { --g: #14b8a6; --g-d: #0f8f82; --g-l: #dcfaf5; }
 .g-build { --g: #6366f1; --g-d: #4f46e5; --g-l: #e8e9ff; }

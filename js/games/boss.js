@@ -1,6 +1,7 @@
 // I 오답 보스전 — 이번 주 틀린 단어로 4지선다, 90초 안에 보스 HP 100을 0으로
 import { h, topBar, speakBtn, feedback, recorder, timer, sleep } from './kit.js';
 import { makeChoices } from '../core/choices.js';
+import { bossSvg } from '../ui/map-art.js';
 
 const ko0 = w => ((w.ko || [])[0] || '').trim();
 
@@ -20,7 +21,7 @@ export default {
     const bar = topBar(ctx, { right: `⏱ ${limit}` });
     const hpFill = h('i', { style: { width: '100%' } });
     const hpText = h('span', { class: 'qz-hp-text' }, 'HP 100');
-    const boss = h('div', { class: 'qz-boss' }, '🐲');
+    const boss = h('div', { class: 'qz-boss', html: bossSvg() });
     const arena = h('div', { class: 'qz-arena' },
       h('div', { class: 'qz-hp' }, hpFill, hpText),
       boss);

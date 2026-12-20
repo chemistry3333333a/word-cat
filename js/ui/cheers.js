@@ -1,7 +1,7 @@
 // 칭찬 연출: 게임 중 정답·연속 정답, 크게 축하하는 화면
 import { h } from './dom.js';
 import { drawAvatar } from './avatar-svg.js';
-import { burst, party, partyFor } from './fx.js';
+import { burst, party, partyFor, calm } from './fx.js';
 import { createStreak } from '../core/cheer.js';
 import { ICONS, chestSvg } from './map-art.js';
 
@@ -19,6 +19,7 @@ export function cheeringSfx(sfx, holder, { fast, avatar }) {
     const r = streak.hit();
     const [x, y] = spot();
     burst(x, y, r.milestone ? { count: 34, power: 1.5 } : {});
+    holder.querySelector('.play-cat svg')?.animate([{ transform: 'none' }, { transform: 'translateY(-26px) scale(.97, 1.05)' }, { transform: 'scale(1.06, .92)' }, { transform: 'none' }], { duration: calm() ? 0 : 480, easing: 'ease-out' });
     holder.classList.toggle('hot', r.streak >= 5);
     if (r.milestone) praise(holder, r.streak, avatar());
     return r.milestone;

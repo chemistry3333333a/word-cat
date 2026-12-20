@@ -3,7 +3,7 @@ import { pickParty } from '../core/cheer.js';
 
 let settings = {};
 export function setFxSettings(s) { settings = s; }
-const calm = () => settings.effects === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const calm = () => settings.effects === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const PAPER = ['#f2b32e', '#ef8f55', '#e2607f', '#4fa5c0', '#4fc08a', '#8f8ae6', '#fff6dc'];
 const MAX = 320;

@@ -132,3 +132,6 @@ test('build R/S: work without a voice; R uses short sentences only', () => {
   assert.equal(eligibleWords('R', [{ ...w, ex: 'I see the cat.' }]).length, 1);
   assert.equal(eligibleWords('S', [{ ...w, ex: 'one two three four five six seven.' }]).length, 1);
 });
+
+import { gameIconSvg } from '../js/ui/map-art.js';
+test('every game has its own icon', () => { for (const id of Object.keys(GAMES)) assert.ok(!gameIconSvg(id).includes('undefined'), id); });

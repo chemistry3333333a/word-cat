@@ -5,8 +5,8 @@ import { speak, hasEnglishVoice } from '../tts.js';
 import { sfx } from '../sfx.js';
 import { burst, partyFor, clear as clearFx } from '../fx.js';
 import { partyOverlay, medalArt, avatarOf } from '../cheers.js';
-import { currentScene } from '../scene.js';
-import { sceneSvg, iconSvg } from '../map-art.js';
+import { currentScene, scenePage } from '../scene.js';
+import { iconSvg, gameIconSvg } from '../map-art.js';
 import { levelFromXp } from '../../core/rewards.js';
 import { GAMES } from '../../core/games.js';
 
@@ -41,32 +41,31 @@ export function resultScreen(el) {
   const leave = hash => () => (overlays.length ? showNext() : go(hash, { replace: true }));
 
   const won = [1, 2, 3].map(i => h('span', { html: `${iconSvg('star').replace('<svg', '<svg class="slot-star"').replace(' fill="#fff"', '')}${i <= outcome.stars ? iconSvg('star').replace('<svg', '<svg class="won"').replace(' fill="#fff"', '') : ''}` }));
+  const news = [result.newBest && '신기록!', result.bossWin && '보스 처치! 보물상자를 받았어!', mapBossWin && '구역 보스를 물리쳤어!'].filter(Boolean);
   const xpEl = h('span', {}, '+0 XP');
   const finishNow = () => {
     won.forEach(s => s.querySelector('.won')?.classList.add('in'));
     xpEl.textContent = `+${outcome.xp} XP`;
   };
 
-  el.append(h('div', { class: 'screen' },
-    h('div', { class: 'muted center', style: { marginTop: '4px' } }, `${GAMES[gameId].emoji} ${GAMES[gameId].name}`),
-    h('div', { class: 'result-stage' },
-      h('div', { html: sceneSvg(scene, 500) }),
+  el.append(scenePage(scene, 1000,
+    h('div', { class: `game-title g-${GAMES[gameId].group}` }, h('span', { html: gameIconSvg(gameId) }), GAMES[gameId].name),
+    h('div', { class: 'home-hero result-hero' },
       h('div', { class: 'result-stars', role: 'img', 'aria-label': `별 ${outcome.stars}개` }, won),
       h('div', { class: `result-cat s${outcome.stars}${scene === 1 ? ' sea' : ''}` }, avatarOf(app.state, 124))),
-    h('div', { class: 'celebrate' }, outcome.stars === 3 ? '완벽해!' : outcome.stars === 2 ? '잘했어!' : '끝까지 해냈어!'),
-    h('div', { class: 'result-nums' }, xpEl, h('span', {}, `별 +${outcome.stars}`), h('span', {}, `Lv.${lv.level}`)),
-    result.newBest ? h('div', { class: 'banner gold' }, '🏆 신기록!') : null,
-    result.bossWin ? h('div', { class: 'banner purple' }, '🐲 보스 처치! 보물상자를 받았어!') : null,
-    mapBossWin ? h('div', { class: 'banner purple' }, '🐲 구역 보스를 물리쳤어!') : null,
-    wrong.length ? h('div', { class: 'card wrong-list' }, h('b', {}, `다시 볼 단어 ${wrong.length}개`),
-      wrong.map(w => h('div', { class: 'item' },
-        voice ? h('button', { class: 'speak-btn', onclick: () => speak(w.en) }, '🔊') : null,
+    h('div', { class: 'home-panel' },
+      h('div', { class: 'celebrate' }, outcome.stars === 3 ? '완벽해!' : outcome.stars === 2 ? '잘했어!' : '끝까지 해냈어!'),
+      h('div', { class: 'result-nums' }, xpEl, h('span', {}, `별 +${outcome.stars}`), h('span', {}, `Lv.${lv.level}`)),
+      news.length ? h('div', { class: 'result-news' }, news.map(t => h('b', {}, t))) : null),
+    wrong.length ? h('div', { class: 'home-panel' }, h('b', {}, `다시 볼 단어 ${wrong.length}개`),
+      wrong.map(w => h('div', { class: 'wrong-item' },
+        voice ? h('button', { class: 'speak-btn', 'aria-label': '발음 듣기', onclick: () => speak(w.en) }, '🔊') : null,
         h('b', {}, w.en), h('span', { class: 'muted grow' }, w.ko.join(', '))))) : null,
     h('div', { class: 'spacer' }),
-    h('div', { class: 'row' },
-      h('button', { class: 'btn grow', onclick: leave('#home') }, '홈으로'),
-      fromMap ? h('button', { class: 'btn btn-primary grow', onclick: leave('#map') }, '지도로')
-        : h('button', { class: 'btn btn-primary grow', onclick: leave(`#play/${app.lastPlay || gameId}`) }, '한 판 더'))));
+    h('div', { class: 'result-acts' },
+      h('button', { class: 'home-plain', onclick: leave('#home') }, '홈으로'),
+      fromMap ? h('button', { class: 'home-start', onclick: leave('#map') }, '지도로')
+        : h('button', { class: 'home-start', onclick: leave(`#play/${app.lastPlay || gameId}`) }, '한 판 더'))));
 
   // 별이 하나씩 쿵쿵 박히고 → 잔치 → (있으면) 레벨 업·목표 달성
   for (let i = 0; i < outcome.stars; i++) later(() => {

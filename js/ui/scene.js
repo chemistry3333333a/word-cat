@@ -10,6 +10,9 @@ export function currentScene() {
   return { map, zone, scene: (zone?.index || 0) % SCENES.length };
 }
 
+// 화면 뒤에 붙박이로 까는 풍경
+export const sceneBackdrop = scene => h('div', { class: 'scene-back', style: { background: SCENES[scene].layers.at(-1) }, html: sceneSvg(scene) });
+
 // 풍경 위에 카드를 쌓는 화면. height = 풍경 그림 길이(긴 화면일수록 크게)
 export function scenePage(scene, height, ...children) {
   const page = h('div', { class: 'home-screen', style: { background: SCENES[scene].layers.at(-1) } },

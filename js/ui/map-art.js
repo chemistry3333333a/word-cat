@@ -207,6 +207,7 @@ const GAME_ICONS = {
   O: `<path d="M4.500 3.500h15A2.500 2.500 0 0 1 22 6v7.500a2.500 2.500 0 0 1-2.500 2.500H12l-5 4.500V16H4.500A2.500 2.500 0 0 1 2 13.500V6a2.500 2.500 0 0 1 2.500-2.500z"/><path d="M8 8.500v3M12 6.800v6.400M16 8.500v3" stroke="#000" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>`,
   P: `<path d="M3 9.300h3.500L12 4.500v15l-5.500-4.800H3z"/>${line('M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600', 2.2)}`,
   Q: `<rect x="2.500" y="14" width="8" height="6.500" rx="1.800"/><rect x="12.500" y="14" width="9" height="6.500" rx="1.800"/>${line('M8 6v3M12 3.500v8M16 6v3', 2.3)}`,
+  I: ICONS.trophy,
   R: ICONS.blocks,
   S: `<rect x="2.500" y="13.500" width="8.500" height="7" rx="1.800"/><rect x="13" y="13.500" width="8.500" height="7" rx="1.800" opacity=".5"/>${letter('?', 12, 11.5, 12)}`,
 };

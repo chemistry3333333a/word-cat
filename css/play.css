@@ -1,0 +1,73 @@
+/* 게임하는 화면: 붙박이 풍경 위에 막대 + 흰 종이(또는 카드) */
+.scene-back { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; overflow: hidden; }
+.screen.play { position: relative; gap: 10px; }
+.game-title { align-self: center; display: flex; align-items: center; gap: 6px; padding: 3px 14px 3px 4px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #24302b; font-size: 14px; font-weight: 700; box-shadow: 0 4px 12px rgba(20, 40, 35, .16); }
+.game-title span { display: flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%; background: var(--g); }
+.game-title svg { width: 17px; height: 17px; }
+
+.play > .game { flex: none; margin-top: 58px; padding: 16px; border-radius: 26px; background: rgba(255, 255, 255, .95); box-shadow: 0 10px 24px rgba(20, 40, 35, .22); }
+.play .game .game { position: static; }
+.play .game .topbar { position: absolute; left: 0; right: 0; top: -58px; height: 48px; padding: 0 16px 0 4px; border-radius: 24px; background: rgba(255, 255, 255, .92); box-shadow: 0 6px 18px rgba(20, 40, 35, .16); font-variant-numeric: tabular-nums; }
+.play .topbar .back { width: 44px; height: 44px; padding: 0; font-size: 20px; color: #55625c; }
+.play .bar { background: rgba(36, 48, 43, .12); }
+.play .bar > i { background: var(--g); }
+
+/* 풍경 위에 바로 놓는 게임 */
+.play.loose > .game { flex: 1; padding: 0; background: none; box-shadow: none; }
+.play.loose .game > :is(.q-sub, .ox-score, .ox-hint, .combo), .play.loose .fall-info > * { align-self: center; padding: 5px 16px; border-radius: 16px; background: rgba(255, 255, 255, .9); color: #24302b; box-shadow: 0 3px 8px rgba(20, 40, 35, .14); }
+.play.loose .game > .combo, .play.loose .fall-info > .combo { color: #a85a08; min-height: 32px; }
+.play.loose .game > .ox-hint { color: var(--red-d); min-height: 34px; }
+.play.loose :is(.combo, .ox-hint):empty { visibility: hidden; }
+
+.play-ground { flex: 1; position: relative; min-height: 0; }
+.play-ground.tight .play-cat { display: none; }
+.play-cat { position: absolute; left: 50%; bottom: 76px; margin-left: -48px; line-height: 0; }
+.play-cat::before { content: ""; position: absolute; left: 18%; right: 18%; bottom: -3px; height: 11px; border-radius: 50%; background: rgba(18, 48, 58, .25); }
+.play-cat.sea::before { left: -14%; right: -14%; bottom: -11px; height: 26px; background: radial-gradient(60% 45% at 50% 42%, rgba(90, 60, 20, .28), transparent 70%), linear-gradient(#f6e6bd 55%, #d9bd86 56%); box-shadow: 0 0 0 4px rgba(255, 255, 255, .4); }
+.play-cat svg { position: relative; transform-origin: 50% 100%; }
+
+/* 종이 카드와 단추 */
+.play .qz-prompt { background: var(--g-l); border-radius: 20px; padding: 18px 12px 16px; margin: 0; }
+.play :is(.ox-card, .flip-face, .swipe-card, .qz-sort-card, .ls-reveal) { border: 0; border-radius: 26px; background: #fff; box-shadow: 0 10px 24px rgba(20, 40, 35, .24); }
+.play :is(.ox-card.is-ok, .ls-reveal.ok) { background: var(--green-l); box-shadow: 0 0 0 4px var(--green), 0 10px 24px rgba(20, 40, 35, .24); }
+.play :is(.ox-card.is-bad, .ls-reveal.bad) { background: var(--red-l); box-shadow: 0 0 0 4px var(--red), 0 10px 24px rgba(20, 40, 35, .24); }
+.play .qz-sort-card.dragging { box-shadow: 0 18px 30px rgba(20, 40, 35, .35); }
+.play .qz-sentence { border: 0; background: var(--g-l); border-radius: 20px; }
+.play .btn { border-width: 1.5px 1.5px 4px; border-color: #d9dfdb; border-radius: 18px; }
+.play .btn:active:not(:disabled) { border-bottom-width: 1.5px; }
+.play .btn-primary { border-color: var(--green-d); }
+.play .btn-danger { border-color: var(--red-d); }
+.play .btn-gold { border-color: var(--gold-d); }
+.play .btn-info { border-color: var(--blue-d); }
+.play .btn.is-ok, .play .ox-o { border-color: var(--green); }
+.play .btn.is-bad, .play .ox-x { border-color: var(--red); }
+.play .btn.is-picked { border-color: var(--blue); }
+.play .btn-small { border-radius: 14px; min-height: 40px; padding: 6px 14px; }
+.play .tile { border-radius: 14px; padding: 0; }
+.play.loose .btn { box-shadow: 0 6px 14px rgba(20, 40, 35, .18); }
+.play .choices .btn { padding: 15px 14px; }
+.play .speak-btn { background: #fff; border-color: var(--g); }
+.play .muted, .play .q-sub, .play .qz-exko, .play .qz-pic-label { color: #55625c; }
+.play .fall-area { border: 0; border-bottom: 5px solid var(--red); border-radius: 24px; background: rgba(255, 255, 255, .55); }
+.play .fall-block { border: 0; border-radius: 18px; }
+.play .qz-basket { border-radius: 22px; background: rgba(255, 246, 220, .95); box-shadow: 0 6px 14px rgba(20, 40, 35, .18); }
+.play .ws-cell { border: 0; border-radius: 12px; background: #f1f4f2; }
+.play .ws-cell.sel { background: var(--blue); color: #fff; }
+.play .ws-cell.found { background: #ffe08a; }
+.play .ws-cell.ls-missed { background: var(--red-l); }
+.play .chip { border-color: #d9dfdb; }
+.play .lb-answer { background: #f7f9f8; }
+.play .flip { display: grid; }
+.play .flip-inner { height: auto; }
+.play.loose .btn:disabled:is(.btn-primary, .btn-danger) { opacity: 1; background: #dfe6e2; border-color: #bcc7c1; color: #6d7a74; }
+/* 키가 작은 휴대폰: 굴리지 않고 한 화면에 */
+@media (max-height: 720px) {
+  .play :is(.swipe-area, .fall-area, .flip, .ls-card-holder) { min-height: 220px; }
+  .play .flip-inner { min-height: 0; }
+  .play .ls-play { width: 64px; height: 64px; font-size: 30px; }
+  .play > .game { padding: 12px; }
+  .play .game, .play .qz-body, .play .choices { gap: 8px; }
+  .play .qz-prompt { padding: 10px; gap: 6px; }
+  .play .choices .btn, .play .choices .ls-choice { padding: 11px 14px; }
+  .play .big-emoji { font-size: 72px; }
+}
