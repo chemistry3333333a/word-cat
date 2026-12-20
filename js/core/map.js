@@ -49,7 +49,7 @@ export function buildMap(state, basicIndex) {
     chunk(secNodes, ZONE_NODES).forEach((ns, i, all) => {
       const stops = buildStops(state, ns, { keyBase: sec.stage ? `${listId}:${sec.stage}` : listId, zoneIndex: i, isLast: i === all.length - 1 });
       zones.push({
-        section: sec.title, index: i, nodes: ns, stops, slots: zoneSlots(ns, stops), done: ns.filter(n => n.status === 'done').length,
+        section: sec.title, index: i, no: zones.length, nodes: ns, stops, slots: zoneSlots(ns, stops), done: ns.filter(n => n.status === 'done').length,
         cleared: stops.some(s => s.type === 'boss' && s.status === 'done'),
       });
     });

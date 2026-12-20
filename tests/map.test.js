@@ -16,6 +16,7 @@ const set = (s, keys, p = {}) => keys.forEach(k => (s.progress[k] = { status: 'l
 test('map: 10 words per node, 10 nodes per zone, stages never share a node', () => {
   const m = buildMap(createState(T), idx);
   assert.deepEqual(m.zones.map(z => [z.section, z.nodes.length]), [['초5', 10], ['초5', 3], ['초6', 2]]);
+  assert.deepEqual(m.zones.map(z => [z.index, z.no]), [[0, 0], [1, 1], [0, 2]]); // no = 풍경 차례(학년이 바뀌어도 이어진다)
   assert.equal(m.nodes.length, 15);
   assert.equal(m.nodes[12].words.length, 5);
   assert.equal(m.nodes[13].words[0].key, e6[0]);

@@ -10,7 +10,7 @@ import { sfx } from '../sfx.js';
 import { chestOverlay } from '../cheers.js';
 import { clear as clearFx } from '../fx.js';
 import { placeCat } from '../map-view.js';
-import { SCENES, BOSS_NAMES, zoneSvg } from '../map-art.js';
+import { SCENES, BOSS_NAMES, stageScene, zoneSvg } from '../map-art.js';
 
 let lastSeen = null; // 지난번에 본 칸. 나아갔으면 캐릭터가 걸어간다
 
@@ -35,8 +35,7 @@ export function gameMapScreen(el) {
     sheet);
   el.append(screen);
 
-  const sceneOf = z => z % SCENES.length;
-  const nameOf = l => (l.boss ? BOSS_NAMES[sceneOf(l.zone)] : GAMES[l.key].name);
+  const nameOf = l => (l.boss ? BOSS_NAMES[stageScene(l.zone)] : GAMES[l.key].name);
   const button = (text, fn) => h('button', { class: 'map-go', onclick: fn }, text);
   const small = (text, fn) => h('button', { class: 'map-skip', onclick: fn }, text);
   const info = (big, ...rest) => h('div', { class: 'map-info' }, h('strong', {}, big), rest.map(t => h('small', {}, t)));
@@ -52,10 +51,10 @@ export function gameMapScreen(el) {
   function showZone(i, from = -1) {
     if (!map.zones[i]) return;
     zi = i;
-    const zone = map.zones[i], sc = SCENES[sceneOf(i)];
+    const zone = map.zones[i], sc = SCENES[stageScene(i)];
     screen.style.setProperty('--accent', sc.accent);
     screen.style.background = sc.layers.at(-1);
-    scroll.innerHTML = zoneSvg(i, zone.slots.map(s => (s.type ? s
+    scroll.innerHTML = zoneSvg(stageScene(i), zone.slots.map(s => (s.type ? s
       : s.boss ? { ...s, type: 'boss', status: s.status === 'cur' ? 'open' : s.status }
       : { id: s.key, status: s.status, stars: s.stars, ratio: 0, icon: s.key, name: nameOf(s) })));
     const says = { done: '완료', cur: '지금 할 게임', open: '열 수 있음', lock: '잠김' };

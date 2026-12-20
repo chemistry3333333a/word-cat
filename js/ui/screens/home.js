@@ -33,7 +33,7 @@ function mapCard(state, map, zone) {
   return h('button', { class: 'home-panel home-map', onclick: () => go('#map') },
     h('span', { class: 'home-medal', html: iconSvg(n ? nodeLabel(n, state.settings.activeListId === 'basic').icon : 'trophy') }),
     h('span', { class: 'grow' },
-      h('span', { class: 'home-map-row' }, h('b', {}, '단어 지도'), h('small', {}, `${SCENES[zone.index % SCENES.length].name} ${zone.done} / ${zone.nodes.length}칸`)),
+      h('span', { class: 'home-map-row' }, h('b', {}, '단어 지도'), h('small', {}, `${SCENES[zone.no % SCENES.length].name} ${zone.done} / ${zone.nodes.length}칸`)),
       h('span', { class: 'map-seg' }, zone.nodes.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
       h('small', {}, n ? `지금 ${n.no}번 칸 · ${nodeLabel(n, state.settings.activeListId === 'basic').title}` : '모든 칸을 끝냈어!')));
 }

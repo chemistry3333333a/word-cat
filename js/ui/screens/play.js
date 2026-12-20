@@ -11,7 +11,7 @@ import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
 import { currentScene, sceneBackdrop } from '../scene.js';
-import { SCENES, gameIconSvg } from '../map-art.js';
+import { stageScene, gameIconSvg } from '../map-art.js';
 import { cheeringSfx, avatarOf } from '../cheers.js';
 
 // 카드가 화면을 크게 쓰는 게임은 풍경 위에 바로, 나머지는 흰 종이 위에 놓는다
@@ -56,7 +56,7 @@ export function playScreen(el, params, query = {}) {
     ? buildNodeRound(gameId, node, app.state, app.basicIndex, app.today())
     : buildRound(gameId, app.state, app.basicIndex, app.today());
   const loose = LOOSE.includes(gameId);
-  const scene = level ? level.zone % SCENES.length : currentScene().scene;
+  const scene = level ? stageScene(level.zone) : currentScene().scene;
   const holder = h('div', { class: `screen play g-${GAMES[gameId].group}${loose ? ' loose' : ''}` });
   el.append(sceneBackdrop(scene), holder);
 

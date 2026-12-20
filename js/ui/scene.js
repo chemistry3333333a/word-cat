@@ -7,7 +7,7 @@ import { SCENES, sceneSvg } from './map-art.js';
 export function currentScene() {
   const map = buildMap(app.state, app.basicIndex);
   const zone = map.zones.find(z => z.nodes.some(n => n.id === map.current)) || map.zones.at(-1);
-  return { map, zone, scene: (zone?.index || 0) % SCENES.length };
+  return { map, zone, scene: (zone?.no || 0) % SCENES.length };
 }
 
 // 화면 뒤에 붙박이로 까는 풍경

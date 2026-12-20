@@ -56,10 +56,10 @@ export function mapScreen(el) {
   function showZone(i, from = null) {
     if (i < 0 || i >= map.zones.length) return;
     zi = i;
-    const zone = map.zones[i], sc = SCENES[zone.index % SCENES.length];
+    const zone = map.zones[i], sc = SCENES[zone.no % SCENES.length];
     screen.style.setProperty('--accent', sc.accent);
     screen.style.background = sc.layers.at(-1);
-    scroll.innerHTML = zoneSvg(zone.index, zone.slots.map(n => (n.type
+    scroll.innerHTML = zoneSvg(zone.no, zone.slots.map(n => (n.type
       ? { ...n, icon: n.type === 'game' ? STOP_GAME[stopGroup(n, { hasVoice }) || n.group][1] : '' }
       : { id: n.id, status: n.status, stars: n.stars, ratio: n.learned / n.total, icon: label(n).icon })));
     const says = { done: '완료', cur: '지금 배우는 칸', lock: '잠김' };
@@ -84,7 +84,7 @@ export function mapScreen(el) {
     scroll.scrollTop += target.top + target.height / 2 - innerHeight * 0.45;
   }
 
-  const stopTitle = (s, zone) => (s.type === 'chest' ? '보물상자' : s.type === 'boss' ? BOSS_NAMES[zone.index % BOSS_NAMES.length] : STOP_GAME[stopGroup(s, { hasVoice }) || s.group][0]);
+  const stopTitle = (s, zone) => (s.type === 'chest' ? '보물상자' : s.type === 'boss' ? BOSS_NAMES[zone.no % BOSS_NAMES.length] : STOP_GAME[stopGroup(s, { hasVoice }) || s.group][0]);
   const button = (text, fn) => h('button', { class: 'map-go', onclick: fn }, text);
   const toHere = () => button('지금 칸으로', () => (zi === homeZone ? (select(here), scrollToHere()) : showZone(homeZone)));
 
