@@ -35,7 +35,9 @@ export function feedback(ctx, correct, correctText = '', { ms } = {}) {
   if (!correct) ctx.sfx.vibrate(80);
   const el = h('div', { class: `feedback ${correct ? 'ok' : 'bad'}` },
     correct ? pick(['정답! 👍', '좋아! ✨', '맞았어! 🎉', '최고야! 😺']) : '아쉬워! 😿',
-    !correct && correctText ? h('small', {}, `정답: ${correctText}`) : null);
+    !correct && correctText ? h('small', {}, `정답: ${correctText}`) : null,
+    // 오래 보여 줄 때는 기다리지 않아도 된다고 알려 준다
+    !correct && ms >= 3500 ? h('small', { class: 'fb-skip' }, '👆 누르면 다음으로') : null);
   document.body.append(el);
   requestAnimationFrame(() => el.classList.add('show'));
   return new Promise(resolve => {

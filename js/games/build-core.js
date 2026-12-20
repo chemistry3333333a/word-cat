@@ -41,7 +41,8 @@ export function makeBuildGame({ id, listen = false, preplace = false, decoys = 0
         bar.setRight(`${i + 1}/${n}`);
         const w = words[i];
         const tokens = sentenceTokens(w.ex);
-        const extra = decoys ? decoyWords(tokens, round.pool, decoys, ctx.rng) : [];
+        // 문제가 자기 헷갈리는 조각을 갖고 오면 그걸 쓴다(조동사 문장 만들기)
+        const extra = !decoys ? [] : w.decoys ? w.decoys.slice(0, decoys) : decoyWords(tokens, round.pool, decoys, ctx.rng);
         const fixed = preplace ? 1 : 0; // 미리 놓은 조각 수(되돌릴 수 없음)
         const rest = buildTiles(tokens.slice(fixed), ctx.rng);
         const tiles = shuffle(rest.concat(extra), ctx.rng).map((text, k) => ({ id: k, text, placed: false }));
@@ -158,7 +159,7 @@ export function makeBuildGame({ id, listen = false, preplace = false, decoys = 0
           rec.answer(w.key, ok);
           if (!ok) answerRow.after(h('div', { class: 'ls-text lb-correct' }, `정답: ${w.ex}`));
           ctx.say(w.ex);
-          await feedback(ctx, ok, w.ex, { ms: ok ? 1800 : 2600 });
+          await feedback(ctx, ok, w.ex, { ms: ok ? 1800 : 4500 });
           if (!alive) return;
           i += 1;
           show();

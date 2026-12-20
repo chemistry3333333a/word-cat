@@ -104,7 +104,7 @@ export function makeSpeakGame({ id, mode }) {
           if (got) heardEl.replaceChildren(...marks(got.words)); else heardEl.replaceChildren();
           note.textContent = ok ? '잘 말했어!' : '이렇게 말하면 돼. 잘 들어 봐';
           if (ok) ctx.say(w.ex); else ctx.speak(w.ex);
-          await feedback(ctx, ok, w.ex, { ms: ok ? 1800 : 3500 });
+          await feedback(ctx, ok, w.ex, { ms: ok ? 1800 : 5000 });
           if (alive) next();
         }
       }

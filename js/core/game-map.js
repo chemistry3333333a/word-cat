@@ -5,7 +5,7 @@ import { shuffle } from './choices.js';
 import { grantMapChest } from './map-stops.js';
 
 // 같은 종류가 이어지지 않는 순서. 단계마다 시작점을 옮겨 새롭게 느껴지게 한다
-const ORDER = ['A', 'B', 'C', 'O', 'H', 'D', 'T', 'R', 'L', 'J', 'F', 'U', 'P', 'N', 'G', 'V', 'M', 'Q', 'S', 'W'];
+const ORDER = ['A', 'B', 'C', 'O', 'H', 'D', 'T', 'R', 'L', 'J', 'F', 'U', 'P', 'N', 'G', 'V', 'M', 'Q', 'S', 'W', 'X', 'Y', 'QW', 'BP', 'QP', 'BW'];
 const CHEST_AFTER = [6, 13];
 const GROWING = ['quiz', 'spell', 'listen', 'build']; // 단계가 오르면 문제 수가 느는 종류
 const FIXED_SIZE = ['M']; // 글자판 크기가 정해져 있다
@@ -71,7 +71,7 @@ export function buildLevelRound(key, zone, state, basicIndex, today, rng = Math.
   const review = n => eligibleWords(key, pickReviewWords(state, basicIndex, Infinity, today, { rng })).slice(0, n);
   if (game.group === 'event') round.words = shuffle(review(game.roundSize), rng);
   else if (game.group === 'learn') { if (!pickNewWords(state, basicIndex, 1, today, { bonus: true }).length) round.words = review(game.roundSize); }
-  else if (GROWING.includes(game.group) && !FIXED_SIZE.includes(key)) round.words = review(game.roundSize + Math.min(zone, 2) * 2);
+  else if (GROWING.includes(game.group) && !FIXED_SIZE.includes(key) && !game.apart) round.words = review(game.roundSize + Math.min(zone, 2) * 2);
   round.pool = round.pool.concat(round.words);
   return round;
 }

@@ -2,7 +2,8 @@ import { weekKey } from './date.js';
 import { pickNewWords, pickReviewWords, reviewCandidates, remainingNewCap } from './progress.js';
 import { activeEvents } from './rewards.js';
 import { blankSentence, shuffle, sentenceTokens } from './choices.js';
-import { pickSituations } from './talk.js';
+import { pickSituations, recordTalk } from './talk.js';
+import { GRAMMAR_GAMES } from './grammar-sets.js';
 import { lookupWord } from './words.js';
 
 const g = (id, name, group, emoji, extra = {}) => ({ id, name, group, emoji, needs: [], minWords: 4, roundSize: 8, timeLimit: null, ...extra });
@@ -14,6 +15,9 @@ export const GAMES = {
   H: g('H', '문장 빈칸', 'quiz', '📝', { needs: ['ex'] }),
   L: g('L', '그림 맞히기', 'quiz', '🖼️', { needs: ['emoji'] }),
   N: g('N', '바구니 분류', 'quiz', '🧺', { needs: ['pos'] }),
+  X: g('X', '조동사 퀴즈', 'quiz', '🧭', { apart: true }),
+  QW: g('QW', '의문사 퀴즈', 'quiz', '❓', { apart: true }),
+  QP: g('QP', '전치사 퀴즈', 'quiz', '📦', { apart: true }),
   B: g('B', '짝맞추기', 'speed', '🔗', { minWords: 6, roundSize: 6 }),
   D: g('D', '60초 O/X', 'speed', '⭕', { timeLimit: 60 }),
   J: g('J', '스와이프 O/X', 'speed', '↔️', { timeLimit: 60 }),
@@ -26,6 +30,9 @@ export const GAMES = {
   Q: g('Q', '문장 만들기', 'listen', '🧩', { needs: ['build'], roundSize: 6, voice: true }),
   R: g('R', '문장 조립', 'build', '🧱', { needs: ['buildShort'], roundSize: 6 }),
   S: g('S', '헷갈리는 조각', 'build', '🧩', { needs: ['build'], roundSize: 6 }),
+  Y: g('Y', '조동사 문장', 'build', '🔧', { roundSize: 6, apart: true }),
+  BW: g('BW', '의문사 문장', 'build', '❔', { roundSize: 6, apart: true }),
+  BP: g('BP', '전치사 문장', 'build', '🧳', { roundSize: 6, apart: true }),
   T: g('T', '따라 말하기', 'speak', '🗣️', { needs: ['build'], roundSize: 6, voice: true, mic: true }),
   U: g('U', '빈칸 말하기', 'speak', '💬', { needs: ['ex', 'build'], roundSize: 6, mic: true }),
   V: g('V', '조건 말하기', 'speak', '🎙️', { needs: ['build'], roundSize: 6, mic: true }),
@@ -99,10 +106,17 @@ export function gameAvailability(state, basicIndex, today, { hasVoice = true, ha
   return out;
 }
 
+// apart: 단어장과 상관없이 자기 문제를 내고 기록도 따로 남기는 게임
+const APART = {
+  W: { pick: pickSituations, record: recordTalk },
+  ...Object.fromEntries(Object.entries(GRAMMAR_GAMES).map(([id, { set, kind }]) => [id, { pick: kind === 'quiz' ? set.quizRound : set.buildRound, record: set.record }])),
+};
+export const recordApart = (state, gameId, answers) => APART[gameId]?.record(state, answers);
+
 export function buildRound(gameId, state, basicIndex, today, rng = Math.random) {
   const game = GAMES[gameId];
   let words;
-  if (game.apart) words = pickSituations(state, game.roundSize, rng);
+  if (game.apart) words = APART[gameId].pick(state, game.roundSize, rng);
   else if (game.group === 'learn') words = pickNewWords(state, basicIndex, game.roundSize, today, { bonus: remainingNewCap(state, today) === 0 });
   else if (game.group === 'event') words = shuffle(weeklyWrongWords(state, basicIndex, today), rng).slice(0, game.roundSize);
   else {

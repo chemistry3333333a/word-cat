@@ -78,7 +78,7 @@ export default {
           bar.setProgress(solved / total);
         }
         const long = q.type === 'sentence' || q.type === 'pair';
-        await feedback(ctx, ok, q.note, { ms: !ok ? 2800 : isBoss ? 800 : long ? 1500 : 1000 });
+        await feedback(ctx, ok, q.note, { ms: !ok ? (long ? 4500 : 2800) : isBoss ? 800 : long ? 1500 : 1000 });
         show();
       }
     }

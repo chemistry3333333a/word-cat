@@ -42,7 +42,7 @@ test('passing a level opens the next; beating the boss opens a new zone without 
   assert.equal(m.current, m.zones[0].levels[1]);
   for (let z = 0; z < 7; z++) clearZone(s, z);
   m = buildGameMap(s);
-  assert.deepEqual([m.zone, m.current.key, m.zones.length, m.cleared], [7, 'E', 9, 7 * 23]);
+  assert.deepEqual([m.zone, m.current.key, m.zones.length, m.cleared], [7, 'E', 9, 7 * 29]);
 });
 test('later zones need two stars, and the boss has to be beaten', () => {
   const s = make();

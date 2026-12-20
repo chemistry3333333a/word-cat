@@ -116,6 +116,7 @@ h3 { font-size: 17px; }
 .feedback.ok { background: var(--green-l); color: var(--green-d); }
 .feedback.bad { background: var(--red-l); color: var(--red-d); }
 .feedback small { display: block; font-size: 15px; font-weight: 700; margin-top: 2px; }
+.feedback small.fb-skip { font-size: 13px; font-weight: 600; opacity: .7; margin-top: 6px; }
 .big-emoji { font-size: 96px; text-align: center; line-height: 1.1; }
 .timer { font-size: 28px; font-weight: 900; text-align: center; color: var(--red); }
 .combo { text-align: center; font-weight: 800; color: var(--gold-d); min-height: 20px; }
