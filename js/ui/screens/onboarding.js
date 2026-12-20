@@ -2,6 +2,9 @@ import { app } from '../../app.js';
 import { h, toast } from '../dom.js';
 import { go } from '../router.js';
 import { drawAvatar } from '../avatar-svg.js';
+import { sfx } from '../sfx.js';
+import { burst, calm, clear as clearFx } from '../fx.js';
+import { currentScene, scenePage } from '../scene.js';
 
 export function characterPicker(selected, onPick) {
   const cards = ['cat', 'blocky'].map(c => {
@@ -13,22 +16,51 @@ export function characterPicker(selected, onPick) {
   return h('div', { class: 'char-pick' }, cards);
 }
 
+const FRIENDS = { cat: '귀여운 고양이', blocky: '블록 친구' };
+
 export function onboardingScreen(el) {
   let character = null;
-  const name = h('input', { class: 'input', placeholder: '이름 또는 별명', maxlength: '12' });
-  el.append(h('div', { class: 'screen' },
-    h('h2', { class: 'center', style: { marginTop: '24px' } }, '반가워! 😺'),
-    h('p', { class: 'center muted' }, '매일 조금씩, 게임으로 영어 단어를 익혀 보자.'),
-    h('div', { class: 'field' }, h('label', {}, '이름'), name),
-    h('div', { class: 'field' }, h('label', {}, '내 캐릭터 고르기'), characterPicker(null, c => (character = c))),
+  const { scene } = currentScene();
+  const say = h('div', { class: 'home-say' }, '반가워! 누구랑 모험을 떠날래?');
+  const stage = h('div', { class: 'ob-stage' });
+  const name = h('input', { class: 'input', id: 'ob-name', placeholder: '이름 또는 별명', maxlength: '12', autocomplete: 'off' });
+  const tiles = Object.entries(FRIENDS).map(([c, label]) => h('button', { class: 'av-item', 'aria-pressed': 'false', onclick: () => pick(c) },
+    h('span', { class: 'av-look' }, drawAvatar(c, {}, 92)), h('b', {}, label)));
+
+  // 고르기 전에는 둘이 나란히, 고르면 그 친구만 크게 선다
+  const stand = (c, size) => h('div', { class: `home-cat${scene === 1 ? ' sea' : ''}` }, drawAvatar(c, {}, size));
+  stage.append(stand('cat', 118), stand('blocky', 118));
+
+  function pick(c) {
+    sfx.play('tap');
+    if (character === c) return;
+    character = c;
+    Object.keys(FRIENDS).forEach((k, i) => {
+      tiles[i].classList.toggle('on', k === c);
+      tiles[i].setAttribute('aria-pressed', String(k === c));
+    });
+    say.textContent = '좋아, 나랑 같이 가자!';
+    stage.replaceChildren(stand(c, 150));
+    const art = stage.querySelector('.avatar-svg');
+    if (!calm()) art.animate([{ transform: 'none' }, { transform: 'translateY(-24px) rotate(-5deg)' }, { transform: 'scale(1.06, .93)' }, { transform: 'none' }], { duration: 500, easing: 'ease-out' });
+    const b = art.getBoundingClientRect();
+    burst(b.left + b.width / 2, b.top + b.height / 2, { shape: 'star', count: 20, power: 1.2 });
+  }
+
+  function start() {
+    if (!character) return toast('캐릭터를 골라 줘!');
+    app.state.profile.name = name.value.trim() || '친구';
+    app.state.profile.character = character;
+    app.save();
+    go('#home');
+  }
+
+  el.append(scenePage(scene, 1000,
+    h('div', { class: 'ob-title' }, h('h1', {}, '단어 냥이'), h('p', {}, '매일 조금씩, 게임으로 익히는 영어 단어')),
+    h('div', { class: 'home-hero ob-hero' }, say, stage),
+    h('div', { class: 'home-panel' }, h('b', { class: 'ob-label' }, '내 캐릭터 고르기'), h('div', { class: 'ob-pick' }, tiles)),
+    h('div', { class: 'home-panel' }, h('label', { class: 'ob-label', for: 'ob-name' }, '이름'), name),
     h('div', { class: 'spacer' }),
-    h('button', {
-      class: 'btn btn-primary btn-big', onclick: () => {
-        if (!character) return toast('캐릭터를 골라 줘!');
-        app.state.profile.name = name.value.trim() || '친구';
-        app.state.profile.character = character;
-        app.save();
-        go('#home');
-      },
-    }, '시작하기')));
+    h('button', { class: 'home-start', onclick: start }, '시작하기')));
+  return clearFx;
 }

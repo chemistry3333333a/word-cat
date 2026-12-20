@@ -12,7 +12,7 @@ import { adminScreen } from './ui/screens/admin/index.js';
 
 // 캐릭터를 고르기 전에는 첫 실행 화면으로
 const gated = fn => (el, params, query) => {
-  if (!app.state.profile.character) { onboardingScreen(el); return; }
+  if (!app.state.profile.character) return onboardingScreen(el);
   return fn(el, params, query);
 };
 
