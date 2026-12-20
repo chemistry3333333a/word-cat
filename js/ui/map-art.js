@@ -183,3 +183,31 @@ export const chestSvg = status => `<svg viewBox="-32 -38 64 68">${chestArt(statu
 export const bossSvg = () => `<svg viewBox="-42 -42 84 72">${bossArt('open')}</svg>`;
 export const iconSvg = name => `<svg viewBox="0 0 24 24" fill="#fff">${ICONS[name]}</svg>`;
 export const FLAME = '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#f0722c" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.500-4.500 2.500-6 .5 1.500 1 2 2 2.500C10 7 10.500 4.500 12 2z"/><path fill="#ffd35c" d="M12 12c.5 2 2.500 2.500 2.500 5a2.500 2.500 0 0 1-5 0c0-2 1.800-2.800 2.500-5z"/></svg>';
+
+export const GROUP_ICON = { learn: 'book', quiz: 'star', speed: 'bolt', spell: 'pencil', listen: 'ear', build: 'blocks' };
+
+// 게임마다 하나씩 쓰는 흰 그림. 글자는 font-family를 화면과 같게 물려받는다
+const line = (d, w = 2.4) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const letter = (t, x, y, size) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900">${t}</text>`;
+const hole = 'fill="#000" opacity=".28"';
+const GAME_ICONS = {
+  E: `<rect x="3" y="6" width="11" height="15" rx="2.500" opacity=".55" transform="rotate(-12 8 13)"/><rect x="9" y="4" width="12" height="16" rx="2.500"/><path d="m15 8.500 1.200 2.500 2.700.3-2 1.900.5 2.700-2.400-1.300-2.400 1.300.5-2.700-2-1.900 2.700-.3z" ${hole}/>`,
+  K: `<rect x="7.500" y="4" width="9" height="16" rx="2.300"/>${line('M4.500 9 1.800 12l2.700 3M19.500 9l2.700 3-2.700 3', 2.2)}`,
+  A: letter('Aa', 12, 17.5, 15),
+  H: `${line('M3 8h18M3 13h3M18 13h3M3 18h12')}<rect x="8" y="10.600" width="8" height="5" rx="1.500"/>`,
+  L: `<path d="M5 4h14a2.500 2.500 0 0 1 2.500 2.500v11A2.500 2.500 0 0 1 19 20H5a2.500 2.500 0 0 1-2.500-2.500v-11A2.500 2.500 0 0 1 5 4z"/><path d="m4.500 17.500 5-6 3.500 4 2.500-2.500 4 4.500z" ${hole}/><circle cx="16" cy="8.500" r="1.800" ${hole}/>`,
+  N: `${line('M7 10c0-8 10-8 10 0', 2.2)}<path d="M2.500 10h19l-2.300 9a2 2 0 0 1-2 1.500H6.800a2 2 0 0 1-2-1.500z"/><path d="M8 13v4.500M12 13v4.500M16 13v4.500" stroke="#000" stroke-opacity=".28" stroke-width="1.800" stroke-linecap="round"/>`,
+  B: line('M10 14a4.300 4.300 0 0 0 6.200.3l3-3a4.300 4.300 0 0 0-6.100-6.100l-1.600 1.600M14 10a4.300 4.300 0 0 0-6.200-.3l-3 3a4.300 4.300 0 0 0 6.100 6.100l1.600-1.600', 2.6),
+  D: `<circle cx="7.200" cy="12" r="4.200" fill="none" stroke="#fff" stroke-width="2.600"/>${line('m15 8.500 6 7m0-7-6 7', 2.6)}`,
+  J: line('M8 6.500 2.500 12 8 17.500M16 6.500l5.500 5.500-5.500 5.500M3.500 12h17', 2.6),
+  G: `<path d="M7 12.500a4 4 0 0 1-.3-8A5.500 5.500 0 0 1 17 5.800a3.400 3.400 0 0 1 .5 6.700z"/>${line('M7.500 16v2M12 16.500V21M16.500 16v2', 2.2)}`,
+  C: `<rect x="1.800" y="7" width="9.700" height="10.500" rx="2.300"/><rect x="12.800" y="7" width="9.700" height="10.500" rx="2.300"/><g ${hole}>${letter('a', 6.6, 15.3, 9)}${letter('b', 17.6, 15.6, 9)}</g>`,
+  F: `${line('M4 19.500h7M3 15V8M6.500 13V10', 2.2)}<path d="M18.500 4 22 7.500l-9.500 9.500-4.500 1 1-4.500z"/>`,
+  M: `<circle cx="10.500" cy="10.500" r="6.500" fill="none" stroke="#fff" stroke-width="2.700"/>${line('m15.500 15.500 5 5', 3.2)}`,
+  O: `<path d="M4.500 3.500h15A2.500 2.500 0 0 1 22 6v7.500a2.500 2.500 0 0 1-2.500 2.500H12l-5 4.500V16H4.500A2.500 2.500 0 0 1 2 13.500V6a2.500 2.500 0 0 1 2.500-2.500z"/><path d="M8 8.500v3M12 6.800v6.400M16 8.500v3" stroke="#000" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>`,
+  P: `<path d="M3 9.300h3.500L12 4.500v15l-5.500-4.800H3z"/>${line('M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600', 2.2)}`,
+  Q: `<rect x="2.500" y="14" width="8" height="6.500" rx="1.800"/><rect x="12.500" y="14" width="9" height="6.500" rx="1.800"/>${line('M8 6v3M12 3.500v8M16 6v3', 2.3)}`,
+  R: ICONS.blocks,
+  S: `<rect x="2.500" y="13.500" width="8.500" height="7" rx="1.800"/><rect x="13" y="13.500" width="8.500" height="7" rx="1.800" opacity=".5"/>${letter('?', 12, 11.5, 12)}`,
+};
+export const gameIconSvg = id => `<svg viewBox="0 0 24 24" fill="#fff">${GAME_ICONS[id]}</svg>`;

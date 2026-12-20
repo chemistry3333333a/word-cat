@@ -99,7 +99,6 @@ h3 { font-size: 17px; }
 .game-card .e { font-size: 26px; width: 34px; text-align: center; }
 .game-card .t { font-weight: 800; }
 .game-card .r { font-size: 12px; color: var(--muted); font-weight: 600; }
-.game-card .r.bonus { color: #e8890c; }
 .section-title { font-weight: 800; font-size: 16px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
 
 /* 게임 공통 */
@@ -236,7 +235,6 @@ html, body {
 .banner { border: none !important; box-shadow: var(--shadow-s); }
 
 /* 게임 목록: 2열 타일 */
-.game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .game-card {
   flex-direction: column; align-items: flex-start; gap: 6px; min-height: 96px;
   background: #fff; border-color: var(--g-l); border-bottom-color: var(--g); padding: 12px;
@@ -248,7 +246,6 @@ html, body {
 .game-card .t { font-size: 15px; }
 .game-card.dim { opacity: .55; filter: grayscale(.6); }
 .section-title { margin-top: 10px; }
-.sec-chip { background: var(--g); color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 14px; box-shadow: var(--shadow-s); }
 
 /* 게임 화면: 그룹 색 */
 .screen.play { margin: -12px -14px 0; padding: 12px 14px 0; background: linear-gradient(180deg, var(--g-l) 0%, transparent 220px); border-radius: 0 0 24px 24px; }

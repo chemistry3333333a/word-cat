@@ -5,10 +5,10 @@ import { speak, hasEnglishVoice } from '../tts.js';
 import { sfx } from '../sfx.js';
 import { burst, partyFor, clear as clearFx } from '../fx.js';
 import { partyOverlay, medalArt, avatarOf } from '../cheers.js';
-import { SCENES, sceneSvg, iconSvg } from '../map-art.js';
+import { currentScene } from '../scene.js';
+import { sceneSvg, iconSvg } from '../map-art.js';
 import { levelFromXp } from '../../core/rewards.js';
 import { GAMES } from '../../core/games.js';
-import { buildMap } from '../../core/map.js';
 
 export function resultScreen(el) {
   const r = app.lastResult;
@@ -20,10 +20,8 @@ export function resultScreen(el) {
   const wrong = wrongKeys.map(k => byKey.get(k)).filter(Boolean);
   const lv = levelFromXp(app.state.stats.xp);
   const voice = hasEnglishVoice();
-  const map = buildMap(app.state, app.basicIndex);
-  const zone = map.zones.find(z => z.nodes.some(n => n.id === map.current)) || map.zones.at(-1);
 
-  const scene = (zone?.index || 0) % SCENES.length;
+  const { scene } = currentScene();
 
   const overlays = [];
   if (outcome.levelUp) overlays.push([medalArt({ text: lv.level }), `레벨 업! Lv.${lv.level}`, '새 꾸미기 아이템을 확인해 봐!', 'levelup']);
