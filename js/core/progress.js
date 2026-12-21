@@ -7,6 +7,31 @@ const schedule = (p, today, box) => { p.box = Math.max(0, Math.min(box, INTERVAL
 // 예전 기록(box·due 없음)은 마지막으로 본 다음 날을 복습일로 본다
 export const dueOf = p => p.due || (p.lastSeen && p.status !== 'new' ? addDays(p.lastSeen, 1) : null);
 export const isDue = (p, today) => !!p && p.status !== 'new' && !!dueOf(p) && dueOf(p) <= today;
+
+// '아는 단어'로 넘긴 단어: 바로 외운 걸로 치되, 7일 뒤 복습에서 한 번 확인한다(틀리면 다시 배우는 단어로)
+export function markKnown(state, key, today) {
+  const p = getProgress(state, key);
+  if (p.status !== 'new') return false;
+  p.status = 'known';
+  p.skipped = true;
+  p.lastSeen = today;
+  schedule(p, today, 2);
+  return true;
+}
+
+// 자동 난이도: 최근 새 단어 20개 중 '알아요'로 넘긴 비율
+export const RECENT_NEW = 20;
+function noteNew(state, known) {
+  const r = (state.stats.recentNew ||= []);
+  r.push(known ? 1 : 0);
+  if (r.length > RECENT_NEW) r.splice(0, r.length - RECENT_NEW);
+}
+export function knownRatio(state) {
+  const r = state.stats.recentNew || [];
+  return r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0;
+}
+// 너무 쉬움: 새 단어를 15개 넘게 봤고 80% 이상을 이미 알았다
+export const tooEasy = state => (state.stats.recentNew || []).length >= 15 && knownRatio(state) >= 0.8;
 import { listWords, allStudiedWords, lookupWord, wordKey } from './words.js';
 
 export function emptyDay() {
@@ -54,9 +79,11 @@ export function applyAnswer(state, answer, today, { isLearnGame = false } = {}) 
 
   if (p.status === 'new') {
     if (answer.kind === 'known' && isLearnGame && !seenBefore) {
-      p.status = 'known';
-      p.skipped = true;
+      markKnown(state, key, today);
+      noteNew(state, true);
+      return res;
     } else {
+      noteNew(state, false);
       markLearned(p, day, key, today);
       res.countedNew = true;
       if (!isLearnGame && !answer.correct) { p.wrong += 1; p.lastWrongOn = today; }

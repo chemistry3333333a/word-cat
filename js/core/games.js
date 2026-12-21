@@ -1,5 +1,6 @@
 import { weekKey } from './date.js';
-import { pickNewWords, pickReviewWords, reviewCandidates, remainingNewCap } from './progress.js';
+import { pickNewWords, pickReviewWords, reviewCandidates, remainingNewCap, tooEasy } from './progress.js';
+import { STAGES } from './words.js';
 import { activeEvents } from './rewards.js';
 import { blankSentence, shuffle, sentenceTokens } from './choices.js';
 import { pickSituations, recordTalk } from './talk.js';
@@ -11,6 +12,8 @@ const g = (id, name, group, emoji, extra = {}) => ({ id, name, group, emoji, nee
 export const GAMES = {
   E: g('E', '암기 카드', 'learn', '🃏'),
   K: g('K', '스와이프 점검', 'learn', '👉'),
+  // 한꺼번에 훑기: 아는 단어가 많은 아이용. 모르는 것만 골라서 배운다(하루 새 단어 상한과 상관없이 15개)
+  Z: g('Z', '한꺼번에 훑기', 'learn', '⚡', { roundSize: 15 }),
   A: g('A', '뜻 고르기', 'quiz', '🔤'),
   H: g('H', '문장 빈칸', 'quiz', '📝', { needs: ['ex'] }),
   L: g('L', '그림 맞히기', 'quiz', '🖼️', { needs: ['emoji'] }),
@@ -122,7 +125,7 @@ export function buildRound(gameId, state, basicIndex, today, rng = Math.random) 
   const game = GAMES[gameId];
   let words;
   if (game.apart) words = APART[gameId].pick(state, game.roundSize, rng);
-  else if (game.group === 'learn') words = pickNewWords(state, basicIndex, game.roundSize, today, { bonus: remainingNewCap(state, today) === 0 });
+  else if (game.group === 'learn') words = pickNewWords(state, basicIndex, game.roundSize, today, { bonus: gameId === 'Z' || remainingNewCap(state, today) === 0 });
   else if (game.group === 'event') words = shuffle(weeklyWrongWords(state, basicIndex, today), rng).slice(0, game.roundSize);
   else {
     const ranked = pickReviewWords(state, basicIndex, Infinity, today, { rng });
@@ -136,9 +139,21 @@ export function buildRound(gameId, state, basicIndex, today, rng = Math.random) 
 // 전체 랜덤에서는 말하기를 뺀다(밖에서 갑자기 말하게 되지 않게)
 export function pickGame({ mode = 'random', group } = {}, availability, rng = Math.random) {
   const ids = Object.values(GAMES)
-    .filter(x => x.group !== 'event' && x.group !== 'gboss' && availability[x.id]?.ok && !availability[x.id].bonus && (mode === 'group' ? x.group === group : x.group !== 'speak'))
+    .filter(x => x.group !== 'event' && x.group !== 'gboss' && x.id !== 'Z' && availability[x.id]?.ok && !availability[x.id].bonus && (mode === 'group' ? x.group === group : x.group !== 'speak'))
     .map(x => x.id);
   return ids.length ? ids[Math.floor(rng() * ids.length)] : null;
+}
+
+// 자동 난이도: 기본 단어장에서 새 단어를 대부분 알면 다음 단계로 올리자고 권한다(거절한 날은 다시 묻지 않음)
+export function levelUpOffer(state, today) {
+  const i = STAGES.indexOf(state.settings.basicStartStage);
+  if (state.settings.activeListId !== 'basic' || i < 0 || i >= STAGES.length - 1) return null;
+  if (state.stats.levelUpAsked === today || !tooEasy(state)) return null;
+  return { from: STAGES[i], to: STAGES[i + 1] };
+}
+export function acceptLevelUp(state, offer) {
+  state.settings.basicStartStage = offer.to;
+  state.stats.recentNew = [];
 }
 
 // 오늘 복습: 단어장 복습 게임 중 하나(복습일이 된 단어가 먼저 나온다)
@@ -152,6 +167,8 @@ export function reviewGame(state, basicIndex, today, rng = Math.random, opts = {
 export function quickStartGame(state, basicIndex, today, rng = Math.random, opts = {}) {
   const av = gameAvailability(state, basicIndex, today, opts);
   if (remainingNewCap(state, today) > 0) {
+    // 새 단어를 대부분 이미 알면 한 장씩 외우기 대신 한꺼번에 훑기
+    if (tooEasy(state) && av.Z?.ok) return 'Z';
     const l = pickGame({ mode: 'group', group: 'learn' }, av, rng);
     if (l) return l;
   }

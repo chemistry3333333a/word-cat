@@ -12,14 +12,14 @@ const ens = Array.from({ length: 40 }, (_, i) => 'word' + String.fromCharCode(97
 const idx = buildBasicIndex({ e5: ens.map(W) });
 const learned = (s, keys) => keys.forEach(k => (s.progress[k] = { ...getProgress(s, k), status: 'learning', lastSeen: T }));
 
-test('GAMES has 32 with spec groups', () => {
-  assert.equal(Object.keys(GAMES).length, 32);
+test('GAMES has 33 with spec groups', () => {
+  assert.equal(Object.keys(GAMES).length, 33);
   assert.deepEqual(['XB', 'WB', 'PB'].map(i => [GAMES[i].group, GAMES[i].apart]), [['gboss', true], ['gboss', true], ['gboss', true]]);
   assert.deepEqual(['X', 'QW', 'QP', 'Y', 'BW', 'BP'].map(i => [GAMES[i].group, GAMES[i].apart]), [['quiz', true], ['quiz', true], ['quiz', true], ['build', true], ['build', true], ['build', true]]);
   assert.deepEqual(['R', 'S'].map(i => GAMES[i].group), ['build', 'build']);
   assert.deepEqual(['O', 'P', 'Q'].map(i => GAMES[i].group), ['listen', 'listen', 'listen']);
   assert.equal(GAMES.O.group, 'listen');
-  assert.deepEqual(['E', 'K'].map(i => GAMES[i].group), ['learn', 'learn']);
+  assert.deepEqual(['E', 'K', 'Z'].map(i => GAMES[i].group), ['learn', 'learn', 'learn']);
   assert.deepEqual(['A', 'H', 'L', 'N'].map(i => GAMES[i].group), Array(4).fill('quiz'));
   assert.deepEqual(['B', 'D', 'J', 'G'].map(i => GAMES[i].group), Array(4).fill('speed'));
   assert.deepEqual(['C', 'F', 'M'].map(i => GAMES[i].group), Array(3).fill('spell'));

@@ -185,6 +185,7 @@ const GAME_ICONS = {
   QP: `<rect x="3" y="9" width="12" height="12" rx="2" opacity=".55"/><circle cx="16.500" cy="7.500" r="5"/><g ${hole}>${letter('in', 16.5, 10.6, 8)}</g>`,
   BP: `<rect x="2" y="14" width="9" height="7" rx="1.800"/><rect x="13" y="14" width="9" height="7" rx="1.800" opacity=".55"/>${letter('on', 12, 11, 10)}`,
   I: ICONS.trophy,
+  Z: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" opacity=".55"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
   XB: ICONS.trophy, WB: ICONS.trophy, PB: ICONS.trophy,
   R: ICONS.blocks,
   S: `<rect x="2.500" y="13.500" width="8.500" height="7" rx="1.800"/><rect x="13" y="13.500" width="8.500" height="7" rx="1.800" opacity=".5"/>${letter('?', 12, 11.5, 12)}`,

@@ -2,7 +2,7 @@ import { dayOfWeek, isWeekend, weekKey } from './date.js';
 import { applyAnswer, ensureDay } from './progress.js';
 import { markGoalIfMet } from './goals.js';
 
-export const LEARN_GAMES = ['E', 'K'];
+export const LEARN_GAMES = ['E', 'K', 'Z'];
 export const CHEST_STARS = 30;
 export const DOUBLE_XP_DAY = 3; // 수요일
 export const LOWER_IS_BETTER = ['B'];

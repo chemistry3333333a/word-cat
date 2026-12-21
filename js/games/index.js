@@ -2,6 +2,7 @@
 export const GAME_MODULES = {
   E: () => import('./learn-flash.js'),
   K: () => import('./learn-swipe.js'),
+  Z: () => import('./learn-skim.js'),
   A: () => import('./quiz-meaning.js'),
   H: () => import('./quiz-blank.js'),
   L: () => import('./quiz-picture.js'),

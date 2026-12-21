@@ -22,7 +22,7 @@ test('every zone holds every game once, starts with cards and ends with the boss
   const s = make(); clearZone(s, 0); clearZone(s, 1); clearZone(s, 2);
   for (const z of buildGameMap(s).zones) {
     const ids = z.levels.map(l => l.key);
-    const grammar = ['X', 'Y', 'QW', 'BW', 'QP', 'BP', 'XB', 'WB', 'PB']; // 문법 게임은 문법 지도에서
+    const grammar = ['X', 'Y', 'QW', 'BW', 'QP', 'BP', 'XB', 'WB', 'PB', 'Z']; // 문법 게임은 문법 지도에서, 훑기는 단어 지도·바로 시작에서
     assert.deepEqual([...ids].sort(), Object.keys(GAMES).filter(id => !grammar.includes(id)).sort());
     assert.equal(ids[0], 'E'); assert.equal(ids.at(-1), 'I');
     assert.equal(z.slots.filter(x => x.type === 'chest').length, 2);

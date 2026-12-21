@@ -17,6 +17,10 @@ import { backupDue, backupPromptDue } from '../../core/stats.js';
 import { saveBackupFile } from '../backup-file.js';
 import { dueSummary } from '../../core/progress.js';
 import { wrongNoteCount } from '../../core/notes.js';
+import { placementDone } from '../../core/placement.js';
+import { levelUpOffer, acceptLevelUp } from '../../core/games.js';
+import { STAGE_NAMES } from '../../core/words.js';
+import { confirmDialog, toast } from '../dom.js';
 import { daysBetween } from '../../core/date.js';
 import { grammarSummary } from './grammar.js';
 
@@ -124,6 +128,18 @@ export function homeScreen(el) {
     app.save();
     setTimeout(() => { if (el.isConnected) { sfx.play('win'); partyOverlay({ art: medalArt({ icon: 'star' }), title: `생일 축하해${state.profile.name ? ', ' + state.profile.name : ''}! 🎂`, text: '냥이가 오늘 하루 제일 크게 응원할게냥!' }); } }, 400);
   }
+  // 새 단어가 너무 쉬우면 한 단계 올리자고
+  const up = levelUpOffer(state, today);
+  if (up) note(`<span class="home-medal">${iconSvg('bolt')}</span>`, `😎 너무 쉽지? ${STAGE_NAMES[up.to]} 단어로 올라가 볼까?`, async () => {
+    if (await confirmDialog(`${STAGE_NAMES[up.to]} 단어부터 배울까? ${STAGE_NAMES[up.from]} 단어 중 아직 안 본 건 건너뛰어. (⚙️ → 단어장에서 되돌릴 수 있어)`, { ok: '올라가기', cancel: '그대로 할래' })) {
+      acceptLevelUp(state, up);
+      toast(`${STAGE_NAMES[up.to]} 단어부터 시작할게!`);
+    } else state.stats.levelUpAsked = today;
+    app.save();
+    go('#home', { replace: true });
+  });
+  // 수준 진단을 안 했으면(기본 단어장일 때) 권한다
+  if (!placementDone(state) && state.settings.activeListId === 'basic') note(`<span class="home-medal">${iconSvg('star')}</span>`, '📏 내 단어 수준 찾기 (2분)', () => go('#placement'));
   // 오늘 공부했고 백업할 때가 됐으면 한 번 눌러 저장
   if (backupPromptDue(state, today)) note(`<span class="home-medal">${iconSvg('book')}</span>`, '💾 오늘 기록 저장하기', async () => { if (await saveBackupFile()) go('#home', { replace: true }); });
   if (ev.doubleXp) note(`<span class="home-medal">${iconSvg('bolt')}</span>`, '오늘은 경험치 2배!');

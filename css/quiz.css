@@ -137,3 +137,17 @@
 /* 문법 보스전 하트 */
 .gb-hearts { display: flex; gap: 4px; font-size: 22px; line-height: 1; }
 .gb-hearts span:not(.on) { opacity: .5; }
+/* 수준 진단 */
+.pl-intro { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.pl-intro h2 { margin: 0; }
+.pl-intro p { margin: 0; }
+.pl-cat svg { width: 96px; height: 96px; }
+.pl-skip { margin-top: 10px; width: 100%; opacity: .85; }
+/* 한꺼번에 훑기 */
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; margin: 8px 0; }
+.sk-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 2px solid var(--line, #e3e6ea); border-radius: 12px; background: #fff; font: inherit; cursor: pointer; }
+.sk-chip b { font-size: 15px; word-break: break-word; }
+.sk-chip .sk-ko { display: none; font-size: 12px; color: var(--red-d, #b33); }
+.sk-chip.on { border-color: var(--red, #e5484d); background: var(--red-l, #ffe5e6); }
+.sk-chip.on .sk-ko { display: block; }
+.sk-help { font-size: 13px; }

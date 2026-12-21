@@ -62,7 +62,7 @@ const REVIEW_GROUPS = ['quiz', 'speed', 'spell', 'listen', 'build'];
 // mode: learn(암기 카드) | skip(아는 단어 넘기기) | review(그 칸 단어로 아무 게임)
 export function pickNodeGame(node, state, mode, { hasVoice = true, rng = Math.random } = {}) {
   if (!node || node.status === 'lock') return null;
-  if (mode !== 'review') return node.status === 'done' ? null : mode === 'skip' ? 'K' : 'E';
+  if (mode !== 'review') return node.status === 'done' ? null : mode === 'skip' ? 'Z' : 'E';
   const studied = node.words.filter(w => !isNew(state, w.key));
   if (!studied.length) return null;
   const ids = Object.values(GAMES)

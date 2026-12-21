@@ -51,7 +51,7 @@ test('map: parent list becomes its own map', () => {
 test('node round: learning uses only new words of that node, even past the daily cap', () => {
   const s = createState(T); set(s, e5.slice(0, 4)); ensureDay(s, T).newKeys = Array(20).fill('x');
   const node = buildMap(s, idx).nodes[0];
-  assert.equal(pickNodeGame(node, s, 'learn'), 'E'); assert.equal(pickNodeGame(node, s, 'skip'), 'K');
+  assert.equal(pickNodeGame(node, s, 'learn'), 'E'); assert.equal(pickNodeGame(node, s, 'skip'), 'Z');
   assert.deepEqual(buildNodeRound('E', node, s, idx, T).words.map(w => w.key), e5.slice(4, 10));
 });
 test('node round: review picks a playable game with words of that node only', () => {
@@ -59,7 +59,7 @@ test('node round: review picks a playable game with words of that node only', ()
   const node = buildMap(s, idx).nodes[0], keys = new Set(e5.slice(0, 10));
   for (let i = 1; i < 60; i++) {
     const id = pickNodeGame(node, s, 'review', { hasVoice: false, rng: seededRng(i) });
-    assert.ok(!['E', 'K', 'I', 'O', 'P', 'Q'].includes(id), id);
+    assert.ok(!['E', 'K', 'Z', 'I', 'O', 'P', 'Q'].includes(id), id);
     const r = buildNodeRound(id, node, s, idx, T, seededRng(i));
     assert.ok(r.words.length >= 4 && r.words.every(w => keys.has(w.key)), id);
   }

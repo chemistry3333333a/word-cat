@@ -52,7 +52,7 @@ export function onboardingScreen(el) {
     app.state.profile.name = name.value.trim() || '친구';
     app.state.profile.character = character;
     app.save();
-    go('#home');
+    go('#placement'); // 처음엔 수준 진단부터(건너뛸 수 있음)
   }
 
   el.append(scenePage(scene, 1000,
