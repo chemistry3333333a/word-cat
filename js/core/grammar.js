@@ -1,5 +1,6 @@
-// 문법 게임 공통(조동사·의문사·전치사): 뜻별 문장으로 퀴즈와 문장 만들기 문제를 만든다. 기록은 단어장과 따로 stats[name]에
-//   topics: [{ id, meaning, tip(짧은 설명), alike, pair?, close?, items: [[빈칸(___) 문장, 우리말 뜻, 빈칸 말]] }]
+// 문법 게임 공통(조동사·의문사·전치사·시제): 뜻별 문장으로 퀴즈와 문장 만들기 문제를 만든다. 기록은 단어장과 따로 stats[name]에
+//   topics: [{ id, meaning, tip(짧은 설명), alike?, pair?, close?, items: [[빈칸(___) 문장, 우리말 뜻, 빈칸 말, 틀린 보기?]] }]
+//     틀린 보기(시제처럼 문장마다 동사가 다를 때): 이 문장에만 쓰는 오답 3개. 있으면 alike·pair·wrong 대신 쓴다
 //     alike: 빈칸에 넣어도 뜻이 통해서 오답으로 쓰지 않는 말, pair: 꼭 함께 내는 헷갈리는 오답, close: 뜻 보기로 함께 내지 않는 비슷한 뜻
 //   wrong: 빈칸 오답 후보 { statement, question(빈칸이 맨 앞) }, decoys: 문장 만들기에 섞는 한 단어 조각 후보
 import { shuffle } from './choices.js';
@@ -12,11 +13,11 @@ export const STAR_AT = [1, 3, 6];
 export function makeGrammar({ name, label, topics, wrong, decoys: decoyWords }) {
   const byId = new Map(topics.map(m => [m.id, m]));
 
-  const ITEMS = topics.flatMap(m => m.items.map(([text, ko, answer], i) => {
+  const ITEMS = topics.flatMap(m => m.items.map(([text, ko, answer, wrongs], i) => {
     const [before, after] = text.split('___');
     const first = before === '';
     const ex = `${before}${first ? cap(answer) : answer}${after}`;
-    return { key: `${name}:${m.id}${i}`, fn: m.id, meaning: m.meaning, tip: m.tip, before, after, answer, first, ex, en: ex, exKo: ko, ko: [ko] };
+    return { key: `${name}:${m.id}${i}`, fn: m.id, meaning: m.meaning, tip: m.tip, before, after, answer, first, ex, en: ex, exKo: ko, ko: [ko], ...(wrongs ? { wrongs } : {}) };
   }));
 
   const recordOf = (state, key) => state.stats[name]?.[key];
@@ -52,8 +53,10 @@ export function makeGrammar({ name, label, topics, wrong, decoys: decoyWords }) 
 
   // 빈칸 문제: 정답 + 꼭 넣는 헷갈리는 말(pair) + 뜻이 통하지 않는 말
   function fillOptions(it, rng = Math.random) {
+    const c = x => (it.first ? cap(x) : x);
+    if (it.wrongs) return shuffle([it.answer, ...shuffle(it.wrongs, rng).slice(0, 3)], rng).map(c);
     const m = byId.get(it.fn);
-    const bad = new Set([...m.alike, it.answer]);
+    const bad = new Set([...(m.alike || []), it.answer]);
     const pair = (m.pair || []).filter(x => !bad.has(x));
     const rest = shuffle((it.first ? wrong.question : wrong.statement).filter(x => !bad.has(x) && !pair.includes(x)), rng);
     return shuffle([it.answer, ...[...pair, ...rest].slice(0, 3)], rng).map(x => (it.first ? cap(x) : x));
@@ -81,9 +84,11 @@ export function makeGrammar({ name, label, topics, wrong, decoys: decoyWords }) 
   // 문장 만들기: 문장에 없고 뜻도 통하지 않는 조각 두 개를 섞는다
   function decoys(it, n = 2, rng = Math.random) {
     const m = byId.get(it.fn);
-    const used = new Set([...m.alike, it.answer].flatMap(x => x.toLowerCase().split(' ')));
+    const used = new Set([...(m.alike || []), it.answer].flatMap(x => x.toLowerCase().split(' ')));
     for (const w of it.ex.toLowerCase().split(/\s+/)) used.add(w.replace(/[^a-z']/g, ''));
-    const pair = (m.pair || []).filter(x => !x.includes(' ') && !used.has(x));
+    // 이 문장의 틀린 보기에서 나온 조각(plays, is …)이 가장 헷갈린다
+    const own = [...new Set((it.wrongs || []).flatMap(x => x.toLowerCase().split(' ')))].filter(x => !used.has(x));
+    const pair = [...shuffle(own, rng), ...(m.pair || []).filter(x => !x.includes(' ') && !used.has(x) && !own.includes(x))];
     const rest = shuffle(decoyWords.filter(x => !used.has(x) && !pair.includes(x)), rng);
     return [...pair, ...rest].slice(0, n).map(x => (it.first ? cap(x) : x));
   }
@@ -127,7 +132,9 @@ export function makeGrammar({ name, label, topics, wrong, decoys: decoyWords }) 
         : `여기 ‘${q.word}’는 ‘${m.meaning}’이다냥!`;
     }
     // 고른 말이 여러 뜻에 나오면: 이 뜻과 가까운 뜻 → 그 말이 가장 많이 나오는 뜻
-    const uses = t => (t.id === m.id || m.alike.some(a => a.toLowerCase() === p) ? 0 : t.items.filter(([, , a]) => a.toLowerCase() === p).length);
+    // 문장마다 오답이 따로 있으면(시제) 그 뜻의 규칙을 다시 짚어 준다
+    if (q.wrongs) return `냥이 힌트: ${m.tip}`;
+    const uses = t => (t.id === m.id || (m.alike || []).some(a => a.toLowerCase() === p) ? 0 : t.items.filter(([, , a]) => a.toLowerCase() === p).length);
     const near = new Set([...(m.close || []), ...topics.filter(t => (t.close || []).includes(m.id)).map(t => t.id)]);
     const other = topics.filter(t => uses(t) > 0).sort((a, b) => near.has(b.id) - near.has(a.id) || uses(b) - uses(a))[0];
     return other ? `‘${q.right}’ = ${m.meaning}, ‘${picked}’ = ${other.meaning}. 헷갈리지 마냥!` : `냥이 힌트: ${m.tip}`;
