@@ -12,8 +12,8 @@ const ens = Array.from({ length: 40 }, (_, i) => 'word' + String.fromCharCode(97
 const idx = buildBasicIndex({ e5: ens.map(W) });
 const learned = (s, keys) => keys.forEach(k => (s.progress[k] = { ...getProgress(s, k), status: 'learning', lastSeen: T }));
 
-test('GAMES has 36 with spec groups', () => {
-  assert.equal(Object.keys(GAMES).length, 36);
+test('GAMES has 45 with spec groups', () => {
+  assert.equal(Object.keys(GAMES).length, 45);
   assert.deepEqual(['XB', 'WB', 'PB'].map(i => [GAMES[i].group, GAMES[i].apart]), [['gboss', true], ['gboss', true], ['gboss', true]]);
   assert.deepEqual(['X', 'QW', 'QP', 'Y', 'BW', 'BP'].map(i => [GAMES[i].group, GAMES[i].apart]), [['quiz', true], ['quiz', true], ['quiz', true], ['build', true], ['build', true], ['build', true]]);
   assert.deepEqual(['R', 'S'].map(i => GAMES[i].group), ['build', 'build']);

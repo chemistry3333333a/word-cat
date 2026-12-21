@@ -1,4 +1,4 @@
-// 문법 게임 공통(조동사·의문사·전치사·시제): 뜻별 문장으로 퀴즈와 문장 만들기 문제를 만든다. 기록은 단어장과 따로 stats[name]에
+// 문법 게임 공통(시제·조동사·비교급·의문사·전치사·to부정사·접속사): 뜻별 문장으로 퀴즈와 문장 만들기 문제를 만든다. 기록은 단어장과 따로 stats[name]에
 //   topics: [{ id, meaning, tip(짧은 설명), alike?, pair?, close?, items: [[빈칸(___) 문장, 우리말 뜻, 빈칸 말, 틀린 보기?]] }]
 //     틀린 보기(시제처럼 문장마다 동사가 다를 때): 이 문장에만 쓰는 오답 3개. 있으면 alike·pair·wrong 대신 쓴다
 //     alike: 빈칸에 넣어도 뜻이 통해서 오답으로 쓰지 않는 말, pair: 꼭 함께 내는 헷갈리는 오답, close: 뜻 보기로 함께 내지 않는 비슷한 뜻
@@ -132,8 +132,7 @@ export function makeGrammar({ name, label, topics, wrong, decoys: decoyWords }) 
         : `여기 ‘${q.word}’는 ‘${m.meaning}’이다냥!`;
     }
     // 고른 말이 여러 뜻에 나오면: 이 뜻과 가까운 뜻 → 그 말이 가장 많이 나오는 뜻
-    // 문장마다 오답이 따로 있으면(시제) 그 뜻의 규칙을 다시 짚어 준다
-    if (q.wrongs) return `냥이 힌트: ${m.tip}`;
+    //   (taller 자리에 tallest, because 자리에 so). 어느 뜻의 정답도 아니면(is play 같은 틀린 모양) 규칙을 다시 짚어 준다
     const uses = t => (t.id === m.id || (m.alike || []).some(a => a.toLowerCase() === p) ? 0 : t.items.filter(([, , a]) => a.toLowerCase() === p).length);
     const near = new Set([...(m.close || []), ...topics.filter(t => (t.close || []).includes(m.id)).map(t => t.id)]);
     const other = topics.filter(t => uses(t) > 0).sort((a, b) => near.has(b.id) - near.has(a.id) || uses(b) - uses(a))[0];

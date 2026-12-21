@@ -22,6 +22,9 @@ export const GAMES = {
   QW: g('QW', '의문사 퀴즈', 'quiz', '❓', { apart: true }),
   QP: g('QP', '전치사 퀴즈', 'quiz', '📦', { apart: true }),
   QT: g('QT', '시제 퀴즈', 'quiz', '⏰', { apart: true }),
+  QC: g('QC', '비교급 퀴즈', 'quiz', '📏', { apart: true }),
+  QG: g('QG', 'to·ing 퀴즈', 'quiz', '🏃', { apart: true }),
+  QJ: g('QJ', '접속사 퀴즈', 'quiz', '🪢', { apart: true }),
   B: g('B', '짝맞추기', 'speed', '🔗', { minWords: 6, roundSize: 6 }),
   D: g('D', '60초 O/X', 'speed', '⭕', { timeLimit: 60 }),
   J: g('J', '스와이프 O/X', 'speed', '↔️', { timeLimit: 60 }),
@@ -38,6 +41,9 @@ export const GAMES = {
   BW: g('BW', '의문사 문장', 'build', '❔', { roundSize: 6, apart: true }),
   BP: g('BP', '전치사 문장', 'build', '🧳', { roundSize: 6, apart: true }),
   BT: g('BT', '시제 문장', 'build', '🕰️', { roundSize: 6, apart: true }),
+  BC: g('BC', '비교급 문장', 'build', '⚖️', { roundSize: 6, apart: true }),
+  BG: g('BG', 'to·ing 문장', 'build', '🧗', { roundSize: 6, apart: true }),
+  BJ: g('BJ', '접속사 문장', 'build', '🧷', { roundSize: 6, apart: true }),
   T: g('T', '따라 말하기', 'speak', '🗣️', { needs: ['build'], roundSize: 6, voice: true, mic: true }),
   U: g('U', '빈칸 말하기', 'speak', '💬', { needs: ['ex', 'build'], roundSize: 6, mic: true }),
   V: g('V', '조건 말하기', 'speak', '🎙️', { needs: ['build'], roundSize: 6, mic: true }),
@@ -48,6 +54,9 @@ export const GAMES = {
   WB: g('WB', '의문사 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
   PB: g('PB', '전치사 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
   TB: g('TB', '시제 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
+  CB: g('CB', '비교급 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
+  GB: g('GB', 'to·ing 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
+  JB: g('JB', '접속사 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
 };
 
 export const GROUPS = [

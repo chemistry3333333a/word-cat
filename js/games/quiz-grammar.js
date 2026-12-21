@@ -1,4 +1,4 @@
-// 문법 퀴즈 공통(조동사 X, 의문사 QW, 전치사 QP) — 빈칸에 알맞은 말 고르기, 또는 문장 속 그 말의 뜻 고르기. 문제는 core/grammar.js가 만든다
+// 문법 퀴즈 공통(시제 QT, 조동사 X, 비교급 QC, 의문사 QW, 전치사 QP, to·ing QG, 접속사 QJ) — 빈칸에 알맞은 말 고르기, 또는 문장 속 그 말의 뜻 고르기. 문제는 core/grammar.js가 만든다
 //   boss: 문법 보스전(XB, WB, PB) — 같은 문제를 하트 3개로. 다 틀리기 전에 끝까지 풀면 보스를 물리친다
 import { h, topBar, speakBtn, feedback, recorder, learnCard, sleep } from './kit.js';
 import { grammarMixUp, BOSS_HEARTS } from '../core/grammar-sets.js';

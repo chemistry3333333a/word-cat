@@ -203,64 +203,80 @@ test('the cat explains a word by its most common meaning', () => {
   assert.match(MODAL.mixUp({ ...it, type: 'fill', right: it.answer }, 'will'), /‘will’ = ~할 것이다/);
 });
 
-// 시제: 문장마다 틀린 보기가 따로 있다
-import { TENSE_SET, GRAMMAR_SETS, grammarMixUp } from '../js/core/grammar-sets.js';
+// 시제·비교급·to부정사·접속사: 문장마다 틀린 보기가 따로 있다
+import { TENSE_SET, COMPARE_SET, VERBING_SET, CONJ_SET, GRAMMAR_SETS, grammarMixUp } from '../js/core/grammar-sets.js';
 
-test('tense: 11 meanings, each sentence has one blank and three wrong forms that differ from the answer', () => {
-  assert.equal(TENSE_SET.topics.length, 11);
-  assert.equal(new Set(TENSE_SET.topics.map(m => m.meaning)).size, 11);
-  for (const m of TENSE_SET.topics) {
-    assert.ok(m.items.length >= 6, m.id);
-    assert.ok(!/[a-z]/i.test(m.meaning), m.meaning);
-    for (const [text, ko, answer, wrongs] of m.items) {
-      assert.equal(text.split('___').length, 2, text);
-      assert.ok(ko.trim(), text);
-      assert.equal(wrongs.length, 3, text);
-      assert.equal(new Set([answer, ...wrongs]).size, 4, text);
+const OWN = [[TENSE_SET, 'QT', 'TB'], [COMPARE_SET, 'QC', 'CB'], [VERBING_SET, 'QG', 'GB'], [CONJ_SET, 'QJ', 'JB']];
+for (const [set, quiz, boss] of OWN) {
+  const byId = new Map(set.topics.map(m => [m.id, m]));
+
+  test(`${set.name}: 11 meanings, each sentence has one blank and three wrong forms that differ from the answer`, () => {
+    assert.equal(set.topics.length, 11);
+    assert.equal(new Set(set.topics.map(m => m.meaning)).size, 11);
+    for (const m of set.topics) {
+      assert.ok(m.items.length >= 6, m.id);
+      assert.ok(!/[a-z]/i.test(m.meaning), m.meaning);
+      for (const c of m.close || []) assert.ok(byId.has(c) && c !== m.id, `${m.id} close ${c}`);
+      for (const [text, ko, answer, wrongs] of m.items) {
+        assert.equal(text.split('___').length, 2, text);
+        assert.ok(ko.trim(), text);
+        assert.equal(answer, answer.toLowerCase(), text);
+        assert.equal(wrongs.length, 3, text);
+        assert.equal(new Set([answer, ...wrongs]).size, 4, text);
+      }
     }
-  }
-  assert.equal(new Set(TENSE_SET.ITEMS.map(x => x.ex)).size, TENSE_SET.ITEMS.length);
-  for (const it of TENSE_SET.ITEMS) {
-    const n = sentenceTokens(it.ex).length;
-    assert.ok(n >= 3 && n <= 10, it.ex);
-    assert.ok(/^[A-Z]/.test(it.ex), it.ex);
-  }
+    assert.equal(new Set(set.ITEMS.map(x => x.ex)).size, set.ITEMS.length);
+    for (const it of set.ITEMS) {
+      const n = sentenceTokens(it.ex).length;
+      assert.ok(n >= 3 && n <= 10, it.ex);
+      assert.ok(/^[A-Z]/.test(it.ex), it.ex);
+    }
+  });
+
+  test(`${set.name}: fill options are the answer and its own wrong forms, capitalized at the start`, () => {
+    for (let seed = 0; seed < 5; seed++) for (const it of set.ITEMS) {
+      const opts = set.fillOptions(it, seededRng(seed));
+      assert.equal(new Set(opts).size, 4, it.ex);
+      assert.deepEqual(opts.map(low).sort(), [it.answer, ...it.wrongs].map(low).sort(), it.ex);
+      if (it.first) assert.ok(opts.every(o => /^[A-Z]/.test(o)), it.ex);
+    }
+  });
+
+  test(`${set.name}: meaning options are four and never two close meanings; build decoys are not in the sentence`, () => {
+    for (const it of set.ITEMS) {
+      const opts = set.meaningOptions(it, seededRng(3));
+      const m = byId.get(it.fn);
+      assert.equal(new Set(opts).size, 4, it.ex);
+      assert.ok(opts.includes(m.meaning), it.ex);
+      for (const c of m.close || []) assert.ok(!opts.includes(byId.get(c).meaning), it.ex);
+      const d = set.decoys(it, 2, seededRng(4));
+      const tokens = sentenceTokens(it.ex).map(low);
+      assert.equal(d.length, 2, it.ex);
+      for (const x of d) assert.ok(!tokens.includes(low(x)), `${it.ex}: ${x}`);
+    }
+  });
+
+  test(`${set.name}: a round per game, the boss has ten questions and records are kept apart`, () => {
+    const s = createState('2026-12-20');
+    const r = buildRound(boss, s, new Map(), '2026-12-20', seededRng(1));
+    assert.equal(r.words.length, 10);
+    assert.equal(buildRound(quiz, s, new Map(), '2026-12-20', seededRng(1)).words.length, 8);
+    recordApart(s, quiz, [{ key: r.words[0].key, correct: false, kind: 'answer' }]);
+    assert.equal(s.stats[set.name][r.words[0].key].missed, true);
+  });
+}
+
+test('own wrong forms: the cat contrasts a meaning when the pick is another answer, else repeats the rule', () => {
+  const fill = (set, answer) => set.questions([set.ITEMS.find(x => x.answer === answer)], () => 0.9)[0];
+  assert.match(grammarMixUp('QT', fill(TENSE_SET, 'plays'), 'play'), /-s/);
+  assert.equal(grammarMixUp('QC', fill(COMPARE_SET, 'taller'), 'tallest'), '‘taller’ = 더 ~한 (짧은 말), ‘tallest’ = 가장 ~한 (짧은 말). 헷갈리지 마냥!');
+  assert.equal(grammarMixUp('QJ', fill(CONJ_SET, 'because'), 'so'), '‘because’ = 왜냐하면 (이유), ‘so’ = 그래서 (결과). 헷갈리지 마냥!');
 });
 
-test('tense: fill options are the answer and its own wrong forms, capitalized at the start', () => {
-  for (let seed = 0; seed < 5; seed++) for (const it of TENSE_SET.ITEMS) {
-    const opts = TENSE_SET.fillOptions(it, seededRng(seed));
-    assert.equal(new Set(opts).size, 4, it.ex);
-    assert.deepEqual(opts.map(low).sort(), [it.answer, ...it.wrongs].map(low).sort(), it.ex);
-    if (it.first) assert.ok(opts.every(o => /^[A-Z]/.test(o)), it.ex);
-  }
-});
-
-test('tense: meaning options never pair will with be going to, and build decoys are not in the sentence', () => {
-  const will = TENSE_SET.topics.find(m => m.id === 'will').meaning, going = TENSE_SET.topics.find(m => m.id === 'goingto').meaning;
-  for (const it of TENSE_SET.ITEMS) {
-    const opts = TENSE_SET.meaningOptions(it, seededRng(3));
-    assert.equal(new Set(opts).size, 4, it.ex);
-    assert.ok(!(opts.includes(will) && opts.includes(going)), it.ex);
-    const d = TENSE_SET.decoys(it, 2, seededRng(4));
-    const tokens = sentenceTokens(it.ex).map(low);
-    assert.equal(d.length, 2, it.ex);
-    for (const x of d) assert.ok(!tokens.includes(low(x)), `${it.ex}: ${x}`);
-  }
-  // 틀린 동사 모양 조각이 먼저 섞인다: She is drawing… → draws
-  const drawing = TENSE_SET.ITEMS.find(x => x.answer === 'is drawing');
-  assert.ok(TENSE_SET.decoys(drawing, 2, seededRng(1)).includes('draws'));
-});
-
-test('tense: wrong answers bring back the rule, the set leads the grammar map and records apart', () => {
-  const q = TENSE_SET.questions([TENSE_SET.ITEMS[0]], () => 0.9)[0];
-  assert.equal(q.type, 'fill');
-  assert.match(grammarMixUp('QT', q, 'play'), /-s/);
-  assert.equal(GRAMMAR_SETS[0].set, TENSE_SET);
+test('grammar map order follows school: tense, modals, comparison, wh, prepositions, to·ing, conjunctions', () => {
+  assert.deepEqual(GRAMMAR_SETS.map(g => g.set.label), ['시제', '조동사', '비교급·최상급', '의문사', '전치사', 'to부정사·동명사', '접속사']);
   const s = createState('2026-12-20');
-  const r = buildRound('TB', s, new Map(), '2026-12-20', seededRng(1));
-  assert.equal(r.words.length, 10);
-  recordApart(s, 'QT', [{ key: r.words[0].key, correct: false, kind: 'answer' }]);
-  assert.equal(s.stats.tense[r.words[0].key].missed, true);
-  assert.ok(!buildGameMap(s).zones[0].levels.some(l => ['QT', 'BT', 'TB'].includes(l.key)));
+  assert.ok(!buildGameMap(s).zones[0].levels.some(l => GAMES[l.key].group === 'gboss' || ['QT', 'QC', 'QG', 'QJ', 'BT', 'BC', 'BG', 'BJ'].includes(l.key)));
+  // 틀린 동사 모양 조각이 먼저 섞인다: She is drawing… → draws
+  assert.ok(TENSE_SET.decoys(TENSE_SET.ITEMS.find(x => x.answer === 'is drawing'), 2, seededRng(1)).includes('draws'));
 });
