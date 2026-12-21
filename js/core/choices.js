@@ -22,12 +22,36 @@ export function shuffle(arr, rng = Math.random) {
 
 const kos = w => (w.ko || []).map(s => s.trim());
 
-export function makeChoices(answer, pool, n = 4, field = 'ko', rng = Math.random) {
+// 보기를 뽑을 단어 더미 크기(같은 품사·비슷한 철자 단어가 충분히 들어오게)
+export const POOL_SIZE = 150;
+
+// 틀린 보기가 정답과 얼마나 닮았는지: 같은 품사가 가장 크고, 영어 보기면 철자도 본다. 약간의 무작위로 매번 달라진다
+function likeness(answer, w, field, rng) {
+  let s = rng() * 1.5;
+  if (answer.pos && answer.pos !== 'other' && w.pos === answer.pos) s += 3;
+  if (field === 'en') {
+    const a = answer.en.toLowerCase(), b = w.en.toLowerCase();
+    if (a[0] === b[0]) s += 1;
+    if (a.slice(0, 2) === b.slice(0, 2)) s += 0.5;
+    if (Math.abs(a.length - b.length) <= 1) s += 0.5;
+    if (a.length > 3 && a.slice(-2) === b.slice(-2)) s += 0.5;
+  } else {
+    // 품사 정보가 없는 내 단어장: 우리말 끝 글자(…하다, …한)가 같으면 닮았다고 본다
+    const a = kos(answer)[0] || '', b = kos(w)[0] || '';
+    if (a && b && a.at(-1) === b.at(-1)) s += 1;
+  }
+  return s;
+}
+
+// similar(기본): 정답과 닮은 보기를 먼저 → 품사만 보고 찍을 수 없다. false면 아무 단어나(배치고사처럼 난이도를 맞춰 둔 곳)
+export function makeChoices(answer, pool, n = 4, field = 'ko', rng = Math.random, { similar = true } = {}) {
   const right = field === 'ko' ? kos(answer)[0] : answer.en;
   const ansKo = new Set(kos(answer));
   const seen = new Set([right]);
   const out = [right];
-  for (const w of shuffle(pool, rng)) {
+  let cands = shuffle(pool, rng);
+  if (similar) cands = cands.map(w => ({ w, s: likeness(answer, w, field, rng) })).sort((a, b) => b.s - a.s).map(x => x.w);
+  for (const w of cands) {
     if (out.length >= n) break;
     if (w.key === answer.key || w.en === answer.en) continue;
     if (kos(w).some(k => ansKo.has(k))) continue;

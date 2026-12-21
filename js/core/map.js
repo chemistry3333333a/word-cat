@@ -1,7 +1,7 @@
 // 단어 지도: 공부 중인 단어장을 10단어 = 1칸, 10칸 = 1구역으로 나눈다
 import { listWords, STAGE_NAMES } from './words.js';
 import { GAMES, eligibleWords } from './games.js';
-import { shuffle } from './choices.js';
+import { shuffle, POOL_SIZE } from './choices.js';
 import { buildStops, zoneSlots } from './map-stops.js';
 
 export const NODE_WORDS = 10;
@@ -77,6 +77,6 @@ export function buildNodeRound(gameId, node, state, basicIndex, today, rng = Mat
   let words;
   if (game.group === 'learn') words = fresh.length ? fresh : node.words;
   else words = shuffle(eligibleWords(gameId, node.words.filter(w => !isNew(state, w.key))), rng).slice(0, game.roundSize);
-  const pool = shuffle([...basicIndex.values()], rng).slice(0, 60).concat(words);
+  const pool = shuffle([...basicIndex.values()], rng).slice(0, POOL_SIZE).concat(words);
   return { gameId, words, pool, timeLimit: game.timeLimit, today };
 }

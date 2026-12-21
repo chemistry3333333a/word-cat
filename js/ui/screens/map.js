@@ -96,7 +96,7 @@ export function mapScreen(el) {
     const starText = `내 최고 기록 별 ${s.stars}개`;
     if (s.status === 'lock') sheet.replaceChildren(info(s.type === 'boss' ? '이 구역의 단어 칸을 모두 끝내면 나타나' : '앞의 단어 칸을 끝내면 열려'), toHere());
     else if (s.type === 'chest') {
-      sheet.replaceChildren(info(s.status === 'done' ? '이미 열어 본 상자야' : '별이나 꾸미기 아이템이 들어 있어!'), s.status === 'done' ? toHere() : button('열기', () => openChest(s)));
+      sheet.replaceChildren(info(s.status === 'done' ? '이미 열어 본 상자야' : '뭐가 나올까? 별, 아이템, XP 티켓…'), s.status === 'done' ? toHere() : button('열기', () => openChest(s)));
     } else if (s.type === 'boss') {
       sheet.replaceChildren(info(...(s.status === 'done' ? ['물리쳤어!', starText] : ['이 구역에서 자주 틀린 단어로 싸워', '이기면 구역 완료!'])), button(s.status === 'done' ? '다시 도전' : '도전하기', play));
     } else {

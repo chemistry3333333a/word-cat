@@ -59,7 +59,7 @@ export function playScreen(el, params, query = {}) {
     ? buildStopRound(gameId, stop, app.state, app.basicIndex, app.today())
     : fromMap
     ? buildNodeRound(gameId, node, app.state, app.basicIndex, app.today())
-    : buildRound(gameId, app.state, app.basicIndex, app.today());
+    : buildRound(gameId, app.state, app.basicIndex, app.today(), Math.random, { freshFirst: routeId === 'quick' });
   // 오답 노트에서 '틀린 문장 다시 풀기': 그 묶음에서 틀린 문장만
   if (query.notes) {
     round.words = grammarNotesRound(gameId, app.state, GAMES[gameId].roundSize, Math.random) || [];

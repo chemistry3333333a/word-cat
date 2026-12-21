@@ -15,6 +15,27 @@ test('makeChoices never duplicates meaning', () => {
   for (let s = 0; s < 20; s++) { const c = makeChoices(pool[0], pool, 4, 'ko', seededRng(s)); assert.equal(new Set(c).size, c.length); }
 });
 test('makeChoices en field', () => assert.ok(makeChoices(pool[1], pool, 4, 'en', seededRng(4)).includes('river')));
+test('makeChoices prefers wrong answers of the same part of speech', () => {
+  const P = (en, ko, pos) => ({ key: en, en, ko: [ko], pos });
+  const verbs = ['jump', 'swim', 'sing', 'read', 'cook'].map((e, i) => P(e, '동사' + i + '하다', 'verb'));
+  const nouns = Array.from({ length: 40 }, (_, i) => P('thing' + i, '물건' + i, 'noun'));
+  const ans = P('run', '달리다', 'verb');
+  for (let s = 0; s < 20; s++) {
+    const c = makeChoices(ans, [...nouns, ...verbs, ans], 4, 'ko', seededRng(s));
+    assert.ok(c.filter(x => x.startsWith('동사')).length === 3, c.join(','));
+  }
+  // similar:false는 예전처럼 아무 단어나 → 명사가 섞인다
+  const mixed = Array.from({ length: 20 }, (_, s) => makeChoices(ans, [...nouns, ...verbs, ans], 4, 'ko', seededRng(s), { similar: false }));
+  assert.ok(mixed.some(c => c.some(x => x.startsWith('물건'))));
+});
+test('makeChoices en: look-alike spellings come first among the same part of speech', () => {
+  const P = (en, pos) => ({ key: en, en, ko: [en + '뜻'], pos });
+  const pool = [P('brave', 'adj'), P('brain', 'noun'), P('bread', 'noun'), P('kitten', 'noun'), P('ocean', 'noun'), P('pencil', 'noun'), P('rabbit', 'noun')];
+  const ans = P('break', 'noun');
+  let hits = 0;
+  for (let s = 0; s < 30; s++) hits += makeChoices(ans, pool, 3, 'en', seededRng(s)).filter(x => ['brain', 'bread'].includes(x)).length;
+  assert.ok(hits >= 45, `look-alikes picked ${hits}/60`);
+});
 test('makeChoices small pool returns what it can', () => assert.equal(makeChoices(pool[0], pool.slice(0, 2), 4, 'ko', seededRng(5)).length, 2));
 test('letterTiles contains all letters plus extras', () => {
   const t = letterTiles('look after', 3, seededRng(6));

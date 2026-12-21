@@ -71,11 +71,11 @@ test('stops: finishing keeps the best stars; a lost boss stays open', () => {
 });
 test('stops: chest gives an unlocked item or stars, once', () => {
   const s = fresh(50), chest = stops(s)[2];
-  const r = openMapChest(s, chest, () => 0);
+  const r = openMapChest(s, chest, () => 0.1);
   assert.equal(r.item.character, 'cat'); assert.equal(r.item.unlockLevel, 1); assert.deepEqual(s.avatar.owned.cat, [r.item.id]);
-  assert.equal(openMapChest(s, stops(s)[2], () => 0), null);
+  assert.equal(openMapChest(s, stops(s)[2], () => 0.1), null);
   const s2 = fresh(50);
-  assert.deepEqual(openMapChest(s2, stops(s2)[2], () => 0.99), { stars: 30 }); assert.equal(s2.stats.stars, 30);
+  assert.deepEqual(openMapChest(s2, stops(s2)[2], () => 0.99), { stars: 50 }); assert.equal(s2.stats.stars, 50);
   const s3 = fresh(10);
   assert.equal(openMapChest(s3, stops(s3)[2], () => 0), null);
 });

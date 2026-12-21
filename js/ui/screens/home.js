@@ -2,14 +2,15 @@ import { app } from '../../app.js';
 import { h } from '../dom.js';
 import { go } from '../router.js';
 import { dayProgress, currentStreak } from '../../core/goals.js';
-import { levelFromXp, activeEvents, openChest } from '../../core/rewards.js';
+import { levelFromXp, activeEvents } from '../../core/rewards.js';
+import { openChest } from '../../core/chest.js';
 import { GAMES, GROUPS } from '../../core/games.js';
 import { buildGameMap } from '../../core/game-map.js';
 import { buildVerbMap, VERB_GAMES } from '../../core/verb-map.js';
 import { nodeLabel } from '../../core/map-topics.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
-import { partyOverlay, chestArtBig, avatarOf, medalArt } from '../cheers.js';
+import { partyOverlay, chestOverlay, avatarOf, medalArt } from '../cheers.js';
 import { catGreeting, birthdayPartyDue } from '../../core/cat-talk.js';
 import { currentScene, scenePage } from '../scene.js';
 import { SCENES, iconSvg, gameIconSvg, chestSvg, bossSvg, FLAME, GROUP_ICON } from '../map-art.js';
@@ -119,7 +120,7 @@ export function homeScreen(el) {
     const r = openChest(state);
     app.save();
     sfx.play('win');
-    partyOverlay({ art: chestArtBig(), title: `별 ${r.stars}개를 얻었어!`, text: '별을 모아 꾸미기 아이템을 사 봐', onClose: () => go('#home') });
+    chestOverlay(r, () => go('#home'));
   });
   if (ev.bossOpen && !ev.bossBeaten) note(bossSvg(), '주말 오답 보스전이 열렸어!', () => go('#play/I'));
   // 생일이면 한 해에 한 번 축하 화면

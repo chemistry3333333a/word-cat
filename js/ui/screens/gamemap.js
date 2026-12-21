@@ -76,7 +76,7 @@ export function gameMapScreen(el) {
     mark(key);
     const chest = map.zones[zi].slots.find(s => s.type && s.key === key);
     if (chest) {
-      const text = { done: '이미 열어 본 상자야', open: '별이나 꾸미기 아이템이 들어 있어!', lock: '앞의 게임을 끝내면 열려' }[chest.status];
+      const text = { done: '이미 열어 본 상자야', open: '뭐가 나올까? 별, 아이템, XP 티켓…', lock: '앞의 게임을 끝내면 열려' }[chest.status];
       sheet.replaceChildren(info('보물상자', text), chest.status === 'open' ? button('열기', () => openChest(chest)) : toHere());
       return;
     }

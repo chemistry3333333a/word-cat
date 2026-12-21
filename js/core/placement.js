@@ -19,7 +19,7 @@ export function createPlacement(basicIndex, rng = Math.random) {
     if (result !== null) return null;
     const w = decks[si][used[si]++];
     if (!w) { result = si; return null; } // 단어가 모자라면 여기서
-    current = { word: w, stage: STAGES[si], options: makeChoices(w, all, 4, 'ko', rng), right: w.ko[0] };
+    current = { word: w, stage: STAGES[si], options: makeChoices(w, all, 4, 'ko', rng, { similar: false }), right: w.ko[0] };
     return current;
   }
 

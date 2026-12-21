@@ -100,6 +100,21 @@ test('quickStart prefers learn when new words left', () => {
   ensureDay(s, T).newKeys = Array(20).fill('x');
   assert.ok(['quiz', 'speed', 'spell', 'listen', 'build'].includes(GAMES[quickStartGame(s, idx, T, seededRng(1))].group));
 });
+test('quickStart takes turns: after a learn round comes a game with the words just learned', () => {
+  const s = createState(T); learned(s, ens.slice(0, 20));
+  const day = ensureDay(s, T);
+  day.lastGame = 'E';
+  for (let i = 0; i < 10; i++) assert.notEqual(GAMES[quickStartGame(s, idx, T, seededRng(i))].group, 'learn');
+  day.lastGame = 'A';
+  assert.equal(GAMES[quickStartGame(s, idx, T, seededRng(1))].group, 'learn');
+  // 방금 배운 단어(오늘 newKeys, 아직 못 맞힘)가 맨 앞에
+  const fresh = ens.slice(12, 16);
+  day.newKeys = [...fresh]; day.reviewKeys = [fresh[3]];
+  const r = buildRound('A', s, idx, T, seededRng(2), { freshFirst: true });
+  assert.deepEqual(new Set(r.words.slice(0, 3).map(w => w.key)), new Set(fresh.slice(0, 3)));
+  const plain = buildRound('A', s, idx, T, seededRng(2));
+  assert.notDeepEqual(new Set(plain.words.slice(0, 3).map(w => w.key)), new Set(fresh.slice(0, 3)));
+});
 
 test('listen O: needs sentences and an English voice', () => {
   const s = createState(T); learned(s, ens.slice(0, 10));

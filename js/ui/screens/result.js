@@ -46,7 +46,7 @@ export function resultScreen(el) {
 
   const won = [1, 2, 3].map(i => h('span', { html: `${iconSvg('star').replace('<svg', '<svg class="slot-star"').replace(' fill="#fff"', '')}${i <= outcome.stars ? iconSvg('star').replace('<svg', '<svg class="won"').replace(' fill="#fff"', '') : ''}` }));
   const retry = passed && !passed.cleared && !passed.replay;
-  const news = [result.newBest && '신기록!', result.bossWin && '보스 처치! 보물상자를 받았어!', mapBossWin && '보스를 물리쳤어!', outcome.feverXp > 0 && `🔥 피버 보너스 +${outcome.feverXp} XP`, passed?.first && !passed.boss && '통과! 다음 게임이 열렸어'].concat(retry ? (passed.boss ? '아깝다! 보스를 다시 만나러 가 볼까?' : `별 ${passed.need}개를 받으면 통과야. 다시 해 볼까?`) : []).filter(Boolean);
+  const news = [result.newBest && '신기록!', result.bossWin && '보스 처치! 보물상자를 받았어!', mapBossWin && '보스를 물리쳤어!', outcome.feverXp > 0 && `🔥 피버 보너스 +${outcome.feverXp} XP`, outcome.boostXp > 0 && `🎟️ XP 2배 티켓 +${outcome.boostXp} XP${outcome.boostLeft ? ` (${outcome.boostLeft}판 남음)` : ''}`, passed?.first && !passed.boss && '통과! 다음 게임이 열렸어'].concat(retry ? (passed.boss ? '아깝다! 보스를 다시 만나러 가 볼까?' : `별 ${passed.need}개를 받으면 통과야. 다시 해 볼까?`) : []).filter(Boolean);
   const xpEl = h('span', {}, '+0 XP');
   const finishNow = () => {
     won.forEach(s => s.querySelector('.won')?.classList.add('in'));

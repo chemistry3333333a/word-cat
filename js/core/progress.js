@@ -157,11 +157,14 @@ export function reviewCandidates(state, basicIndex) {
   return pool;
 }
 
-export function pickReviewWords(state, basicIndex, n, today, { excludeKeys = [], rng = Math.random } = {}) {
+// freshFirst: 오늘 배우고 아직 맞혀 보지 않은 단어를 맨 앞에(배우자마자 게임으로 써 보게)
+export function pickReviewWords(state, basicIndex, n, today, { excludeKeys = [], rng = Math.random, freshFirst = false } = {}) {
   const ex = new Set(excludeKeys);
+  const day = state.days[today];
+  const fresh = new Set(freshFirst && day ? (day.newKeys || []).filter(k => !(day.reviewKeys || []).includes(k)) : []);
   return reviewCandidates(state, basicIndex)
     .filter(w => !ex.has(w.key))
-    .map(w => ({ w, s: reviewScore(getProgressRO(state, w.key), today), r: rng() }))
+    .map(w => ({ w, s: reviewScore(getProgressRO(state, w.key), today) + (fresh.has(w.key) ? 1000 : 0), r: rng() }))
     .sort((a, b) => b.s - a.s || a.r - b.r)
     .slice(0, n)
     .map(x => x.w);

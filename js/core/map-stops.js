@@ -1,13 +1,11 @@
 // 지도의 특별 칸: 게임 · 보물상자 · 구역 보스. 안 해도 단어 칸은 계속 나아갈 수 있다
 import { GAMES, eligibleWords } from './games.js';
 import { reviewScore } from './progress.js';
-import { shuffle } from './choices.js';
-import { itemsFor, ensureAvatar, currentLevel } from './avatar.js';
-import { CHEST_STARS } from './rewards.js';
+import { shuffle, POOL_SIZE } from './choices.js';
+import { rollChest } from './chest.js';
 
 const GAME_AFTER = [2, 4, 7];
 const CHEST_AFTER = 5;
-const ITEM_CHANCE = 0.5;
 const ROTATION = ['listen', 'build', 'speed', 'spell'];
 const FALLBACK = ['quiz', 'speed', 'spell', 'build', 'listen'];
 
@@ -66,7 +64,7 @@ export function buildStopRound(gameId, stop, state, basicIndex, today, rng = Mat
     words.sort((a, b) => score(b) - score(a));
   }
   words = words.slice(0, game.roundSize);
-  const pool = shuffle([...basicIndex.values()], rng).slice(0, 60).concat(words);
+  const pool = shuffle([...basicIndex.values()], rng).slice(0, POOL_SIZE).concat(words);
   return { gameId, words: stop.type === 'boss' ? shuffle(words, rng) : words, pool, timeLimit: game.timeLimit, today };
 }
 
@@ -84,15 +82,5 @@ export function openMapChest(state, stop, rng = Math.random) {
   return grantMapChest(state, rng);
 }
 
-// 꾸미기 아이템 또는 별
-export function grantMapChest(state, rng = Math.random) {
-  const ch = state.profile.character, owned = ensureAvatar(state).owned[ch] || [];
-  const items = itemsFor(ch).filter(i => !owned.includes(i.id) && i.unlockLevel <= currentLevel(state));
-  if (items.length && rng() < ITEM_CHANCE) {
-    const item = items[Math.floor(rng() * items.length)];
-    owned.push(item.id);
-    return { item };
-  }
-  state.stats.stars += CHEST_STARS;
-  return { stars: CHEST_STARS };
-}
+// 지도의 보물상자: 아이템·별·XP 티켓 중 하나(chest.js)
+export const grantMapChest = rollChest;

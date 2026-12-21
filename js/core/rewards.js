@@ -3,7 +3,6 @@ import { applyAnswer, ensureDay } from './progress.js';
 import { markGoalIfMet } from './goals.js';
 
 export const LEARN_GAMES = ['E', 'K', 'Z'];
-export const CHEST_STARS = 30;
 export const DOUBLE_XP_DAY = 3; // 수요일
 export const LOWER_IS_BETTER = ['B'];
 
@@ -56,9 +55,14 @@ export function applyRound(state, result, today, basicIndex = null) {
   day.correct += sc.filter(a => a.correct).length;
   day.total += sc.length;
   day.games[result.gameId] = (day.games[result.gameId] || 0) + 1;
+  day.lastGame = result.gameId; // 바로 시작: 배우기 다음엔 게임으로
 
   const stars = starsFor(result);
-  const xp = xpFor(result, today);
+  // 보물상자의 XP 2배 티켓: 남아 있으면 이번 판 XP를 한 번 더 준다
+  const baseXp = xpFor(result, today);
+  const boostXp = state.stats.xpBoost > 0 ? baseXp : 0;
+  if (boostXp) state.stats.xpBoost -= 1;
+  const xp = baseXp + boostXp;
   state.stats.stars += stars;
   state.stats.xp += xp;
   day.xp += xp;
@@ -72,7 +76,7 @@ export function applyRound(state, result, today, basicIndex = null) {
   const levelUp = levelFromXp(state.stats.xp).level > before;
   result.newBest = newBest;
   const feverXp = feverBonus(result) * 2 * (dayOfWeek(today) === DOUBLE_XP_DAY ? 2 : 1);
-  return { stars, xp, levelUp, goal, newBest, feverXp };
+  return { stars, xp, levelUp, goal, newBest, feverXp, boostXp, boostLeft: state.stats.xpBoost || 0 };
 }
 
 export function activeEvents(state, today) {
@@ -82,12 +86,4 @@ export function activeEvents(state, today) {
     bossBeaten: state.stats.bossWins.includes(weekKey(today)),
     chestReady: state.stats.chests.some(c => !c.opened),
   };
-}
-
-export function openChest(state) {
-  const c = state.stats.chests.find(x => !x.opened);
-  if (!c) return null;
-  c.opened = true;
-  state.stats.stars += CHEST_STARS;
-  return { stars: CHEST_STARS };
 }
