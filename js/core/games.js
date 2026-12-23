@@ -36,6 +36,7 @@ export const GAMES = {
   O: g('O', '문장 듣고 뜻', 'listen', '👂', { needs: ['sentence'], roundSize: 6, voice: true }),
   P: g('P', '들린 단어 고르기', 'listen', '🦻', { needs: ['ex'], roundSize: 8, voice: true }),
   Q: g('Q', '문장 만들기', 'listen', '🧩', { needs: ['build'], roundSize: 6, voice: true }),
+  DL: g('DL', '듣기 탐정', 'listen', '🕵️', { roundSize: 4, voice: true, apart: true }),
   R: g('R', '문장 조립', 'build', '🧱', { needs: ['buildShort'], roundSize: 6 }),
   S: g('S', '헷갈리는 조각', 'build', '🧩', { needs: ['build'], roundSize: 6 }),
   Y: g('Y', '조동사 문장', 'build', '🔧', { roundSize: 6, apart: true }),
@@ -132,6 +133,7 @@ export function gameAvailability(state, basicIndex, today, { hasVoice = true, ha
 const APART = {
   W: { pick: pickSituations, record: recordTalk },
   DT: { pick: pickCases, record: recordCases },
+  DL: { pick: (state, n, rng) => pickCases(state, n, rng, true), record: (state, answers) => recordCases(state, answers, true) },
   ...Object.fromEntries(Object.entries(GRAMMAR_GAMES).map(([id, { set, kind }]) => [id, { pick: kind === 'quiz' ? set.quizRound : set.buildRound, record: set.record }])),
   ...Object.fromEntries(Object.entries(GRAMMAR_BOSSES).map(([id, set]) => [id, { pick: set.bossRound, record: set.record }])),
 };

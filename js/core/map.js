@@ -66,7 +66,7 @@ export function pickNodeGame(node, state, mode, { hasVoice = true, rng = Math.ra
   const studied = node.words.filter(w => !isNew(state, w.key));
   if (!studied.length) return null;
   const ids = Object.values(GAMES)
-    .filter(g => REVIEW_GROUPS.includes(g.group) && (hasVoice || !g.voice) && eligibleWords(g.id, studied).length >= g.minWords)
+    .filter(g => REVIEW_GROUPS.includes(g.group) && !g.apart && (hasVoice || !g.voice) && eligibleWords(g.id, studied).length >= g.minWords)
     .map(g => g.id);
   return ids.length ? ids[Math.floor(rng() * ids.length)] : 'E';
 }

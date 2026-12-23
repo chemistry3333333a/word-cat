@@ -82,7 +82,7 @@ export function gameMapScreen(el) {
       return;
     }
     const l = findLevel(map, zi, key), need = needStars(zi);
-    const kind = l.king ? '반쯤 이기면 화를 내! 이번엔 영어를 골라야 해' : l.boss ? `자주 틀린 단어로 싸워 · 왕 보스까지 ${toKing(zi)}단계` : l.special ? '고양이 탐정 · 단서를 읽고 범인을 찾아라!' : `${GROUPS.find(g => g.id === GAMES[key].group).name} 게임${themeOf(zi).keys.includes(key) ? ' · 이번 단계의 주제' : ''}`;
+    const kind = l.king ? '반쯤 이기면 화를 내! 이번엔 영어를 골라야 해' : l.boss ? `자주 틀린 단어로 싸워 · 왕 보스까지 ${toKing(zi)}단계` : l.special ? (key === 'DL' ? '듣기 탐정 · 단서를 듣고 누구인지 찾아라!' : '고양이 탐정 · 단서를 읽고 누구인지 찾아라!') : `${GROUPS.find(g => g.id === GAMES[key].group).name} 게임${themeOf(zi).keys.includes(key) ? ' · 이번 단계의 주제' : ''}`;
     const play = () => go(`#play/level?z=${zi}&g=${key}`);
     if (l.status === 'lock') {
       sheet.replaceChildren(info(nameOf(l), kind, zi > map.zone ? `${map.zone + 1}단계 보스를 이기면 열려` : '앞의 게임을 먼저 깨면 열려'), toHere());

@@ -44,6 +44,7 @@ export const GAME_MODULES = {
   U: () => import('./speak-blank.js'),
   V: () => import('./speak-build.js'),
   W: () => import('./speak-talk.js'),
-  DT: () => import('./read-detective.js'),
+  DT: () => import('./read-detective.js').then(m => ({ default: m.makeDetective('DT') })),
+  DL: () => import('./read-detective.js').then(m => ({ default: m.makeDetective('DL', { listen: true }) })),
   I: () => import('./boss.js'),
 };

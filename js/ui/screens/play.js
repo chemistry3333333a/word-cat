@@ -77,7 +77,7 @@ export function playScreen(el, params, query = {}) {
   const holder = h('div', { class: `screen play g-${GAMES[gameId].group}${loose ? ' loose' : ''}` });
   el.append(sceneBackdrop(scene), holder);
 
-  if (gameId === 'DT') round.rank = detectiveRank(app.state).name;
+  if (['DT', 'DL'].includes(gameId)) round.rank = detectiveRank(app.state).name;
   const ctx = {
     speak, stopSpeaking, hasVoice: hasEnglishVoice(), rng: Math.random,
     avatar: () => avatarOf(app.state, 40),

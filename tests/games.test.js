@@ -12,8 +12,8 @@ const ens = Array.from({ length: 40 }, (_, i) => 'word' + String.fromCharCode(97
 const idx = buildBasicIndex({ e5: ens.map(W) });
 const learned = (s, keys) => keys.forEach(k => (s.progress[k] = { ...getProgress(s, k), status: 'learning', lastSeen: T }));
 
-test('GAMES has 46 with spec groups', () => {
-  assert.equal(Object.keys(GAMES).length, 46);
+test('GAMES has 47 with spec groups', () => {
+  assert.equal(Object.keys(GAMES).length, 47);
   assert.deepEqual(['XB', 'WB', 'PB'].map(i => [GAMES[i].group, GAMES[i].apart]), [['gboss', true], ['gboss', true], ['gboss', true]]);
   assert.deepEqual(['X', 'QW', 'QP', 'Y', 'BW', 'BP'].map(i => [GAMES[i].group, GAMES[i].apart]), [['quiz', true], ['quiz', true], ['quiz', true], ['build', true], ['build', true], ['build', true]]);
   assert.deepEqual(['R', 'S'].map(i => GAMES[i].group), ['build', 'build']);
@@ -26,6 +26,7 @@ test('GAMES has 46 with spec groups', () => {
   assert.equal(GAMES.I.group, 'event');
   assert.deepEqual(GROUPS.map(g => g.id), ['learn', 'quiz', 'speed', 'spell', 'listen', 'build', 'speak', 'read']);
   assert.deepEqual([GAMES.DT.group, GAMES.DT.apart], ['read', true]);
+  assert.deepEqual([GAMES.DL.group, GAMES.DL.apart, GAMES.DL.voice], ['listen', true, true]);
   assert.deepEqual(['T', 'U', 'V', 'W'].map(i => GAMES[i].group), Array(4).fill('speak'));
 });
 test('eligibleWords filters by needs', () => {

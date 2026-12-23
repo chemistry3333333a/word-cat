@@ -16,7 +16,7 @@ const THEMES = [
   { name: '말하기', emoji: '🎤', keys: ['T', 'U', 'V', 'W'] },
   { name: '퀴즈', emoji: '⭐', keys: ['A', 'H', 'L', 'N'] },
 ];
-export const SPECIAL = 'DT'; // 단계마다 한 번, 가운데에 나오는 특별 사건
+export const SPECIALS = ['DT', 'DL']; // 단계마다 한 번, 가운데에 나오는 특별 사건: 읽기와 듣기를 번갈아
 const MIDDLE = 9;            // 카드·특별 사건·보스를 뺀 게임 수
 const SPECIAL_AFTER = 5;
 const CHEST_AFTER = [4, 9];
@@ -62,9 +62,15 @@ function middleOf(zone) {
   return middles[zone];
 }
 
-function zoneOrder(zone) {
+// 짝수 번째 단계는 듣기 탐정. 바로 옆 칸이 듣기 게임이거나 이미 읽기 탐정을 깬 단계면 읽기 탐정을 그대로 둔다
+function specialOf(state, zone) {
+  const besideListen = middleOf(zone).slice(SPECIAL_AFTER - 1, SPECIAL_AFTER + 1).some(k => GAMES[k].group === 'listen');
+  return zone % 2 === 1 && !besideListen && !recordOf(state, zone, 'DT') ? 'DL' : 'DT';
+}
+
+function zoneOrder(state, zone) {
   const m = middleOf(zone);
-  return ['E', ...m.slice(0, SPECIAL_AFTER), SPECIAL, ...m.slice(SPECIAL_AFTER), 'I'];
+  return ['E', ...m.slice(0, SPECIAL_AFTER), specialOf(state, zone), ...m.slice(SPECIAL_AFTER), 'I'];
 }
 
 // 예전 지도(한 단계 23칸)의 기록을 한 번만 옮긴다. 하던 단계는 깬 비율만큼 앞 칸을 통과한 것으로 둔다
@@ -76,7 +82,7 @@ function moveOldRecords(state) {
   while (recordOf(state, z, 'I')) z += 1;
   const done = Object.keys(state.stats.gameMap || {}).filter(k => k.startsWith(`${z}:`) && !k.includes('chest')).length;
   if (!done) return;
-  const now = zoneOrder(z).slice(0, -1), missing = now.filter(k => !recordOf(state, z, k));
+  const now = zoneOrder(state, z).slice(0, -1), missing = now.filter(k => !recordOf(state, z, k));
   const owed = Math.round(done / OLD_LEVELS * now.length) - (now.length - missing.length);
   missing.slice(0, Math.max(0, owed)).forEach(k => { records(state)[`${z}:${k}`] = { stars: 0 }; });
 }
@@ -85,10 +91,10 @@ function buildZone(state, index, unlocked) {
   const levels = [], slots = [];
   const beaten = !!recordOf(state, index, 'I'); // 보스를 이긴 단계는 안 해 본 칸이 있어도 완료다
   let open = unlocked;
-  zoneOrder(index).forEach((key, i) => {
+  zoneOrder(state, index).forEach((key, i) => {
     const rec = recordOf(state, index, key);
     const status = rec || beaten ? 'done' : open ? 'cur' : 'lock';
-    const level = { key, zone: index, no: i + 1, status, stars: rec?.stars || 0, boss: key === 'I', special: key === SPECIAL, king: key === 'I' && isKingZone(index) };
+    const level = { key, zone: index, no: i + 1, status, stars: rec?.stars || 0, boss: key === 'I', special: SPECIALS.includes(key), king: key === 'I' && isKingZone(index) };
     if (status !== 'done') open = false;
     levels.push(level);
     slots.push(level);

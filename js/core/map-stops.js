@@ -41,7 +41,7 @@ export function findStop(map, key) {
 }
 
 const playable = (group, words, hasVoice) => Object.values(GAMES)
-  .filter(x => x.group === group && (hasVoice || !x.voice) && eligibleWords(x.id, words).length >= x.minWords)
+  .filter(x => x.group === group && !x.apart && (hasVoice || !x.voice) && eligibleWords(x.id, words).length >= x.minWords)
   .map(x => x.id);
 
 // 음성이나 예문이 없어 원래 종류를 할 수 없으면 할 수 있는 종류로 바꾼다

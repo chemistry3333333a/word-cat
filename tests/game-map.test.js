@@ -25,17 +25,21 @@ test('every zone has 12 levels: cards first, one special case, the boss last, an
     const ids = z.levels.map(l => l.key);
     assert.equal(ids.length, 12); assert.equal(new Set(ids).size, 12, ids.join());
     assert.equal(ids[0], 'E'); assert.equal(ids.at(-1), 'I');
-    assert.deepEqual(z.levels.filter(l => l.special).map(l => l.key), ['DT']);
+    assert.equal(z.levels.filter(l => l.special).length, 1);
+    assert.ok(['DT', 'DL'].includes(z.levels[6].key) && z.levels[6].special);
     assert.equal(z.slots.filter(x => x.type === 'chest').length, 2);
     assert.ok(z.theme.keys.every(k => ids.includes(k)), z.theme.name);
     for (let i = 1; i < ids.length; i++) assert.notEqual(GAMES[ids[i]].group, GAMES[ids[i - 1]].group, ids.join());
     ids.forEach(k => seen.add(k));
   }
+  const cases = zones.map(z => z.levels[6].key);
+  assert.equal(cases[0], 'DT');
+  assert.ok(cases.filter(k => k === 'DL').length >= 8, cases.join());
   assert.deepEqual(zones.slice(0, 8).map(z => z.theme.name), ['첫걸음', '듣기', '스피드', '철자', '문장', '말하기', '퀴즈', '듣기']);
   const grammar = id => GAMES[id].group === 'gboss' || /^(X|Y|[QB][WPTCGJ])$/.test(id);
   assert.deepEqual([...seen].sort(), Object.keys(GAMES).filter(id => id !== 'Z' && !grammar(id)).sort());
   // 어떤 게임도 오래 사라지지 않고, 같은 주제가 돌아와도 구성이 다르다
-  for (let z = 0; z + 4 <= zones.length; z++) assert.equal(new Set(zones.slice(z, z + 4).flatMap(x => x.levels.map(l => l.key))).size, 24, String(z));
+  for (let z = 0; z + 4 <= zones.length; z++) assert.equal(new Set(zones.slice(z, z + 4).flatMap(x => x.levels.filter(l => !l.special).map(l => l.key))).size, 23, String(z));
   assert.notDeepEqual(zones[1].levels.map(l => l.key), zones[7].levels.map(l => l.key));
 });
 test('records from the old 23-level map keep finished zones and a fair share of the one in progress', () => {
@@ -54,6 +58,12 @@ test('records from the old 23-level map keep finished zones and a fair share of 
   // 보스만 남겨 둔 아이는 바로 보스
   const last = make(); last.stats.gameMap = Object.fromEntries(old.map(k => ['0:' + k, { stars: 1 }]));
   assert.equal(buildGameMap(last).current.key, 'I');
+});
+test('a zone where the reading case is already solved keeps it', () => {
+  const s = make(); clearZone(s, 0);
+  const z = [1, 3, 5, 7, 9].find(i => { for (let k = 0; k < i; k++) clearZone(s, k); return buildGameMap(s).zones[i].levels[6].key === 'DL'; });
+  finishLevel(s, z, 'DT', { stars: 3 });
+  assert.deepEqual([buildGameMap(s).zones[z].levels[6].key, buildGameMap(s).zones[z].levels[6].status], ['DT', 'done']);
 });
 test('a fresh map has one current level and shows the next zone locked', () => {
   const m = buildGameMap(make());

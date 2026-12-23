@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMap } from '../js/core/map.js';
+import { buildMap, pickNodeGame } from '../js/core/map.js';
 import { findStop, stopGroup, pickStopGame, buildStopRound, finishStop, openMapChest } from '../js/core/map-stops.js';
 import { createState, migrate } from '../js/core/store.js';
 import { buildBasicIndex } from '../js/core/words.js';
@@ -84,4 +84,13 @@ test('stops: records survive a reload and can be found by key', () => {
   const back = migrate(JSON.parse(JSON.stringify(s)));
   assert.equal(findStop(buildMap(back, idx), g.key).stars, 2);
   assert.equal(findStop(buildMap(back, idx), 'nope'), null);
+});
+test('the word map never picks games that bring their own questions', () => {
+  const words = Array.from({ length: 12 }, (_, i) => ({ key: 'w' + i, en: 'word' + String.fromCharCode(97 + i), ko: ['뜻' + i], ex: `I see the word${String.fromCharCode(97 + i)} now.`, exKo: '해석', pos: 'noun', emoji: '🍎' }));
+  const state = { progress: Object.fromEntries(words.map(w => [w.key, { status: 'learning' }])) };
+  for (let i = 0; i < 300; i++) {
+    const rng = () => (i % 100) / 100;
+    assert.ok(!GAMES[pickNodeGame({ status: 'cur', words }, state, 'review', { rng })].apart);
+    for (const group of ['quiz', 'speed', 'spell', 'listen', 'build']) assert.ok(!GAMES[pickStopGame({ status: 'cur', type: 'game', group, words }, state, { rng })].apart, group);
+  }
 });

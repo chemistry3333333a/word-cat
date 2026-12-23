@@ -16,6 +16,10 @@
 .dt-clue .speak-btn { flex: none; width: 40px; height: 40px; font-size: 16px; }
 .dt-mean { flex: none; min-width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--g-l); color: var(--g-d); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .dt-mean:disabled { opacity: .45; }
+.dt-text [hidden] { display: none; }
+/* 정답이 나오면 글이 넓게 보이게 다시 듣기만 남긴다 */
+.dt-clue.told :is(.dt-mean, .speak-btn + .speak-btn) { display: none; }
+.dt-wave { font-weight: 600; color: #55625c; }
 .play .dt-more { padding: 8px; min-height: 44px; font-size: 15px; }
 /* 키를 견주기 쉽게 가로줄이 있는 벽 */
 .dt-line { display: flex; border-radius: 18px; overflow: hidden; background: repeating-linear-gradient(#eef3f6 0 15px, #d5dfe5 15px 16px); }

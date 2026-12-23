@@ -199,6 +199,7 @@ const GAME_ICONS = {
   QJ: `<circle cx="12" cy="12" r="10"/><g ${hole}>${letter('&amp;', 12, 16, 12)}</g>`,
   BJ: `<rect x="2" y="14" width="9" height="7" rx="1.800"/><rect x="13" y="14" width="9" height="7" rx="1.800" opacity=".55"/>${letter('and', 12, 11, 9.5)}`,
   DT: `<circle cx="10.500" cy="10.500" r="7" fill="none" stroke="#fff" stroke-width="2.400"/>${line('m16 16 5 5', 3.2)}<circle cx="10.500" cy="9" r="2.200"/><path d="M6.800 14.300c.4-4 7-4 7.400 0z"/>`,
+  DL: `<path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="#fff" stroke-width="2.400"/><rect x="2.500" y="13" width="5" height="8" rx="2.200"/><rect x="16.500" y="13" width="5" height="8" rx="2.200"/><circle cx="11.500" cy="13" r="2.600" fill="none" stroke="#fff" stroke-width="1.700"/>${line('m13.400 15 2 2', 1.9)}`,
   I: ICONS.trophy,
   Z: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" opacity=".55"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
   XB: ICONS.trophy, WB: ICONS.trophy, PB: ICONS.trophy, TB: ICONS.trophy, CB: ICONS.trophy, GB: ICONS.trophy, JB: ICONS.trophy,
