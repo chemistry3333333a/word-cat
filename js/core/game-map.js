@@ -1,13 +1,25 @@
-// 게임 지도: 한 단계에 모든 게임이 한 번씩 나오고, 보스를 이기면 다음 단계가 끝없이 열린다
+// 게임 지도: 한 단계는 12칸. 단계마다 주제가 있고, 보스를 이기면 다음 단계가 끝없이 열린다
 import { GAMES, gameAvailability, eligibleWords, buildRound } from './games.js';
 import { pickReviewWords, pickNewWords, reviewCandidates } from './progress.js';
 import { shuffle } from './choices.js';
 import { grantMapChest } from './map-stops.js';
 
-// 같은 종류가 이어지지 않는 순서. 단계마다 시작점을 옮겨 새롭게 느껴지게 한다
-const ORDER = ['A', 'B', 'C', 'O', 'H', 'D', 'T', 'R', 'L', 'J', 'F', 'U', 'P', 'N', 'G', 'V', 'M', 'Q', 'S', 'W'];
-// 문법 게임(조동사·의문사·전치사)은 게임 지도 대신 문법 지도에서 한다
-const CHEST_AFTER = [6, 13];
+// 지도에 나오는 게임. 문법 게임은 문법 지도에서, 훑기는 단어 지도·바로 시작에서 한다
+const ORDER = ['A', 'B', 'C', 'O', 'H', 'D', 'T', 'R', 'L', 'J', 'F', 'U', 'P', 'N', 'G', 'V', 'M', 'Q', 'S', 'W', 'K'];
+const FIRST = { name: '첫걸음', emoji: '🐾', keys: [] };
+const FIRST_GAMES = ['A', 'B', 'L', 'C', 'O', 'D', 'R', 'J', 'T']; // 1단계는 쉬운 것부터 골고루
+const THEMES = [
+  { name: '듣기', emoji: '👂', keys: ['O', 'P', 'F', 'Q'] },
+  { name: '스피드', emoji: '⚡', keys: ['B', 'D', 'J', 'G'] },
+  { name: '철자', emoji: '✏️', keys: ['C', 'F', 'M'] },
+  { name: '문장', emoji: '🧱', keys: ['R', 'H', 'S', 'Q'] },
+  { name: '말하기', emoji: '🎤', keys: ['T', 'U', 'V', 'W'] },
+  { name: '퀴즈', emoji: '⭐', keys: ['A', 'H', 'L', 'N'] },
+];
+export const SPECIAL = 'DT'; // 단계마다 한 번, 가운데에 나오는 특별 사건
+const MIDDLE = 9;            // 카드·특별 사건·보스를 뺀 게임 수
+const SPECIAL_AFTER = 5;
+const CHEST_AFTER = [4, 9];
 const GROWING = ['quiz', 'spell', 'listen', 'build']; // 단계가 오르면 문제 수가 느는 종류
 const FIXED_SIZE = ['M']; // 글자판 크기가 정해져 있다
 const MIN_WORDS = 4;
@@ -17,20 +29,53 @@ const recordOf = (state, zone, key) => state.stats.gameMap?.[`${zone}:${key}`];
 
 export const needStars = zone => (zone === 0 ? 1 : 2);
 
+export const themeOf = zone => (zone === 0 ? FIRST : THEMES[(zone - 1) % THEMES.length]);
+
+// 주제 게임을 한 칸 걸러 놓고, 사이는 가장 오래 안 나온 게임으로 채운다. 같은 종류는 이어지지 않는다
+const middles = [FIRST_GAMES];
+function middleOf(zone) {
+  for (let z = middles.length; z <= zone; z++) {
+    const seen = key => middles.findLastIndex(m => m.includes(key));
+    const { keys } = themeOf(z), rest = ORDER.filter(k => !keys.includes(k)).sort((a, b) => seen(a) - seen(b));
+    const row = [];
+    const groupAt = i => (i < 0 ? 'learn' : GAMES[row[i] || (i % 2 === 0 && keys[i / 2]) || 'I'].group);
+    for (let i = 0; i < MIDDLE; i++) {
+      row.push(i % 2 === 0 && keys[i / 2] ? keys[i / 2]
+        : rest.splice(rest.findIndex(k => GAMES[k].group !== groupAt(i - 1) && GAMES[k].group !== groupAt(i + 1)), 1)[0]);
+    }
+    middles.push(row);
+  }
+  return middles[zone];
+}
+
 function zoneOrder(zone) {
-  const at = (zone * 7) % ORDER.length;
-  const r = [...ORDER.slice(at), ...ORDER.slice(0, at)];
-  return ['E', ...r.slice(0, 8), 'K', ...r.slice(8), 'I'];
+  const m = middleOf(zone);
+  return ['E', ...m.slice(0, SPECIAL_AFTER), SPECIAL, ...m.slice(SPECIAL_AFTER), 'I'];
+}
+
+// 예전 지도(한 단계 23칸)의 기록을 한 번만 옮긴다. 하던 단계는 깬 비율만큼 앞 칸을 통과한 것으로 둔다
+const OLD_LEVELS = 22;
+function moveOldRecords(state) {
+  if (state.stats.mapVersion === 2) return;
+  state.stats.mapVersion = 2;
+  let z = 0;
+  while (recordOf(state, z, 'I')) z += 1;
+  const done = Object.keys(state.stats.gameMap || {}).filter(k => k.startsWith(`${z}:`) && !k.includes('chest')).length;
+  if (!done) return;
+  const now = zoneOrder(z).slice(0, -1), missing = now.filter(k => !recordOf(state, z, k));
+  const owed = Math.round(done / OLD_LEVELS * now.length) - (now.length - missing.length);
+  missing.slice(0, Math.max(0, owed)).forEach(k => { records(state)[`${z}:${k}`] = { stars: 0 }; });
 }
 
 function buildZone(state, index, unlocked) {
   const levels = [], slots = [];
+  const beaten = !!recordOf(state, index, 'I'); // 보스를 이긴 단계는 안 해 본 칸이 있어도 완료다
   let open = unlocked;
   zoneOrder(index).forEach((key, i) => {
     const rec = recordOf(state, index, key);
-    const status = rec ? 'done' : open ? 'cur' : 'lock';
-    const level = { key, zone: index, no: i + 1, status, stars: rec?.stars || 0, boss: key === 'I' };
-    if (!rec) open = false;
+    const status = rec || beaten ? 'done' : open ? 'cur' : 'lock';
+    const level = { key, zone: index, no: i + 1, status, stars: rec?.stars || 0, boss: key === 'I', special: key === SPECIAL };
+    if (status !== 'done') open = false;
     levels.push(level);
     slots.push(level);
     const c = CHEST_AFTER.indexOf(i + 1);
@@ -39,11 +84,12 @@ function buildZone(state, index, unlocked) {
       slots.push({ type: 'chest', key: chest, zone: index, status: recordOf(state, index, chest) ? 'done' : open ? 'open' : 'lock' });
     }
   });
-  return { index, levels, slots, done: levels.filter(l => l.status === 'done').length, cleared: levels.at(-1).status === 'done' };
+  return { index, theme: themeOf(index), levels, slots, done: levels.filter(l => l.status === 'done').length, cleared: levels.at(-1).status === 'done' };
 }
 
 // 지금 단계까지 + 잠긴 다음 단계 하나
 export function buildGameMap(state) {
+  moveOldRecords(state);
   const zones = [];
   do zones.push(buildZone(state, zones.length, true)); while (zones.at(-1).cleared);
   const zone = zones.length - 1;

@@ -1,9 +1,9 @@
-// 게임 지도 — 모든 게임을 차례로 깨며 단계를 올린다
+// 게임 지도 — 주제가 있는 단계를 하나씩 깨며 올라간다
 import { app } from '../../app.js';
 import { h, toast } from '../dom.js';
 import { go } from '../router.js';
 import { GAMES, GROUPS } from '../../core/games.js';
-import { buildGameMap, findLevel, levelReady, skipLevel, openLevelChest, needStars } from '../../core/game-map.js';
+import { buildGameMap, findLevel, levelReady, skipLevel, openLevelChest, needStars, themeOf } from '../../core/game-map.js';
 import { levelFromXp } from '../../core/rewards.js';
 import { hasEnglishVoice } from '../tts.js';
 import { canListen } from '../stt.js';
@@ -36,7 +36,7 @@ export function gameMapScreen(el) {
     sheet);
   el.append(screen);
 
-  const nameOf = l => (l.boss ? BOSS_NAMES[stageScene(l.zone)] : GAMES[l.key].name);
+  const nameOf = l => (l.boss ? BOSS_NAMES[stageScene(l.zone)] : l.special ? '특별 사건' : GAMES[l.key].name);
   const button = (text, fn) => h('button', { class: 'map-go', onclick: fn }, text);
   const small = (text, fn) => h('button', { class: 'map-skip', onclick: fn }, text);
   const info = (big, ...rest) => h('div', { class: 'map-info' }, h('strong', {}, big), rest.map(t => h('small', {}, t)));
@@ -57,10 +57,10 @@ export function gameMapScreen(el) {
     screen.style.background = sc.layers.at(-1);
     scroll.innerHTML = zoneSvg(stageScene(i), zone.slots.map(s => (s.type ? s
       : s.boss ? { ...s, type: 'boss', status: s.status === 'cur' ? 'open' : s.status }
-      : { id: s.key, status: s.status, stars: s.stars, ratio: 0, icon: s.key, name: nameOf(s) })));
+      : { id: s.key, special: s.special, status: s.status, stars: s.stars, ratio: 0, icon: s.key, name: nameOf(s) })));
     const says = { done: '완료', cur: '지금 할 게임', open: '열 수 있음', lock: '잠김' };
     zone.slots.forEach(s => nodeEl(s.key).setAttribute('aria-label', s.type ? `보물상자, ${says[s.status]}` : `${s.no}번 ${nameOf(s)}, ${says[s.status]}${s.status === 'done' ? `, 별 ${s.stars}개` : ''}`));
-    title.textContent = `${i + 1}단계 · ${sc.name}`;
+    title.textContent = `${i + 1}단계 · ${zone.theme.emoji} ${zone.theme.name}`;
     count.textContent = zone.cleared ? '단계 완료!' : `${zone.done} / ${zone.levels.length}`;
     count.classList.toggle('clear', zone.cleared);
     seg.replaceChildren(...zone.levels.map(l => h('i', { class: l.status === 'done' ? 'on' : '' })));
@@ -81,7 +81,7 @@ export function gameMapScreen(el) {
       return;
     }
     const l = findLevel(map, zi, key), need = needStars(zi);
-    const kind = l.boss ? '자주 틀린 단어로 싸워' : `${GROUPS.find(g => g.id === GAMES[key].group).name} 게임`;
+    const kind = l.boss ? '자주 틀린 단어로 싸워' : l.special ? '고양이 탐정 · 단서를 읽고 범인을 찾아라!' : `${GROUPS.find(g => g.id === GAMES[key].group).name} 게임${themeOf(zi).keys.includes(key) ? ' · 이번 단계의 주제' : ''}`;
     const play = () => go(`#play/level?z=${zi}&g=${key}`);
     if (l.status === 'lock') {
       sheet.replaceChildren(info(nameOf(l), kind, zi > map.zone ? `${map.zone + 1}단계 보스를 이기면 열려` : '앞의 게임을 먼저 깨면 열려'), toHere());
@@ -97,7 +97,7 @@ export function gameMapScreen(el) {
       sheet.replaceChildren(info(nameOf(l), ready.reason, ready.learn ? '단어를 더 배우면 할 수 있어' : null), h('div', { class: 'map-acts' }, acts));
       return;
     }
-    if (l.status === 'done') sheet.replaceChildren(info(nameOf(l), kind, l.stars ? `내 최고 기록 별 ${l.stars}개` : '건너뛴 게임이야. 지금 해 볼 수 있어'), button(l.stars ? '한 번 더' : '게임하기', play));
+    if (l.status === 'done') sheet.replaceChildren(info(nameOf(l), kind, l.stars ? `내 최고 기록 별 ${l.stars}개` : '아직 안 해 본 게임이야. 지금 해 볼 수 있어'), button(l.stars ? '한 번 더' : '게임하기', play));
     else sheet.replaceChildren(info(nameOf(l), kind, l.boss ? `이기면 ${zi + 2}단계로 올라가!` : need > 1 ? `별 ${need}개를 받으면 통과!` : '끝까지 하면 통과!'),
       h('div', { class: 'map-acts' }, button(l.boss ? '도전하기' : '시작하기', play), ready.skip ? small('건너뛰기', () => skip(key, ready)) : null));
   }
@@ -135,7 +135,7 @@ export function gameMapScreen(el) {
 
   const remember = () => { lastSeen = { zone: map.zone, slot: map.zones[map.zone].slots.findIndex(s => s.key === map.current.key) }; };
   showZone(map.zone, lastSeen?.zone === map.zone ? lastSeen.slot : -1);
-  if (lastSeen && lastSeen.zone < map.zone) toast(`${map.zone + 1}단계가 열렸어!`);
+  if (lastSeen && lastSeen.zone < map.zone) toast(`${map.zone + 1}단계가 열렸어! 이번 주제는 ${themeOf(map.zone).name}`);
   remember();
   return clearFx;
 }

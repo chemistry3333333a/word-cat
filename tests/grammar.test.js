@@ -167,7 +167,7 @@ test('weak grammar lists missed meanings across topics, lowest right rate first'
 test('grammar games live on the grammar map, not the game map', () => {
   const keys = buildGameMap(createState('2026-12-20')).zones[0].levels.map(l => l.key);
   for (const id of Object.keys(GRAMMAR_GAMES)) assert.ok(!keys.includes(id), id);
-  assert.equal(keys.length, 23);
+  assert.equal(keys.length, 12);
 });
 
 test('grammar bosses: ten mixed questions with no learn cards, wins counted apart, never picked at random', async () => {

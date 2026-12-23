@@ -6,6 +6,7 @@ import { recordGrammarBoss, grammarNotesRound } from '../../core/grammar-sets.js
 import { buildMap, pickNodeGame, buildNodeRound } from '../../core/map.js';
 import { findStop, pickStopGame, buildStopRound, finishStop } from '../../core/map-stops.js';
 import { buildGameMap, findLevel, levelReady, buildLevelRound, finishLevel, needStars } from '../../core/game-map.js';
+import { detectiveRank } from '../../core/detective.js';
 import { applyRound } from '../../core/rewards.js';
 import { GAME_MODULES } from '../../games/index.js';
 import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
@@ -75,6 +76,7 @@ export function playScreen(el, params, query = {}) {
   const holder = h('div', { class: `screen play g-${GAMES[gameId].group}${loose ? ' loose' : ''}` });
   el.append(sceneBackdrop(scene), holder);
 
+  if (gameId === 'DT') round.rank = detectiveRank(app.state).name;
   const ctx = {
     speak, stopSpeaking, hasVoice: hasEnglishVoice(), rng: Math.random,
     avatar: () => avatarOf(app.state, 40),

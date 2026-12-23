@@ -252,4 +252,5 @@ html, body {
 
 .g-listen { --g: #14b8a6; --g-d: #0f8f82; --g-l: #dcfaf5; }
 .g-speak { --g: #6aa31c; --g-d: #4d7c0f; --g-l: #eef7dc; }
+.g-read { --g: #b7791f; --g-d: #8a5a12; --g-l: #fdf3dc; }
 .g-build { --g: #6366f1; --g-d: #4f46e5; --g-l: #e8e9ff; }

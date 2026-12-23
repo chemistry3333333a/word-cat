@@ -4,6 +4,7 @@ import { STAGES } from './words.js';
 import { activeEvents, LEARN_GAMES } from './rewards.js';
 import { blankSentence, shuffle, sentenceTokens, POOL_SIZE } from './choices.js';
 import { pickSituations, recordTalk } from './talk.js';
+import { pickCases, recordCases } from './detective.js';
 import { GRAMMAR_GAMES, GRAMMAR_BOSSES, BOSS_QUESTIONS } from './grammar-sets.js';
 import { lookupWord } from './words.js';
 
@@ -48,6 +49,7 @@ export const GAMES = {
   U: g('U', '빈칸 말하기', 'speak', '💬', { needs: ['ex', 'build'], roundSize: 6, mic: true }),
   V: g('V', '조건 말하기', 'speak', '🎙️', { needs: ['build'], roundSize: 6, mic: true }),
   W: g('W', '상황 말하기', 'speak', '🙋', { roundSize: 6, mic: true, apart: true }),
+  DT: g('DT', '고양이 탐정', 'read', '🔍', { roundSize: 4, apart: true }),
   I: g('I', '오답 보스전', 'event', '🐲', { roundSize: 12, timeLimit: 90 }),
   // 문법 보스전(문법 지도에서만): 묶음의 뜻을 섞은 10문제를 하트 3개로
   XB: g('XB', '조동사 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
@@ -67,6 +69,7 @@ export const GROUPS = [
   { id: 'listen', name: '듣기', emoji: '🎧' },
   { id: 'build', name: '문장 만들기', emoji: '🧱' },
   { id: 'speak', name: '말하기', emoji: '🎤' },
+  { id: 'read', name: '읽기', emoji: '🔍' },
 ];
 
 const NEED_TEST = {
@@ -128,6 +131,7 @@ export function gameAvailability(state, basicIndex, today, { hasVoice = true, ha
 // apart: 단어장과 상관없이 자기 문제를 내고 기록도 따로 남기는 게임
 const APART = {
   W: { pick: pickSituations, record: recordTalk },
+  DT: { pick: pickCases, record: recordCases },
   ...Object.fromEntries(Object.entries(GRAMMAR_GAMES).map(([id, { set, kind }]) => [id, { pick: kind === 'quiz' ? set.quizRound : set.buildRound, record: set.record }])),
   ...Object.fromEntries(Object.entries(GRAMMAR_BOSSES).map(([id, set]) => [id, { pick: set.bossRound, record: set.record }])),
 };

@@ -44,5 +44,6 @@ export const GAME_MODULES = {
   U: () => import('./speak-blank.js'),
   V: () => import('./speak-build.js'),
   W: () => import('./speak-talk.js'),
+  DT: () => import('./read-detective.js'),
   I: () => import('./boss.js'),
 };

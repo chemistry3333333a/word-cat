@@ -57,9 +57,9 @@ function gameMapCard(state) {
   return h('button', { class: 'home-panel home-map', onclick: () => go('#gamemap') },
     h('span', { class: `home-medal g-${g.group}`, html: gameIconSvg(g.id) }),
     h('span', { class: 'grow' },
-      h('span', { class: 'home-map-row' }, h('b', {}, '게임 지도'), h('small', {}, `${map.zone + 1}단계 ${zone.done} / ${zone.levels.length}`)),
+      h('span', { class: 'home-map-row' }, h('b', {}, '게임 지도'), h('small', {}, `${map.zone + 1}단계 ${zone.theme.name} ${zone.done} / ${zone.levels.length}`)),
       h('span', { class: 'map-seg' }, zone.levels.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
-      h('small', {}, `지금 할 게임 · ${map.current.boss ? '보스전' : g.name}`)));
+      h('small', {}, `지금 할 게임 · ${map.current.boss ? '보스전' : map.current.special ? '특별 사건' : g.name}`)));
 }
 
 function verbMapCard(state) {

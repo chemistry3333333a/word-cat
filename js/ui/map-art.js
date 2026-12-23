@@ -32,6 +32,7 @@ export const ICONS = {
   ear: '<path d="M4 13v-1a8 8 0 0 1 16 0v1" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/><rect x="2.800" y="12.500" width="5" height="8" rx="2.400"/><rect x="16.200" y="12.500" width="5" height="8" rx="2.400"/>',
   blocks: '<rect x="2.500" y="13" width="9" height="7" rx="1.800"/><rect x="12.800" y="13" width="8.700" height="7" rx="1.800"/><rect x="7.500" y="4.500" width="9" height="7" rx="1.800"/>',
   pencil: '<path d="M15.500 3.500 20.500 8.500 9 20l-6 1 1-6z"/><path d="m13 6 5 5" stroke="#000" stroke-opacity=".22" stroke-width="1.800"/>',
+  search: '<circle cx="10.500" cy="10.500" r="6.500" fill="none" stroke="#fff" stroke-width="2.700"/><path d="m15.500 15.500 5 5" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round"/>',
   mic: '<rect x="8.500" y="2.500" width="7" height="12" rx="3.500"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3M8.500 21.500h7" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>',
   lock: '<rect x="5.500" y="10.500" width="13" height="10" rx="2.800"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500" fill="none" stroke="#fff" stroke-width="2.200"/>',
   trophy: '<path d="M7 3.500h10V9a5 5 0 0 1-10 0z"/><path d="M7 5H4c0 3.500 1 5 3.500 5.500M17 5h3c0 3.500-1 5-3.500 5.500" fill="none" stroke="#fff" stroke-width="1.800"/><path d="M11 13.500h2V17h3v3.500H8V17h3z"/>',
@@ -74,6 +75,9 @@ function medal(n, i, sc, H) {
       <circle cx="${x}" cy="${y}" r="${R - 1}" fill="none" stroke="#dfe5e6" stroke-width="5"/>${n.ratio ? `<circle cx="${x}" cy="${y}" r="${R - 1}" fill="none" stroke="${sc.accent}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * n.ratio).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/>` : ''}
       <circle cx="${x}" cy="${y}" r="${r - 1}" fill="url(#mp-cur)"/>${glyph}`;
   } else body = `<circle cx="${x}" cy="${y + 8}" r="${r}" fill="${sc.shade}" opacity=".2"/><circle cx="${x}" cy="${y + 5}" r="${r}" fill="#b97a10"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#mp-gold)"/><circle cx="${x}" cy="${y}" r="${r - 4.500}" fill="none" stroke="#fff3c9" stroke-width="1.800" opacity=".9"/>${glyph}${pill(x, y + r - 3, n.stars)}`;
+  // 특별 사건: 보라색 메달과 느낌표
+  if (n.special && !lock) body = body.replace('url(#mp-cur)', '#7a4fc4').replace('url(#mp-gold)', '#9a72dc').replace('#b97a10', '#5b379c');
+  if (n.special && n.status !== 'done') body += `<circle cx="${x + r - 3}" cy="${y - r + 5}" r="9.500" fill="#e5484d" stroke="#fff" stroke-width="2"/><text x="${x + r - 3}" y="${y - r + 10}" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">!</text>`;
   return `<g class="mp-node" data-node="${n.id}" role="button" tabindex="0"><circle class="mp-focus" cx="${x}" cy="${y}" r="${r + 12}" fill="transparent"/>${body}${label}</g>`;
 }
 
@@ -151,7 +155,7 @@ export const chestSvg = status => `<svg viewBox="-32 -38 64 68">${chestArt(statu
 export const iconSvg = name => `<svg viewBox="0 0 24 24" fill="#fff">${ICONS[name]}</svg>`;
 export const FLAME = '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#f0722c" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.500-4.500 2.500-6 .5 1.500 1 2 2 2.500C10 7 10.500 4.500 12 2z"/><path fill="#ffd35c" d="M12 12c.5 2 2.500 2.500 2.500 5a2.500 2.500 0 0 1-5 0c0-2 1.800-2.800 2.500-5z"/></svg>';
 
-export const GROUP_ICON = { learn: 'book', quiz: 'star', speed: 'bolt', spell: 'pencil', listen: 'ear', build: 'blocks', speak: 'mic' };
+export const GROUP_ICON = { learn: 'book', quiz: 'star', speed: 'bolt', spell: 'pencil', listen: 'ear', build: 'blocks', speak: 'mic', read: 'search' };
 
 // 게임마다 하나씩 쓰는 흰 그림. 글자는 font-family를 화면과 같게 물려받는다
 const line = (d, w = 2.4) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -192,6 +196,7 @@ const GAME_ICONS = {
   BG: `<rect x="2" y="14" width="9" height="7" rx="1.800"/><rect x="13" y="14" width="9" height="7" rx="1.800" opacity=".55"/>${letter('-ing', 12, 11, 9)}`,
   QJ: `<circle cx="12" cy="12" r="10"/><g ${hole}>${letter('&amp;', 12, 16, 12)}</g>`,
   BJ: `<rect x="2" y="14" width="9" height="7" rx="1.800"/><rect x="13" y="14" width="9" height="7" rx="1.800" opacity=".55"/>${letter('and', 12, 11, 9.5)}`,
+  DT: `<circle cx="10.500" cy="10.500" r="7" fill="none" stroke="#fff" stroke-width="2.400"/>${line('m16 16 5 5', 3.2)}<circle cx="10.500" cy="9" r="2.200"/><path d="M6.800 14.300c.4-4 7-4 7.400 0z"/>`,
   I: ICONS.trophy,
   Z: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" opacity=".55"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
   XB: ICONS.trophy, WB: ICONS.trophy, PB: ICONS.trophy, TB: ICONS.trophy, CB: ICONS.trophy, GB: ICONS.trophy, JB: ICONS.trophy,

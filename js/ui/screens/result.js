@@ -7,6 +7,7 @@ import { burst, partyFor, clear as clearFx } from '../fx.js';
 import { partyOverlay, medalArt, avatarOf } from '../cheers.js';
 import { currentScene, scenePage } from '../scene.js';
 import { iconSvg, gameIconSvg } from '../map-art.js';
+import { themeOf } from '../../core/game-map.js';
 import { levelFromXp } from '../../core/rewards.js';
 import { GAMES } from '../../core/games.js';
 import { backupPromptDue } from '../../core/stats.js';
@@ -30,7 +31,7 @@ export function resultScreen(el) {
   if (outcome.levelUp) overlays.push([medalArt({ text: lv.level }), `레벨 업! Lv.${lv.level}`, '새 꾸미기 아이템을 확인해 봐!', 'levelup']);
   if (outcome.goal?.justMet) overlays.push([medalArt({ icon: 'star' }), '오늘 목표 달성!', outcome.goal.chest ? '7일 연속! 보물상자를 받았어' : `연속 ${app.state.stats.streak}일째! 내일도 만나자`, 'win']);
   if (zoneClear) overlays.push([medalArt({ icon: 'trophy' }), '구역 완료!', '이 구역을 정복했어. 정말 멋져!', 'win']);
-  if (passed?.zoneUp) overlays.push([medalArt({ text: passed.zone + 2 }), `${passed.zone + 2}단계로 올라갔어!`, `${passed.zone + 1}단계의 게임을 모두 깼어. 정말 멋져!`, 'levelup']);
+  if (passed?.zoneUp) overlays.push([medalArt({ text: passed.zone + 2 }), `${passed.zone + 2}단계로 올라갔어!`, `이번 주제는 ${themeOf(passed.zone + 1).emoji} ${themeOf(passed.zone + 1).name}! 어떤 게임이 기다릴까?`, 'levelup']);
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const showNext = () => {

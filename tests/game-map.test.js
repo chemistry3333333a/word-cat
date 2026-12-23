@@ -18,16 +18,42 @@ const make = (learned = 20) => {
 };
 const clearZone = (s, z) => buildGameMap(s).zones[z].levels.forEach(l => finishLevel(s, z, l.key, { stars: 3, win: true }));
 
-test('every zone holds every game once, starts with cards and ends with the boss', () => {
-  const s = make(); clearZone(s, 0); clearZone(s, 1); clearZone(s, 2);
-  for (const z of buildGameMap(s).zones) {
+test('every zone has 12 levels: cards first, one special case, the boss last, and no kind twice in a row', () => {
+  const s = make(); for (let z = 0; z < 30; z++) clearZone(s, z);
+  const { zones } = buildGameMap(s), seen = new Set();
+  for (const z of zones) {
     const ids = z.levels.map(l => l.key);
-    const grammar = ['X', 'Y', 'QW', 'BW', 'QP', 'BP', 'QT', 'BT', 'QC', 'BC', 'QG', 'BG', 'QJ', 'BJ', 'XB', 'WB', 'PB', 'TB', 'CB', 'GB', 'JB', 'Z']; // 문법 게임은 문법 지도에서, 훑기는 단어 지도·바로 시작에서
-    assert.deepEqual([...ids].sort(), Object.keys(GAMES).filter(id => !grammar.includes(id)).sort());
+    assert.equal(ids.length, 12); assert.equal(new Set(ids).size, 12, ids.join());
     assert.equal(ids[0], 'E'); assert.equal(ids.at(-1), 'I');
+    assert.deepEqual(z.levels.filter(l => l.special).map(l => l.key), ['DT']);
     assert.equal(z.slots.filter(x => x.type === 'chest').length, 2);
-    for (let i = 1; i < ids.length; i++) assert.notEqual(GAMES[ids[i]].group, GAMES[ids[i - 1]].group, ids.join(''));
+    assert.ok(z.theme.keys.every(k => ids.includes(k)), z.theme.name);
+    for (let i = 1; i < ids.length; i++) assert.notEqual(GAMES[ids[i]].group, GAMES[ids[i - 1]].group, ids.join());
+    ids.forEach(k => seen.add(k));
   }
+  assert.deepEqual(zones.slice(0, 8).map(z => z.theme.name), ['첫걸음', '듣기', '스피드', '철자', '문장', '말하기', '퀴즈', '듣기']);
+  const grammar = id => GAMES[id].group === 'gboss' || /^(X|Y|[QB][WPTCGJ])$/.test(id);
+  assert.deepEqual([...seen].sort(), Object.keys(GAMES).filter(id => id !== 'Z' && !grammar(id)).sort());
+  // 어떤 게임도 오래 사라지지 않고, 같은 주제가 돌아와도 구성이 다르다
+  for (let z = 0; z + 4 <= zones.length; z++) assert.equal(new Set(zones.slice(z, z + 4).flatMap(x => x.levels.map(l => l.key))).size, 24, String(z));
+  assert.notDeepEqual(zones[1].levels.map(l => l.key), zones[7].levels.map(l => l.key));
+});
+test('records from the old 23-level map keep finished zones and a fair share of the one in progress', () => {
+  const s = make(), old = ['E', 'A', 'B', 'C', 'O', 'H', 'D', 'T', 'R', 'K', 'L', 'J', 'F', 'U', 'P', 'N', 'G', 'V', 'M', 'Q', 'S', 'W'];
+  const g = (s.stats.gameMap = { '0:I': { stars: 3 }, '0:chest1': { stars: 0 }, '1:chest1': { stars: 0 } });
+  old.forEach(k => { g['0:' + k] = { stars: 2 }; });
+  old.slice(0, 11).forEach(k => { g['1:' + k] = { stars: 3 }; });
+  const before = JSON.parse(JSON.stringify(g));
+  const m = buildGameMap(s);
+  assert.deepEqual([m.zone, m.zones[0].done, m.zones[0].cleared], [1, 12, true]);
+  assert.ok(m.zones[1].done >= 6, String(m.zones[1].done));
+  for (const k of Object.keys(before)) assert.deepEqual(s.stats.gameMap[k], before[k]);
+  const after = JSON.stringify(s.stats.gameMap);
+  buildGameMap(migrate(JSON.parse(JSON.stringify(s))));
+  assert.equal(JSON.stringify(s.stats.gameMap), after);
+  // 보스만 남겨 둔 아이는 바로 보스
+  const last = make(); last.stats.gameMap = Object.fromEntries(old.map(k => ['0:' + k, { stars: 1 }]));
+  assert.equal(buildGameMap(last).current.key, 'I');
 });
 test('a fresh map has one current level and shows the next zone locked', () => {
   const m = buildGameMap(make());
@@ -43,7 +69,7 @@ test('passing a level opens the next; beating the boss opens a new zone without 
   assert.equal(m.current, m.zones[0].levels[1]);
   for (let z = 0; z < 7; z++) clearZone(s, z);
   m = buildGameMap(s);
-  assert.deepEqual([m.zone, m.current.key, m.zones.length, m.cleared], [7, 'E', 9, 7 * 23]);
+  assert.deepEqual([m.zone, m.current.key, m.zones.length, m.cleared], [7, 'E', 9, 7 * 12]);
 });
 test('later zones need two stars, and the boss has to be beaten', () => {
   const s = make();
