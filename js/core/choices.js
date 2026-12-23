@@ -63,6 +63,9 @@ export function makeChoices(answer, pool, n = 4, field = 'ko', rng = Math.random
   return shuffle(out, rng);
 }
 
+// 그림 맞히기: 같은 그림을 쓰는 단어는 답이 둘로 보이니 보기에서 뺀다
+export const otherPictures = (answer, pool) => pool.filter(w => !w.emoji || w.emoji !== answer.emoji);
+
 const ALPHA = 'abcdefghijklmnopqrstuvwxyz';
 
 export function letterTiles(en, extra = 3, rng = Math.random) {

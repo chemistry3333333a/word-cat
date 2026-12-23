@@ -53,7 +53,7 @@ test('the best of several guesses counts; silence is never a pass', () => {
 });
 
 test('every built-in sentence passes when said as written', () => {
-  for (const f of ['e5', 'e6', 'm1', 'm2']) for (const w of JSON.parse(readFileSync(`data/words-${f}.json`, 'utf8'))) {
+  for (const f of ['e5', 'e6', 'm1', 'm2', 'm3']) for (const w of JSON.parse(readFileSync(`data/words-${f}.json`, 'utf8'))) {
     if (!w.ex) continue;
     assert.ok(judgeSpeech(w.ex, w.ex, w.en, { strict: true }).ok, w.ex);
   }

@@ -1,6 +1,6 @@
 // L 그림 보고 맞히기 — 큰 이모지 + 영어 보기 4개
 import { h, topBar, feedback, recorder } from './kit.js';
-import { makeChoices } from '../core/choices.js';
+import { makeChoices, otherPictures } from '../core/choices.js';
 
 const koText = w => (w.ko || []).map(s => s.trim()).filter(Boolean).slice(0, 2).join(', ');
 
@@ -21,7 +21,7 @@ export default {
       bar.setProgress(i / n);
       bar.setRight(`${i + 1}/${n}`);
       const w = words[i];
-      const opts = makeChoices(w, round.pool, 4 + (round.extraChoices || 0), 'en', ctx.rng);
+      const opts = makeChoices(w, otherPictures(w, round.pool), 4 + (round.extraChoices || 0), 'en', ctx.rng);
       let locked = false;
       const pic = w.emoji ? h('div', { class: 'big-emoji qz-pic' }, w.emoji) : h('div', { class: 'q-word qz-ko' }, koText(w));
       const buttons = opts.map(text => h('button', { class: 'btn', onclick: () => pickAnswer(text) }, text));

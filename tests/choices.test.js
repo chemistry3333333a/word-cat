@@ -103,3 +103,8 @@ test('decoyWords: single words not already in the sentence', () => {
   assert.equal(out.length, 2); assert.equal(new Set(out).size, 2);
   for (const x of out) { assert.ok(!['eat', 'bread', 'ice cream'].includes(x.toLowerCase()), x); assert.ok(!x.includes(' ')); }
 });
+test('picture quiz leaves out words that share the picture', async () => {
+  const { otherPictures } = await import('../js/core/choices.js');
+  const pool = [{ en: 'virus', emoji: '🦠' }, { en: 'dog', emoji: '🐶' }, { en: 'idea', emoji: '' }];
+  assert.deepEqual(otherPictures({ en: 'infection', emoji: '🦠' }, pool).map(w => w.en), ['dog', 'idea']);
+});

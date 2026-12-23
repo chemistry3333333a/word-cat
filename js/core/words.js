@@ -1,5 +1,5 @@
-export const STAGES = ['e5', 'e6', 'm1', 'm2'];
-export const STAGE_NAMES = { e5: '초5', e6: '초6', m1: '중1', m2: '중2' };
+export const STAGES = ['e5', 'e6', 'm1', 'm2', 'm3'];
+export const STAGE_NAMES = { e5: '초5', e6: '초6', m1: '중1', m2: '중2', m3: '중3' };
 
 export function wordKey(en) {
   return String(en).trim().toLowerCase();

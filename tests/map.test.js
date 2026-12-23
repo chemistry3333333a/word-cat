@@ -79,11 +79,15 @@ test('map topics: every name is attached to the first word of a real basic node'
   const { readFileSync } = await import('node:fs');
   const { TOPIC_KEYS, nodeLabel } = await import('../js/core/map-topics.js');
   const { ICONS } = await import('../js/ui/map-art.js');
-  const real = buildBasicIndex(Object.fromEntries(['e5', 'e6', 'm1', 'm2'].map(s => [s, JSON.parse(readFileSync(`data/words-${s}.json`))])));
+  const real = buildBasicIndex(Object.fromEntries(['e5', 'e6', 'm1', 'm2', 'm3'].map(s => [s, JSON.parse(readFileSync(`data/words-${s}.json`))])));
   const m = buildMap(createState(T), real);
-  assert.equal(m.zones.length, 20);
+  assert.equal(m.zones.length, 25);
   const firsts = new Set(m.nodes.map(n => n.words[0].key));
   assert.deepEqual(TOPIC_KEYS.filter(k => !firsts.has(k)), []);
   for (const n of m.nodes) assert.ok(ICONS[nodeLabel(n).icon], nodeLabel(n).icon);
   assert.equal(nodeLabel(m.nodes[100]).title, 'activity, advice');
+  // 중3은 칸마다 주제가 있다
+  const m3 = m.nodes.filter(n => n.words[0].stage === 'm3');
+  assert.equal(m3.length, 50);
+  assert.ok(m3.every(n => TOPIC_KEYS.includes(n.words[0].key)));
 });

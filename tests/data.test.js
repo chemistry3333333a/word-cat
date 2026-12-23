@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const STAGES = ['e5', 'e6', 'm1', 'm2'];
+const STAGES = ['e5', 'e6', 'm1', 'm2', 'm3'];
 const POS = ['noun', 'verb', 'adj', 'adv', 'other'];
 const load = (st) => JSON.parse(readFileSync(join(root, 'data', `words-${st}.json`), 'utf8'));
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -48,7 +48,7 @@ test('no duplicate keys across stages', () => {
   }
 });
 
-test('total at least 1950 words', () => {
+test('total at least 2450 words', () => {
   const total = STAGES.reduce((s, st) => s + load(st).length, 0);
-  assert.ok(total >= 1950, `total ${total}`);
+  assert.ok(total >= 2450, `total ${total}`);
 });

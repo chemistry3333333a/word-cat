@@ -25,7 +25,8 @@ test('placement finds the first stage the child does not know yet', () => {
   assert.equal(run(['e5']).stage, 'e6');
   assert.equal(run(['e5', 'e6']).stage, 'm1');
   assert.equal(run(['e5', 'e6', 'm1']).stage, 'm2');
-  assert.equal(run(STAGES).stage, 'm2');
+  assert.equal(run(['e5', 'e6', 'm1', 'm2']).stage, 'm3');
+  assert.equal(run(STAGES).stage, 'm3');
 });
 
 test('placement stays short: at most a block per stage, ends early when the result is clear', () => {
@@ -89,7 +90,9 @@ test('too easy: quick start skims and the child is offered the next stage', asyn
   assert.equal(s.settings.basicStartStage, 'e6');
   assert.equal(levelUpOffer(s, '2026-12-22'), null);
   s.settings.basicStartStage = 'm2'; s.stats.recentNew = Array(20).fill(1);
-  assert.equal(levelUpOffer(s, '2026-12-22'), null); // 중2가 끝
+  assert.deepEqual(levelUpOffer(s, '2026-12-22'), { from: 'm2', to: 'm3' });
+  s.settings.basicStartStage = 'm3';
+  assert.equal(levelUpOffer(s, '2026-12-22'), null); // 중3이 끝
   s.stats.recentNew = Array(20).fill(0);
   assert.notEqual(quickStartGame(s, idx, '2026-12-22', () => 0.99), 'Z');
 });

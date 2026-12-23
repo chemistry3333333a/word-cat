@@ -21,6 +21,17 @@ const T = {
   understand: ['생각하기', 'book'], taste: ['손으로 하는 일', 'brush'], grow: ['만들고 쓰기', 'brush'], share: ['함께하기', 'people'],
   problem: ['글과 행사', 'book'], holiday: ['휴일', 'sun'], bottle: ['식탁과 욕실', 'cup'], lamp: ['집과 이웃', 'house'],
   kid: ['동화 나라', 'star'], turtle: ['숲속 동물', 'paw'], forest: ['자연 풍경', 'leaf'], air: ['하늘과 우주', 'moon'],
+  // 중3
+  delight: ['깊은 감정', 'heart'], ambitious: ['성격 더 알기', 'people'], assume: ['깊이 생각하기', 'book'], argument: ['의견 나누기', 'chat'], assignment: ['배움의 길', 'school'],
+  laboratory: ['과학 실험실', 'star'], organ: ['생명의 비밀', 'heart'], symptom: ['병원에서', 'heart'], ecosystem: ['지구 지키기', 'leaf'], hurricane: ['날씨와 재해', 'sun'],
+  galaxy: ['우주 탐험', 'moon'], continent: ['넓은 세계', 'pin'], pedestrian: ['길 위에서', 'car'], innovation: ['새로운 기술', 'bolt'], subscribe: ['인터넷 세상', 'chat'],
+  finance: ['돈의 흐름', 'number'], employee: ['일하는 사람들', 'people'], consumer: ['사고팔기', 'star'], lawyer: ['법과 정의', 'book'], politician: ['나라 이끌기', 'people'],
+  equality: ['평등한 사회', 'people'], battle: ['전쟁과 평화', 'star'], civilization: ['역사 속으로', 'book'], masterpiece: ['예술의 세계', 'brush'], biography: ['이야기와 책', 'book'],
+  journalist: ['뉴스와 방송', 'chat'], cuisine: ['맛의 비밀', 'cup'], apartment: ['집 짓고 살기', 'house'], outfit: ['옷과 멋', 'shirt'], opponent: ['승부의 세계', 'trophy'],
+  determination: ['끝까지 해내기', 'trophy'], transform: ['바꾸고 바뀌고', 'bolt'], factor: ['원인과 결과', 'leaf'], nevertheless: ['문장 이어 주기', 'chat'], extremely: ['얼마나 그럴까', 'number'],
+  eventually: ['시간의 흐름', 'clock'], massive: ['생김새와 느낌', 'star'], remarkable: ['어떻게 평가할까', 'star'], companion: ['가까운 사이', 'people'], assistance: ['돕는 손길', 'heart'],
+  grab: ['손으로 하는 동작', 'bolt'], wander: ['몸을 움직여', 'bolt'], stare: ['보고 듣기', 'chat'], hazard: ['위험할 때', 'bolt'], iron: ['땅속의 보물', 'leaf'],
+  electronic: ['기계와 에너지', 'bolt'], calculation: ['수와 도형', 'number'], predator: ['야생의 법칙', 'paw'], cultivate: ['식물과 농사', 'carrot'], inspire: ['꿈과 미래', 'star'],
 };
 const FALLBACK = ['leaf', 'book', 'star', 'chat', 'bolt', 'heart'];
 
