@@ -48,6 +48,10 @@ const BOSSES = [
     back: `<g fill="#bcd5f5">${[[-27, -14, 11], [-32, 2, 11], [-24, 15, 10], [27, -14, 11], [32, 2, 11], [24, 15, 10], [-14, -24, 11], [14, -24, 11], [0, -28, 11]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`,
     front: '<path d="M-14,-23 L-17,-41 L-8,-33 L0,-46 L8,-33 L17,-41 L14,-23 Q0,-28 -14,-23z" fill="#f7c53f" stroke="#d99a1c" stroke-width="1.200" stroke-linejoin="round"/><circle cy="-31" r="3" fill="#e2445c"/><circle cx="-10" cy="-29" r="2" fill="#4aa8d8"/><circle cx="10" cy="-29" r="2" fill="#4aa8d8"/>' },
 ];
+// 왕 보스: 10단계마다 나오는 붉은 용. 큰 황금 뿔, 갈기, 왕관
+const KING = { body: '#c93a4b', dark: '#7d1c33', belly: '#ffe2a8', fangs: true,
+  back: flip('<path d="M-13,-18 Q-30,-24 -30,-46 Q-14,-40 -5,-24z" fill="#f4bd3c" stroke="#b97a10" stroke-width="1.200"/><path d="M-21,-12 L-43,-24 L-36,-9 L-44,0 L-34,5 L-39,17 L-19,13z" fill="#7d1c33"/><path d="M-22,-8 L-37,-17 L-31,-5 L-37,1 L-22,6z" fill="#f0803c"/>'),
+  front: '<path d="M-16,-22 L-20,-42 L-9,-33 L0,-48 L9,-33 L20,-42 L16,-22 Q0,-28 -16,-22z" fill="#ffd34d" stroke="#b97a10" stroke-width="1.400" stroke-linejoin="round"/><circle cy="-32" r="3.600" fill="#4aa8d8"/><circle cx="-11" cy="-29" r="2.200" fill="#e2445c"/><circle cx="11" cy="-29" r="2.200" fill="#e2445c"/>' };
 export const BOSS_COUNT = BOSSES.length;
 
 const eye = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#24302b" stroke-opacity=".18"/><circle cx="${x - Math.sign(x)}" cy="${y + 1}" r="${r * .55}" fill="#24302b"/><circle cx="${x - Math.sign(x) + 1}" cy="${y - .5}" r="${r * .2}" fill="#fff"/>`;
@@ -55,7 +59,7 @@ const INK = 'fill="none" stroke="#24302b" stroke-width="2.600" stroke-linecap="r
 
 // status: lock(회색) | open | done(눈 감고 웃음)
 export function bossArt(status, scene = 0) {
-  const b = BOSSES[scene % BOSSES.length], up = b.browY || 0;
+  const b = scene === 'king' ? KING : BOSSES[scene % BOSSES.length], up = b.browY || 0;
   const eyes = status === 'done'
     ? `<path d="M-15,${-4 + up} q4.500,-5 9,0 M6,${-4 + up} q4.500,-5 9,0" ${INK}/>${b.third ? `<path d="M-3.500,-15 q3.500,-4 7,0" ${INK}/>` : ''}`
     : `${eye(-10, -5 + up, 5.500)}${eye(10, -5 + up, 5.500)}${b.third ? eye(0, -15, 4.500) : `<path d="${b.kind ? 'M-16,-13 L-6,-12 M16,-13 L6,-12' : `M-17,${-13 + up} L-5,${-10 + up} M17,${-13 + up} L5,${-10 + up}`}" ${INK}/>`}`;

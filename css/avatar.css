@@ -1,7 +1,7 @@
 /* 캐릭터 꾸미기 화면 */
 .avatar-svg { display: block; overflow: visible; }
 .av-hero { height: calc(min(100vw, 480px) * .68); }
-.av-tabs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px; border-radius: 22px; background: rgba(36, 48, 43, .08); }
+.av-tabs { display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px; border-radius: 22px; background: rgba(36, 48, 43, .08); }
 .home-screen .av-tabs button { min-height: 44px; border-radius: 18px; font-size: 15px; font-weight: 700; color: #55625c; }
 .home-screen .av-tabs .on { background: #fff; color: #24302b; box-shadow: 0 3px 8px rgba(20, 40, 35, .18); }
 .av-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
@@ -18,6 +18,49 @@
 .av-item.poor .home-star svg { fill: #a3aca7; }
 .av-help { margin: 12px 0 0; text-align: center; font-size: 13px; color: #55625c; }
 .home-screen .home-plain { min-height: 52px; padding: 12px 16px; border-radius: 24px; font-size: 16px; font-weight: 700; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 20px rgba(20, 40, 35, .18); }
+
+/* 귀한 정도 */
+.av-rare { padding: 1px 8px; border-radius: 9px; font-size: 11px; font-weight: 800; color: #fff; background: #5f6f68; }
+.av-rare.rare { background: #1f6fb8; }
+.av-rare.epic { background: #7a3fc0; }
+.av-rare.legend { background: linear-gradient(100deg, #b45309, #a3213a); }
+.home-screen .av-item.trying { box-shadow: inset 0 0 0 3px #2f7fd1; background: #eaf4ff; }
+.av-try { position: sticky; bottom: 10px; z-index: 3; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 20px; background: #fff; box-shadow: 0 6px 20px rgba(20, 40, 35, .28); }
+.av-try > div { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; word-break: keep-all; }
+.av-try small { display: block; font-size: 13px; color: #55625c; }
+.home-screen .av-try button { min-height: 44px; padding: 8px 16px; border-radius: 16px; font-size: 15px; font-weight: 800; color: #fff; background: #a85a08; }
+.home-screen .av-try .av-off { padding: 8px 12px; color: #24302b; background: #e6ebe8; }
+
+/* 움직임: 동작(이모트)·효과·날개 */
+.emote { transform-box: view-box; transform-origin: 50% 96%; }
+.em-float { animation: em-float 2.8s ease-in-out infinite; }
+.em-sway { animation: em-sway 1.8s ease-in-out infinite; }
+.em-hop { animation: em-hop 1.5s ease-in-out infinite; }
+.em-spin { transform-origin: 50% 50%; animation: em-spin 3.2s ease-in-out infinite; }
+.em-robotdance { animation: em-robot 2.4s steps(1) infinite; }
+.em-party { animation: em-party 1.6s ease-in-out infinite; }
+@keyframes em-float { 50% { transform: translateY(-9px); } }
+@keyframes em-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes em-hop { 0%, 55%, 100% { transform: none; } 10% { transform: scale(1.07, .9); } 28% { transform: translateY(-13px) scale(.96, 1.05); } 46% { transform: scale(1.05, .93); } }
+@keyframes em-spin { 0%, 45% { transform: none; } 72%, 100% { transform: scaleX(1); } 52%, 66% { transform: scaleX(.08); } 59% { transform: scaleX(-1); } }
+@keyframes em-robot { 0% { transform: rotate(-6deg); } 20% { transform: translateX(4px); } 40% { transform: rotate(6deg); } 60% { transform: translate(-4px, -3px); } 80% { transform: scaleX(-1); } }
+@keyframes em-party { 0%, 100% { transform: translateX(-5px) rotate(-8deg); } 25% { transform: translateY(-8px); } 50% { transform: translateX(5px) rotate(8deg); } 75% { transform: translateY(-8px) scaleX(-1); } }
+.fxp, .flap, .jet { transform-box: fill-box; transform-origin: center; }
+.rise { animation: fx-rise 2.6s ease-out infinite; }
+.blink { animation: fx-blink 1.9s ease-in-out infinite; }
+.zap { animation: fx-zap 1.7s steps(1) infinite; }
+.flick { transform-origin: 50% 100%; animation: fx-flick .8s ease-in-out infinite alternate; }
+.glow { animation: fx-glow 1.6s ease-in-out infinite alternate; }
+.flap { animation: fx-flap 1.7s ease-in-out infinite; }
+.jet { transform-origin: 50% 0; animation: fx-flick .3s ease-in-out infinite alternate; }
+@keyframes fx-rise { 0% { transform: translateY(8px) scale(.5); opacity: 0; } 30%, 60% { opacity: 1; } 100% { transform: translateY(-14px) scale(1.1); opacity: 0; } }
+@keyframes fx-blink { 0%, 100% { transform: scale(1); } 50% { transform: scale(.25) rotate(45deg); opacity: .4; } }
+@keyframes fx-zap { 0%, 100% { opacity: 1; } 35% { opacity: .15; } 45% { opacity: 1; } 55% { opacity: .15; } 70% { opacity: 1; transform: scale(1.2); } }
+@keyframes fx-flick { from { transform: scale(1, .82); } to { transform: scale(.92, 1.12); } }
+@keyframes fx-glow { from { transform: scale(.94); } to { transform: scale(1.04); } }
+@keyframes fx-flap { 50% { transform: scaleX(.84); } }
+.no-fx :is(.emote, .fxp, .flap, .jet) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .emote, .fxp, .flap, .jet { animation: none; } }
 
 /* 첫 화면: 이름과 캐릭터 고르기 */
 .ob-title { align-self: center; padding: 10px 24px 12px; border-radius: 24px; background: rgba(255, 255, 255, .9); box-shadow: 0 6px 18px rgba(20, 40, 35, .16); text-align: center; }

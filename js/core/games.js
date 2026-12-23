@@ -1,5 +1,5 @@
 import { weekKey } from './date.js';
-import { pickNewWords, pickReviewWords, reviewCandidates, remainingNewCap, tooEasy } from './progress.js';
+import { pickNewWords, pickReviewWords, reviewCandidates, reviewPlan, remainingNewCap, tooEasy } from './progress.js';
 import { STAGES } from './words.js';
 import { activeEvents, LEARN_GAMES } from './rewards.js';
 import { blankSentence, shuffle, sentenceTokens, POOL_SIZE } from './choices.js';
@@ -100,7 +100,7 @@ export function weeklyWrongWords(state, basicIndex, today) {
 export function gameAvailability(state, basicIndex, today, { hasVoice = true, hasMic = true } = {}) {
   const out = {};
   const hasNew = pickNewWords(state, basicIndex, 1, today).length > 0;
-  const capLeft = remainingNewCap(state, today) > 0;
+  const capLeft = remainingNewCap(state, today, basicIndex) > 0;
   const bonusNew = !capLeft && pickNewWords(state, basicIndex, 1, today, { bonus: true }).length > 0;
   const cands = reviewCandidates(state, basicIndex);
   const ev = activeEvents(state, today);
@@ -142,7 +142,7 @@ export function buildRound(gameId, state, basicIndex, today, rng = Math.random, 
   const game = GAMES[gameId];
   let words;
   if (game.apart) words = APART[gameId].pick(state, game.roundSize, rng);
-  else if (game.group === 'learn') words = pickNewWords(state, basicIndex, game.roundSize, today, { bonus: gameId === 'Z' || remainingNewCap(state, today) === 0 });
+  else if (game.group === 'learn') words = pickNewWords(state, basicIndex, game.roundSize, today, { bonus: gameId === 'Z' || remainingNewCap(state, today, basicIndex) === 0 });
   else if (game.group === 'event') words = shuffle(weeklyWrongWords(state, basicIndex, today), rng).slice(0, game.roundSize);
   else {
     const ranked = pickReviewWords(state, basicIndex, Infinity, today, { rng, freshFirst });
@@ -181,11 +181,19 @@ export function reviewGame(state, basicIndex, today, rng = Math.random, opts = {
   return ids.length ? ids[Math.floor(rng() * ids.length)] : null;
 }
 
+// 바로 시작: 오늘 몫의 밀린 복습이 남았으면 배우기보다 먼저(방금 배웠으면 배운 단어부터 써 본다)
+export const reviewFirst = (state, basicIndex, today) =>
+  !LEARN_GAMES.includes(state.days[today]?.lastGame) && reviewPlan(state, basicIndex, today).due > 0;
+
 export function quickStartGame(state, basicIndex, today, rng = Math.random, opts = {}) {
   const av = gameAvailability(state, basicIndex, today, opts);
   // 배우기만 몇 판씩 이어지면 지루하다: 방금 배우기를 했으면 이번엔 게임(방금 배운 단어로)
+  if (reviewFirst(state, basicIndex, today)) {
+    const id = reviewGame(state, basicIndex, today, rng, opts);
+    if (id) return id;
+  }
   const justLearned = LEARN_GAMES.includes(state.days[today]?.lastGame);
-  if (remainingNewCap(state, today) > 0 && !justLearned) {
+  if (remainingNewCap(state, today, basicIndex) > 0 && !justLearned) {
     // 새 단어를 대부분 이미 알면 한 장씩 외우기 대신 한꺼번에 훑기
     if (tooEasy(state) && av.Z?.ok) return 'Z';
     const l = pickGame({ mode: 'group', group: 'learn' }, av, rng);
@@ -193,6 +201,6 @@ export function quickStartGame(state, basicIndex, today, rng = Math.random, opts
   }
   const groups = shuffle(['quiz', 'speed', 'spell', 'listen', 'build'], rng);
   for (const gr of groups) { const id = pickGame({ mode: 'group', group: gr }, av, rng); if (id) return id; }
-  if (justLearned && remainingNewCap(state, today) > 0 && tooEasy(state) && av.Z?.ok) return 'Z';
+  if (justLearned && remainingNewCap(state, today, basicIndex) > 0 && tooEasy(state) && av.Z?.ok) return 'Z';
   return pickGame({ mode: 'group', group: 'learn' }, av, rng);
 }

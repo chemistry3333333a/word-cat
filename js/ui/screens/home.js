@@ -16,7 +16,7 @@ import { currentScene, scenePage } from '../scene.js';
 import { SCENES, iconSvg, gameIconSvg, chestSvg, bossSvg, FLAME, GROUP_ICON } from '../map-art.js';
 import { backupDue, backupPromptDue } from '../../core/stats.js';
 import { saveBackupFile } from '../backup-file.js';
-import { dueSummary } from '../../core/progress.js';
+import { dueSummary, reviewPlan } from '../../core/progress.js';
 import { wrongNoteCount } from '../../core/notes.js';
 import { placementDone } from '../../core/placement.js';
 import { levelUpOffer, acceptLevelUp } from '../../core/games.js';
@@ -34,6 +34,7 @@ function bubbleText(state, today, prog, ev) {
   if (hi) return hi;
   if (ev.chestReady) return '보물상자가 도착했어! 눌러 봐 🎁';
   if (ev.bossOpen && !ev.bossBeaten) return '주말 보스가 나타났어! 🐲';
+  if (!prog.met && prog.dueLeft) return `복습 먼저 하자! ${prog.dueLeft}개 남았어`;
   if (prog.met) return '오늘 목표 끝! 최고야! 🎉';
   const rest = prog.parts.map(p => ({ ...p, left: Math.max(0, p.target - p.done) })).find(p => p.left > 0);
   if (!rest) return '오늘도 힘내자!';
@@ -59,7 +60,7 @@ function gameMapCard(state) {
     h('span', { class: 'grow' },
       h('span', { class: 'home-map-row' }, h('b', {}, '게임 지도'), h('small', {}, `${map.zone + 1}단계 ${zone.theme.name} ${zone.done} / ${zone.levels.length}`)),
       h('span', { class: 'map-seg' }, zone.levels.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
-      h('small', {}, `지금 할 게임 · ${map.current.boss ? '보스전' : map.current.special ? '특별 사건' : g.name}`)));
+      h('small', {}, `지금 할 게임 · ${map.current.king ? '👑 왕 보스전' : map.current.boss ? '보스전' : map.current.special ? '특별 사건' : g.name}`)));
 }
 
 function verbMapCard(state) {
@@ -76,13 +77,13 @@ function verbMapCard(state) {
 function dueCard(state, today) {
   const sum = dueSummary(state, app.basicIndex, today);
   if (!sum.total) return null;
-  const n = sum.due.length;
+  const all = sum.due.length, n = Math.min(all, reviewPlan(state, app.basicIndex, today).due); // 밀린 것이 많아도 오늘 몫만
   const when = d => { const k = daysBetween(today, d); return k === 1 ? '내일' : k === 2 ? '모레' : `${k}일 뒤`; };
-  return h('button', { class: `home-panel home-map home-due${n ? ' hot' : ''}`, onclick: () => (n ? go('#play/due') : go('#games')) },
+  return h('button', { class: `home-panel home-map home-due${n ? ' hot' : ''}`, onclick: () => (all ? go('#play/due') : go('#games')) },
     h('span', { class: 'home-medal', html: iconSvg(n ? 'clock' : 'star') }),
     h('span', { class: 'grow' },
-      h('span', { class: 'home-map-row' }, h('b', {}, n ? '오늘 복습' : '오늘 복습 끝!'), h('small', {}, n ? `${n}개` : `${sum.total}개 기억 중`)),
-      h('small', {}, n ? `잊어버리기 직전! ${sum.due.slice(0, 3).map(w => w.en).join(', ')}${n > 3 ? ' …' : ''}` : sum.next ? `다음 복습: ${when(sum.next)} ${sum.nextCount}개` : '')));
+      h('span', { class: 'home-map-row' }, h('b', {}, n ? '오늘 복습' : '오늘 복습 끝!'), h('small', {}, n ? `${n}개`  : `${sum.total}개 기억 중`)),
+      h('small', {}, n ? `잊어버리기 직전! ${sum.due.slice(0, 3).map(w => w.en).join(', ')}${n > 3 ? ' …' : ''}` : all ? `더 하고 싶으면 ${all}개 남았어` : sum.next ? `다음 복습: ${when(sum.next)} ${sum.nextCount}개` : '')));
 }
 
 // 오답 노트: 틀린 문장이 있을 때만
@@ -158,7 +159,8 @@ export function homeScreen(el) {
       h('b', {}, prog.met ? '오늘 목표 달성!' : '오늘의 목표'),
       prog.parts.map(p => h('div', { class: 'home-goal-row' }, h('span', {}, p.label),
         h('span', { class: 'home-track' }, h('i', { style: { width: `${p.target ? Math.min(100, p.done / p.target * 100) : 100}%` } })),
-        h('span', { class: 'n' }, `${p.done} / ${p.target}`)))),
+        h('span', { class: 'n' }, `${p.done} / ${p.target}`))),
+      prog.eased ? h('small', { class: 'home-goal-tip' }, prog.parts[0].target ? '복습할 단어가 많아서 새 단어를 줄였어' : '복습할 단어가 많아서 새 단어는 잠깐 쉬어') : null),
     h('button', { class: 'home-start', onclick: () => go('#play/quick') }, '바로 시작'),
     notes,
     dueCard(state, today),

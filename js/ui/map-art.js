@@ -2,6 +2,7 @@
 import { SCENES } from './scenery.js';
 import { bossArt } from './boss-art.js';
 export { bossSvg } from './boss-art.js';
+export const KING_NAME = '용들의 왕';
 export { SCENES, BOSS_NAMES, stageScene } from './scenery.js';
 
 export const W = 340, MIN_H = 920;
@@ -104,7 +105,8 @@ function stopArt(s, i, sc, H) {
     const k = 1.15, tile = (dy, fill, extra = '') => `<rect x="${x - 24}" y="${y - 24 + dy}" width="48" height="48" rx="15" fill="${fill}" ${extra}/>`;
     body = `${tile(8, sc.shade, 'opacity=".2"')}${tile(4, edge)}${tile(0, face)}<rect x="${x - 20.500}" y="${y - 20.500}" width="41" height="41" rx="12" fill="none" stroke="#fff" stroke-opacity="${lock ? .3 : .75}" stroke-width="1.800"/><g transform="translate(${x - 12 * k},${y - 12 * k}) scale(${k})" fill="#fff" opacity="${lock ? .65 : 1}">${ICONS[s.icon]}</g>${done ? pill(x, y + 21, s.stars) : ''}`;
   } else if (s.type === 'chest') body = `<g transform="translate(${x},${y})">${chestArt(s.status)}</g>`;
-  else body = `<circle cx="${x}" cy="${y + 6}" r="37" fill="${sc.shade}" opacity=".28"/><circle cx="${x}" cy="${y}" r="37" fill="${lock ? sc.lock[0] : done ? 'url(#mp-gold)' : '#fff'}"/><circle cx="${x}" cy="${y}" r="32" fill="${lock ? sc.lock[1] : done ? '#fff6dc' : sc.sky[1]}"/><g transform="translate(${x},${y + 2}) scale(.82)">${bossArt(s.status, SCENES.indexOf(sc))}</g>${done ? pill(x, y + 30, s.stars) : ''}${s.final ? `<g transform="translate(${x + 14},${y - 46}) scale(1.100)"><circle cx="12" cy="12" r="14" fill="${lock ? sc.lock[1] : '#e09a17'}" stroke="#fff" stroke-width="2"/><g transform="translate(3.500,3.500) scale(.71)" fill="#fff">${ICONS.trophy}</g></g>` : ''}`;
+  else body = `<circle cx="${x}" cy="${y + 6}" r="37" fill="${sc.shade}" opacity=".28"/><circle cx="${x}" cy="${y}" r="37" fill="${lock ? sc.lock[0] : done ? 'url(#mp-gold)' : '#fff'}"/><circle cx="${x}" cy="${y}" r="32" fill="${lock ? sc.lock[1] : done ? '#fff6dc' : sc.sky[1]}"/><g transform="translate(${x},${y + 2}) scale(.82)">${bossArt(s.status, s.king ? 'king' : SCENES.indexOf(sc))}</g>${done ? pill(x, y + 30, s.stars) : ''}${s.final ? `<g transform="translate(${x + 14},${y - 46}) scale(1.100)"><circle cx="12" cy="12" r="14" fill="${lock ? sc.lock[1] : '#e09a17'}" stroke="#fff" stroke-width="2"/><g transform="translate(3.500,3.500) scale(.71)" fill="#fff">${ICONS.trophy}</g></g>` : ''}`;
+  if (s.king) body = `<circle cx="${x}" cy="${y}" r="43" fill="none" stroke="${lock ? sc.lock[1] : '#ffd34d'}" stroke-width="5" stroke-dasharray="3 8" stroke-linecap="round"/>${body}`;
   return `<g class="mp-node mp-stop${open ? ' is-open' : ''}" data-stop="${esc(s.key)}" role="button" tabindex="0"><circle class="mp-focus" cx="${x}" cy="${y}" r="${s.type === 'boss' ? 46 : 38}" fill="transparent"/><g class="mp-hop">${body}</g></g>`;
 }
 

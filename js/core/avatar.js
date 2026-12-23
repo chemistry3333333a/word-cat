@@ -1,8 +1,8 @@
 // 캐릭터 꾸미기 — 순수 로직 (DOM 없음)
 import { levelFromXp } from './rewards.js';
 
-export const SLOTS = ['hat', 'face', 'body', 'hand'];
-export const SLOT_NAMES = { hat: '모자', face: '얼굴', body: '옷', hand: '손' };
+export const SLOTS = ['hat', 'face', 'body', 'hand', 'back', 'pet', 'skin', 'aura', 'emote'];
+export const SLOT_NAMES = { hat: '모자', face: '얼굴', body: '옷', hand: '손', back: '등', pet: '친구', skin: '스타일', aura: '효과', emote: '동작' };
 export const CHARACTERS = ['cat', 'blocky'];
 
 const it = (id, character, slot, name, icon, price, unlockLevel = 1) => ({ id, character, slot, name, icon, price, unlockLevel });
@@ -34,12 +34,90 @@ export const ITEMS = [
   it('blocky-sword', 'blocky', 'hand', '장난감 칼', '🗡️', 110, 8),
   it('blocky-book', 'blocky', 'hand', '영어책', '📘', 25),
   it('blocky-skateboard', 'blocky', 'hand', '스케이트보드', '🛹', 50, 3),
+  // 두 캐릭터가 같은 그림을 쓰는 것(옷만 따로 그린다). 레벨이 오를수록 비싸고 귀하다
+  ...CHARACTERS.flatMap(ch => [
+    ['santa', 'hat', '산타 모자', '🎅', 130, 10],
+    ['chef', 'hat', '요리사 모자', '👨‍🍳', 180, 15],
+    ['pirate', 'hat', '해적 모자', '🏴‍☠️', 260, 22],
+    ['mustache', 'face', '멋쟁이 콧수염', '🥸', 120, 10],
+    ['monocle', 'face', '외알 안경', '🧐', 170, 15],
+    ['goggles', 'face', '모험가 고글', '🥽', 240, 20],
+    ch === 'cat' ? ['bell', 'body', '방울 목걸이', '🔔', 130, 10] : ['overalls', 'body', '멜빵바지', '👖', 130, 10],
+    ['raincoat', 'body', '노란 비옷', '☔', 190, 15],
+    ['space', 'body', '우주복', '👩‍🚀', 320, 28],
+    ['icecream', 'hand', '아이스크림', '🍦', 120, 10],
+    ['magnifier', 'hand', '탐정 돋보기', '🔍', 180, 15],
+    ['guitar', 'hand', '기타', '🎸', 280, 25],
+    ['chick', 'pet', '병아리', '🐥', 150, 5],
+    ['puppy', 'pet', '강아지', '🐶', 200, 10],
+    ['penguin', 'pet', '펭귄', '🐧', 280, 16],
+    ['unicorn', 'pet', '유니콘', '🦄', 380, 22],
+    ['robot', 'pet', '로봇', '🤖', 450, 28],
+    ['dragon', 'pet', '아기 용', '🐲', 600, 35],
+    ['backpack', 'back', '책가방', '🎒', 60, 3],
+    ['angel', 'back', '천사 날개', '👼', 180, 8],
+    ['butterfly', 'back', '나비 날개', '🦋', 200, 12],
+    ['batwing', 'back', '박쥐 날개', '🦇', 220, 14],
+    ['jetpack', 'back', '제트팩', '🚀', 260, 18],
+    ['rainbow', 'back', '무지개 날개', '🌈', 480, 30],
+    ['hearts', 'aura', '하트 뿅뿅', '💕', 80, 4],
+    ['bubbles', 'aura', '비눗방울', '🫧', 100, 6],
+    ['notes', 'aura', '음악 소리', '🎵', 140, 9],
+    ['sparkle', 'aura', '반짝반짝 별', '✨', 200, 13],
+    ['thunder', 'aura', '찌릿찌릿 번개', '⚡', 300, 20],
+    ['fire', 'aura', '활활 불꽃', '🔥', 420, 26],
+    ['float', 'emote', '둥실둥실', '🎈', 70, 3],
+    ['sway', 'emote', '흔들흔들', '🎶', 90, 5],
+    ['hop', 'emote', '통통 점프', '🦘', 130, 8],
+    ['spin', 'emote', '빙글빙글', '🌀', 200, 12],
+    ['robotdance', 'emote', '로봇 춤', '🤖', 280, 18],
+    ['party', 'emote', '신나는 춤', '🕺', 400, 25],
+    ...(ch === 'cat' ? [
+      ['skin1', 'skin', '회색 고양이', '🐱', 50, 2],
+      ['skin2', 'skin', '까만 고양이', '🐈‍⬛', 80, 4],
+      ['skin3', 'skin', '눈처럼 하얀 고양이', '🤍', 120, 7],
+      ['skin4', 'skin', '딸기 고양이', '🍓', 180, 11],
+      ['skin5', 'skin', '민트 고양이', '🍃', 240, 16],
+      ['skin6', 'skin', '은하수 고양이', '🌌', 500, 32],
+    ] : [
+      ['skin1', 'skin', '파란 단짝', '💙', 50, 2],
+      ['skin2', 'skin', '까만 머리', '🖤', 80, 4],
+      ['skin3', 'skin', '금발 머리', '💛', 120, 7],
+      ['skin4', 'skin', '분홍 머리', '🩷', 180, 11],
+      ['skin5', 'skin', '초록 머리', '💚', 240, 16],
+      ['skin6', 'skin', '은하수 친구', '🌌', 500, 32],
+    ]),
+  ].map(([id, ...rest]) => it(`${ch}-${id}`, ch, ...rest))),
+  // 왕 보스를 이겨야만 받는 것: n번째 왕 보스(10·20·30·40단계)
+  ...CHARACTERS.flatMap(ch => [
+    ['kingcrown', 'hat', '용왕의 왕관', '👑'],
+    ['kingcape', 'body', '용왕의 망토', '🧣'],
+    ['kingdragon', 'pet', '황금 아기 용', '🐉'],
+    ['kingsword', 'hand', '번개 검', '⚡'],
+  ].map(([id, slot, name, icon], i) => ({ ...it(`${ch}-${id}`, ch, slot, name, icon, 0), king: i + 1 }))),
 ];
 
 const BY_ID = new Map(ITEMS.map(i => [i.id, i]));
 
 export function itemById(id) { return BY_ID.get(id) || null; }
 export function itemsFor(character) { return ITEMS.filter(i => i.character === character); }
+
+// 귀한 정도: 값에서 정한다(왕의 보물은 언제나 전설)
+export const RARITY = { common: '보통', rare: '희귀', epic: '영웅', legend: '전설' };
+export const rarityOf = item => (item.king || item.price > 350 ? 'legend' : item.price > 200 ? 'epic' : item.price > 100 ? 'rare' : 'common');
+
+// 가진 것 중에서 아무거나 입기. 칸마다 비워 두기도 한다
+export function randomOutfit(state, rng = Math.random) {
+  const ch = state.profile.character, a = ensureAvatar(state);
+  a.equipped[ch] = {};
+  for (const slot of SLOTS) {
+    const mine = itemsFor(ch).filter(i => i.slot === slot && a.owned[ch].includes(i.id));
+    if (mine.length && rng() < .8) a.equipped[ch][slot] = mine[Math.floor(rng() * mine.length)].id;
+  }
+  // 모두 비면 고장처럼 보인다: 하나는 꼭 입는다
+  const any = itemsFor(ch).filter(i => a.owned[ch].includes(i.id));
+  if (any.length && !Object.keys(a.equipped[ch]).length) { const i = any[Math.floor(rng() * any.length)]; a.equipped[ch][i.slot] = i.id; }
+}
 
 export function ensureAvatar(state) {
   if (!state.avatar) state.avatar = {};
@@ -67,6 +145,7 @@ export function canBuy(state, itemId) {
   if (!item) return { ok: false, reason: '없는 아이템이야' };
   if (item.character !== state.profile.character) return { ok: false, reason: '다른 캐릭터 아이템이야' };
   if (isOwned(state, itemId)) return { ok: false, reason: '이미 갖고 있어' };
+  if (item.king) return { ok: false, reason: `게임 지도 ${item.king * 10}단계 왕 보스를 이기면 받아` };
   if (currentLevel(state) < item.unlockLevel) return { ok: false, reason: `Lv.${item.unlockLevel}에 열려` };
   const lack = item.price - availableStars(state);
   if (lack > 0) return { ok: false, reason: `별이 ${lack}개 더 필요해` };
@@ -94,4 +173,15 @@ export function equip(state, itemId, slot) {
   if (!item || item.character !== ch || item.slot !== slot || !a.owned[ch].includes(itemId)) return false;
   a.equipped[ch][slot] = itemId;
   return true;
+}
+
+// 왕 보스를 이긴 상. 처음이면 별 100개와 그 왕의 보물(두 캐릭터 모두), 보물이 더 없으면 별 200개
+export const KING_STARS = 100;
+export function grantKing(state, no, first) {
+  const owned = ensureAvatar(state).owned;
+  const items = ITEMS.filter(i => i.king === no && !owned[i.character].includes(i.id));
+  items.forEach(i => owned[i.character].push(i.id));
+  const stars = first ? (items.length ? KING_STARS : KING_STARS * 2) : 0;
+  state.stats.stars += stars;
+  return items.length || stars ? { item: items.find(i => i.character === state.profile.character) || items[0] || null, stars } : null;
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGameMap, levelReady, buildLevelRound, finishLevel, skipLevel, openLevelChest, needStars } from '../js/core/game-map.js';
+import { buildGameMap, levelReady, buildLevelRound, finishLevel, skipLevel, openLevelChest, needStars, isKingZone, tierOf, kingNo } from '../js/core/game-map.js';
 import { createState, migrate } from '../js/core/store.js';
 import { buildBasicIndex } from '../js/core/words.js';
 import { GAMES } from '../js/core/games.js';
@@ -129,4 +129,16 @@ test('old saves get an empty game map and records survive a backup', () => {
   assert.deepEqual(migrate(old).stats.gameMap, {});
   const s = make(); finishLevel(s, 0, 'E', { stars: 2 });
   assert.deepEqual(migrate(JSON.parse(JSON.stringify(s))).stats.gameMap, { '0:E': { stars: 2 } });
+});
+test('a king boss waits at the end of every tenth stage', () => {
+  const s = make(40); for (let z = 0; z < 20; z++) clearZone(s, z);
+  const kings = buildGameMap(s).zones.filter(z => z.levels.some(l => l.king)).map(z => z.index);
+  assert.deepEqual(kings, [9, 19]); assert.deepEqual(kings.map(kingNo), [1, 2]);
+  assert.ok(kings.every(isKingZone));
+  const r = buildLevelRound('I', 9, s, idx, T, seededRng(1)), normal = buildLevelRound('I', 8, s, idx, T, seededRng(1));
+  assert.deepEqual([r.king, r.words.length, r.timeLimit, normal.king, normal.words.length, normal.timeLimit], [true, 16, 120, false, 12, 80]);
+});
+test('stages get harder every five stages, up to a limit', () => {
+  const s = make(40), of = z => { const r = buildLevelRound('A', z, s, idx, T, seededRng(1)); return [tierOf(z), r.extraChoices, r.extraLetters, r.words.length, buildLevelRound('I', z, s, idx, T, seededRng(1)).timeLimit]; };
+  assert.deepEqual([0, 4, 5, 10, 15, 60].map(of), [[0, 0, 0, 8, 90], [0, 0, 0, 12, 90], [1, 1, 1, 12, 80], [2, 1, 2, 14, 70], [3, 2, 3, 14, 60], [3, 2, 3, 14, 60]]);
 });

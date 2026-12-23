@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ITEMS, itemsFor, canBuy, buy, equip, availableStars, SLOTS } from '../js/core/avatar.js';
+import { ITEMS, itemsFor, canBuy, buy, equip, availableStars, SLOTS, grantKing, rarityOf, randomOutfit, SLOT_NAMES } from '../js/core/avatar.js';
+import { hasArt } from '../js/ui/avatar-svg.js';
 import { createState } from '../js/core/store.js';
 import { levelFromXp } from '../js/core/rewards.js';
 
@@ -20,21 +21,24 @@ test('xp helper matches levelFromXp', () => {
   for (const n of [1, 3, 5, 8, 12]) assert.equal(levelFromXp(xpForLevel(n)).level, n);
 });
 
-test('12 items per character, 3 per slot', () => {
+test('54 shop items per character, 6 per slot, 4 more from kings, all of them drawn', () => {
   for (const ch of ['cat', 'blocky']) {
-    const list = itemsFor(ch);
-    assert.equal(list.length, 12);
-    for (const slot of SLOTS) assert.equal(list.filter(i => i.slot === slot).length, 3, `${ch} ${slot}`);
+    const list = itemsFor(ch).filter(i => !i.king);
+    assert.deepEqual(itemsFor(ch).filter(i => i.king).map(i => i.king), [1, 2, 3, 4]);
+    assert.equal(list.length, 54);
+    for (const slot of SLOTS) assert.equal(list.filter(i => i.slot === slot).length, 6, `${ch} ${slot}`);
   }
-  assert.equal(ITEMS.length, 24);
-  assert.equal(new Set(ITEMS.map(i => i.id)).size, 24);
-  assert.deepEqual(SLOTS, ['hat', 'face', 'body', 'hand']);
+  assert.equal(ITEMS.length, 116);
+  assert.equal(new Set(ITEMS.map(i => i.id)).size, 116);
+  assert.deepEqual(ITEMS.filter(i => !hasArt(i.id)).map(i => i.id), []);
+  assert.deepEqual(SLOTS, ['hat', 'face', 'body', 'hand', 'back', 'pet', 'skin', 'aura', 'emote']);
 });
 
 test('item fields are valid', () => {
   for (const it of ITEMS) {
-    assert.ok(it.price >= 20 && it.price <= 150, it.id);
-    assert.ok([1, 3, 5, 8, 12].includes(it.unlockLevel), it.id);
+    if (it.king) { assert.equal(it.price, 0); continue; }
+    assert.ok(it.price >= 20 && it.price <= 600, it.id);
+    assert.ok(it.unlockLevel >= 1 && it.unlockLevel <= 35, it.id);
     assert.ok(it.name && it.icon, it.id);
   }
   for (const ch of ['cat', 'blocky']) {
@@ -149,4 +153,32 @@ test('switching character keeps stars, level and each character items', () => {
   assert.equal(s.avatar.equipped.blocky[b.slot], b.id);
   s.profile.character = 'cat';
   assert.deepEqual(canBuy(s, c.id), { ok: false, reason: '이미 갖고 있어' });
+});
+
+import { rollChest } from '../js/core/chest.js';
+test('king treasures cannot be bought or found in chests, only won once for both characters', () => {
+  const s = mk({ stars: 9999, level: 40 });
+  assert.deepEqual(canBuy(s, 'cat-kingcrown'), { ok: false, reason: '게임 지도 10단계 왕 보스를 이기면 받아' });
+  for (let i = 0; i < 400; i++) rollChest(s, () => (i % 7 === 0 ? 0.2 : (i * 0.137) % 1));
+  assert.ok(![...s.avatar.owned.cat].some(id => id.includes('king')));
+  const before = s.stats.stars, r = grantKing(s, 1, true);
+  assert.deepEqual([r.item.id, r.stars, s.stats.stars - before], ['cat-kingcrown', 100, 100]);
+  assert.ok(s.avatar.owned.blocky.includes('blocky-kingcrown'));
+  assert.equal(grantKing(s, 1, false), null);
+  assert.deepEqual(grantKing(s, 9, true), { item: null, stars: 200 });
+});
+
+test('rarity follows the price, and every slot has a name', () => {
+  assert.deepEqual([{ price: 100 }, { price: 101 }, { price: 201 }, { price: 351 }, { price: 0, king: 1 }].map(rarityOf), ['common', 'rare', 'epic', 'legend', 'legend']);
+  assert.ok(SLOTS.every(x => SLOT_NAMES[x]));
+});
+test('a random outfit only uses owned items, one per slot', () => {
+  const s = mk({ stars: 9999, level: 40 });
+  itemsFor('cat').filter(i => i.price && i.price < 150).forEach(i => buy(s, i.id));
+  randomOutfit(s, () => .9); // 모든 칸이 비는 운이어도 하나는 입는다
+  assert.equal(Object.keys(s.avatar.equipped.cat).length, 1);
+  for (let i = 0; i < 50; i++) {
+    randomOutfit(s);
+    for (const [slot, id] of Object.entries(s.avatar.equipped.cat)) { assert.ok(s.avatar.owned.cat.includes(id)); assert.equal(itemsFor('cat').find(x => x.id === id).slot, slot); }
+  }
 });

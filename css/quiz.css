@@ -66,6 +66,10 @@
 .qz-boss-msg.win { color: var(--green-d); }
 .qz-boss-msg.lose { color: var(--red-d); }
 
+.qz-boss.king { width: 150px; }
+.qz-boss.rage { filter: drop-shadow(0 0 10px #ff5a2e) saturate(1.4); }
+.qz-boss-msg small { display: block; margin-top: 6px; font-size: 16px; font-weight: 700; color: #24302b; }
+
 /* O 문장 듣고 뜻 */
 .ls-prompt { gap: 10px; }
 .ls-play {

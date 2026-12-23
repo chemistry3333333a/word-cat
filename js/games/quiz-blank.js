@@ -22,7 +22,7 @@ export default {
       bar.setRight(`${i + 1}/${n}`);
       const w = words[i];
       const parts = blankSentence(w.ex, w.en);
-      const opts = makeChoices(w, round.pool, 3, 'en', ctx.rng);
+      const opts = makeChoices(w, round.pool, 3 + (round.extraChoices || 0), 'en', ctx.rng);
       let locked = false;
 
       const blank = h('span', { class: 'qz-blank' }, '____');

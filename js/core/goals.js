@@ -1,5 +1,5 @@
 import { addDays } from './date.js';
-import { reviewCandidates, newWordsLeft } from './progress.js';
+import { reviewPlan, newWordsLeft } from './progress.js';
 
 export const GOAL_CHEST_EVERY = 7;
 export const GOAL_BONUS_XP = 50;
@@ -8,25 +8,28 @@ export const GOAL_BONUS_XP = 50;
 export function dayProgress(state, today, basicIndex = null) {
   const g = state.settings.goal;
   const d = state.days[today] || {};
-  let parts;
+  let parts, plan = null;
   if (g.mode === 'minutes') parts = [{ label: '시간', done: Math.floor((d.seconds || 0) / 60), target: g.minutes }];
   else if (g.mode === 'rounds') parts = [{ label: '판 수', done: d.rounds || 0, target: g.rounds }];
   else {
     const doneNew = (d.newKeys || []).length;
+    let doneReview = (d.reviewKeys || []).length;
     let newTarget = Math.min(g.newWords, g.newCap);
     let reviewTarget = g.reviewWords;
     if (basicIndex) {
-      newTarget = Math.min(newTarget, doneNew + newWordsLeft(state, basicIndex));
-      reviewTarget = Math.min(reviewTarget, reviewCandidates(state, basicIndex).length);
+      plan = reviewPlan(state, basicIndex, today);
+      newTarget = Math.min(plan.newWords, doneNew + newWordsLeft(state, basicIndex));
+      reviewTarget = plan.target;
+      doneReview = plan.done;
     }
     parts = [
       { label: '새 단어', done: doneNew, target: newTarget },
-      { label: '복습', done: (d.reviewKeys || []).length, target: reviewTarget },
+      { label: '복습', done: doneReview, target: reviewTarget },
     ];
   }
   const r = p => (p.target <= 0 ? 1 : Math.min(1, p.done / p.target));
   const ratio = parts.reduce((a, p) => a + r(p), 0) / parts.length;
-  return { mode: g.mode, parts, ratio, met: parts.every(p => r(p) >= 1) };
+  return { mode: g.mode, parts, eased: !!plan?.eased, dueLeft: plan?.due || 0, ratio, met: parts.every(p => r(p) >= 1) };
 }
 
 export function currentStreak(state, today) {

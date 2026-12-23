@@ -24,7 +24,7 @@ export default {
       const w = words[i];
       const toKo = ctx.rng() < 0.7;
       const right = toKo ? ko0(w) : w.en;
-      const opts = makeChoices(w, round.pool, 4, toKo ? 'ko' : 'en', ctx.rng);
+      const opts = makeChoices(w, round.pool, 4 + (round.extraChoices || 0), toKo ? 'ko' : 'en', ctx.rng);
       let locked = false;
 
       const buttons = opts.map(text => h('button', { class: 'btn', onclick: () => pickAnswer(text) }, text));

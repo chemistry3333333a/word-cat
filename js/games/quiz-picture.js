@@ -21,7 +21,7 @@ export default {
       bar.setProgress(i / n);
       bar.setRight(`${i + 1}/${n}`);
       const w = words[i];
-      const opts = makeChoices(w, round.pool, 4, 'en', ctx.rng);
+      const opts = makeChoices(w, round.pool, 4 + (round.extraChoices || 0), 'en', ctx.rng);
       let locked = false;
       const pic = w.emoji ? h('div', { class: 'big-emoji qz-pic' }, w.emoji) : h('div', { class: 'q-word qz-ko' }, koText(w));
       const buttons = opts.map(text => h('button', { class: 'btn', onclick: () => pickAnswer(text) }, text));

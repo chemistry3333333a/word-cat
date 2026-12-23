@@ -31,6 +31,10 @@ export function resultScreen(el) {
   if (outcome.levelUp) overlays.push([medalArt({ text: lv.level }), `레벨 업! Lv.${lv.level}`, '새 꾸미기 아이템을 확인해 봐!', 'levelup']);
   if (outcome.goal?.justMet) overlays.push([medalArt({ icon: 'star' }), '오늘 목표 달성!', outcome.goal.chest ? '7일 연속! 보물상자를 받았어' : `연속 ${app.state.stats.streak}일째! 내일도 만나자`, 'win']);
   if (zoneClear) overlays.push([medalArt({ icon: 'trophy' }), '구역 완료!', '이 구역을 정복했어. 정말 멋져!', 'win']);
+  if (passed?.king) {
+    const { item, stars } = passed.king;
+    overlays.push([h('div', { class: 'party-art party-emoji' }, item?.icon || '👑'), '왕 보스를 이겼어!', [item && `‘${item.name}’ 획득! 내 캐릭터에서 입어 봐.`, stars && `별 ${stars}개도 받았어`].filter(Boolean).join(' '), 'win']);
+  }
   if (passed?.zoneUp) overlays.push([medalArt({ text: passed.zone + 2 }), `${passed.zone + 2}단계로 올라갔어!`, `이번 주제는 ${themeOf(passed.zone + 1).emoji} ${themeOf(passed.zone + 1).name}! 어떤 게임이 기다릴까?`, 'levelup']);
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));

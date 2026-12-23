@@ -35,7 +35,7 @@ export const tooEasy = state => (state.stats.recentNew || []).length >= 15 && kn
 import { listWords, allStudiedWords, lookupWord, wordKey } from './words.js';
 
 export function emptyDay() {
-  return { newKeys: [], reviewKeys: [], rounds: 0, seconds: 0, xp: 0, correct: 0, total: 0, games: {}, goalMet: false };
+  return { newKeys: [], reviewKeys: [], dueKeys: [], rounds: 0, seconds: 0, xp: 0, correct: 0, total: 0, games: {}, goalMet: false };
 }
 
 export function ensureDay(state, today) {
@@ -76,6 +76,9 @@ export function applyAnswer(state, answer, today, { isLearnGame = false } = {}) 
     p.lastSeen = today;
     return res;
   }
+
+  // 복습일이 된 단어를 오늘 풀었다(틀려도): 오늘 밀린 양을 셀 때 쓴다
+  if (p.status !== 'new' && isDue(p, today) && !day.dueKeys.includes(key)) day.dueKeys.push(key);
 
   if (p.status === 'new') {
     if (answer.kind === 'known' && isLearnGame && !seenBefore) {
@@ -123,9 +126,28 @@ export function dueSummary(state, basicIndex, today) {
 
 const isNew = (state, key) => !state.progress[key] || state.progress[key].status === 'new';
 
-export function remainingNewCap(state, today) {
+// 오늘의 몫: 복습일이 된 단어가 먼저다. 많이 밀리면 새 단어를 반 → 1/4 → 0으로 줄이고 그만큼 복습을 늘린다
+//   backlog 오늘 아침에 밀려 있던 수, left 아직 남은 수, due 오늘 더 할 밀린 복습, eased 새 단어를 줄였는지
+export function reviewPlan(state, basicIndex, today) {
+  const g = state.settings.goal, day = state.days[today] || {};
+  const cands = reviewCandidates(state, basicIndex);
+  const left = cands.filter(w => isDue(state.progress[w.key], today)).length;
+  const seen = new Set(day.dueKeys || []);
+  const backlog = left + seen.size, base = Math.max(10, g.reviewWords);
+  const share = !g.reviewWords ? 1 : backlog > base * 5 ? 0 : backlog > base * 2 ? .25 : backlog > base ? .5 : 1;
+  const wanted = Math.min(g.newWords, g.newCap), newWords = Math.ceil(wanted * share);
+  const target = Math.min(g.reviewWords ? g.reviewWords + wanted - newWords : 0, cands.length);
+  const right = day.reviewKeys || [], dueRight = right.filter(k => seen.has(k)).length;
+  const dueTarget = Math.min(target, left + dueRight), dueDone = Math.min(dueRight, dueTarget);
+  // 밀린 단어를 다 하기 전에는, 방금 배운 단어를 맞힌 것으로 복습 목표를 채울 수 없다
+  const done = dueTarget < target ? dueDone + Math.min(right.length - dueDone, target - dueTarget) : dueDone;
+  return { backlog, left, eased: share < 1 && newWords < wanted, newWords, newCap: Math.ceil(g.newCap * share), target, done, due: dueTarget - dueDone };
+}
+
+export function remainingNewCap(state, today, basicIndex = null) {
   const used = state.days[today]?.newKeys?.length || 0;
-  return Math.max(0, state.settings.goal.newCap - used);
+  const cap = basicIndex ? reviewPlan(state, basicIndex, today).newCap : state.settings.goal.newCap;
+  return Math.max(0, cap - used);
 }
 
 export function newWordsLeft(state, basicIndex) {
@@ -134,7 +156,7 @@ export function newWordsLeft(state, basicIndex) {
 
 // bonus: 아이가 상한을 넘겨 스스로 더 배우려 할 때(상한 무시)
 export function pickNewWords(state, basicIndex, n, today, { bonus = false } = {}) {
-  const limit = bonus ? n : Math.min(n, remainingNewCap(state, today));
+  const limit = bonus ? n : Math.min(n, remainingNewCap(state, today, basicIndex));
   if (limit <= 0) return [];
   const out = [];
   for (const w of listWords(state, state.settings.activeListId, basicIndex)) {

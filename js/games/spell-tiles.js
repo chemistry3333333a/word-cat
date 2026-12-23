@@ -32,7 +32,7 @@ export default {
       const letterSlots = slots.filter(s => s.isLetter);
       let locked = false;
 
-      const tiles = letterTiles(w.en, 3, ctx.rng).map(letter => {
+      const tiles = letterTiles(w.en, 3 + (round.extraLetters || 0), ctx.rng).map(letter => {
         const t = { letter, used: false };
         t.node = h('button', { class: 'btn tile', onclick: () => pickTile(t) }, letter);
         return t;

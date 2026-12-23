@@ -1,11 +1,12 @@
 import { app } from '../../app.js';
 import { h, toast, confirmDialog } from '../dom.js';
 import { go } from '../router.js';
-import { GAMES, gameAvailability, buildRound, pickGame, quickStartGame, reviewGame, recordApart } from '../../core/games.js';
+import { GAMES, gameAvailability, buildRound, pickGame, quickStartGame, reviewFirst, reviewGame, recordApart } from '../../core/games.js';
 import { recordGrammarBoss, grammarNotesRound } from '../../core/grammar-sets.js';
 import { buildMap, pickNodeGame, buildNodeRound } from '../../core/map.js';
 import { findStop, pickStopGame, buildStopRound, finishStop } from '../../core/map-stops.js';
-import { buildGameMap, findLevel, levelReady, buildLevelRound, finishLevel, needStars } from '../../core/game-map.js';
+import { buildGameMap, findLevel, levelReady, buildLevelRound, finishLevel, needStars, kingNo } from '../../core/game-map.js';
+import { grantKing } from '../../core/avatar.js';
 import { detectiveRank } from '../../core/detective.js';
 import { applyRound } from '../../core/rewards.js';
 import { GAME_MODULES } from '../../games/index.js';
@@ -15,7 +16,7 @@ import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
 import { stopReadAloud } from '../read-aloud.js';
 import { currentScene, sceneBackdrop } from '../scene.js';
-import { SCENES, BOSS_NAMES, stageScene, gameIconSvg } from '../map-art.js';
+import { SCENES, BOSS_NAMES, KING_NAME, stageScene, gameIconSvg } from '../map-art.js';
 import { cheeringSfx, avatarOf } from '../cheers.js';
 
 // 카드가 화면을 크게 쓰는 게임은 풍경 위에 바로, 나머지는 흰 종이 위에 놓는다
@@ -60,7 +61,7 @@ export function playScreen(el, params, query = {}) {
     ? buildStopRound(gameId, stop, app.state, app.basicIndex, app.today())
     : fromMap
     ? buildNodeRound(gameId, node, app.state, app.basicIndex, app.today())
-    : buildRound(gameId, app.state, app.basicIndex, app.today(), Math.random, { freshFirst: routeId === 'quick' });
+    : buildRound(gameId, app.state, app.basicIndex, app.today(), Math.random, { freshFirst: routeId === 'quick' && !reviewFirst(app.state, app.basicIndex, app.today()) });
   // 오답 노트에서 '틀린 문장 다시 풀기': 그 묶음에서 틀린 문장만
   if (query.notes) {
     round.words = grammarNotesRound(gameId, app.state, GAMES[gameId].roundSize, Math.random) || [];
@@ -72,7 +73,7 @@ export function playScreen(el, params, query = {}) {
   const scene = level ? stageScene(level.zone) : zone ? zone.no % SCENES.length : currentScene().scene;
   const mapBoss = level?.boss || stop?.type === 'boss';
   if (GAMES[gameId].group === 'gboss') round.bossScene = scene;
-  if (mapBoss) round.bossScene = scene;
+  if (mapBoss) round.bossScene = level?.king ? 'king' : scene;
   const holder = h('div', { class: `screen play g-${GAMES[gameId].group}${loose ? ' loose' : ''}` });
   el.append(sceneBackdrop(scene), holder);
 
@@ -102,6 +103,7 @@ export function playScreen(el, params, query = {}) {
     const outcome = applyRound(app.state, result, today, app.basicIndex);
     const firstClear = stop ? finishStop(app.state, stop, { stars: outcome.stars, win }) : false;
     const passed = level ? { ...finishLevel(app.state, level.zone, level.key, { stars: outcome.stars, win }), zone: level.zone, boss: level.boss, need: needStars(level.zone), replay: level.status === 'done' } : null;
+    if (level?.king && win) passed.king = grantKing(app.state, kingNo(level.zone), passed.first);
     app.save();
     app.lastResult = { result, outcome, gameId, words: round.words, scene, back: back === '#home' ? null : back, passed, zoneClear: firstClear && stop.type === 'boss', mapBossWin: ((stop?.type === 'boss' || !!level) && win) || !!result.gbossWin };
     if (back === '#home') app.lastPlay = routeId;
@@ -110,7 +112,7 @@ export function playScreen(el, params, query = {}) {
 
   GAME_MODULES[gameId]().then(mod => {
     if (finished || !holder.isConnected) return;
-    holder.append(h('div', { class: 'game-title' }, h('span', { html: gameIconSvg(gameId) }), mapBoss ? BOSS_NAMES[scene] : GAMES[gameId].name));
+    holder.append(h('div', { class: 'game-title' }, h('span', { html: gameIconSvg(gameId) }), level?.king ? KING_NAME : mapBoss ? BOSS_NAMES[scene] : GAMES[gameId].name));
     const area = h('div', { class: 'game' });
     holder.append(area);
     // 남는 자리에서 캐릭터가 응원한다(자리가 없으면 숨는다)

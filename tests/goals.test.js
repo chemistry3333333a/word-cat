@@ -58,3 +58,46 @@ test('final review I2: newCap below newWords caps new target', () => {
   const s = createState(T); s.settings.goal.newCap = 10;
   assert.equal(dayProgress(s, T).parts[0].target, 10);
 });
+
+// 복습일이 된 단어가 먼저
+import { applyAnswer, reviewPlan, remainingNewCap } from '../js/core/progress.js';
+import { quickStartGame, reviewFirst, GAMES } from '../js/core/games.js';
+import { seededRng } from '../js/core/choices.js';
+const many = Array.from({ length: 120 }, (_, i) => 'w' + String.fromCharCode(97 + Math.floor(i / 26)) + String.fromCharCode(97 + (i % 26)));
+const bigIdx = buildBasicIndex({ e5: many.map(en => ({ en, ko: [en + '뜻'], ex: `I see ${en} now.`, exKo: '해석', pos: 'noun', emoji: '🍎', stage: 'e5' })) });
+const late = n => { const s = createState(T); many.slice(0, n).forEach(k => (s.progress[k] = { status: 'learning', right: 0, wrong: 0, confused: 0, lastSeen: '2026-12-10', learnedOn: '2026-12-10', lastWrongOn: null, skipped: false, box: 0, due: '2026-12-15' })); return s; };
+const hit = (s, k, correct = true) => applyAnswer(s, { key: k, kind: 'answer', correct }, T);
+
+test('a growing backlog cuts new words to a half, then a quarter, then none, and adds that much review', () => {
+  const plan = n => { const p = reviewPlan(late(n), bigIdx, T); return [p.newWords, p.target, p.due, p.eased]; };
+  assert.deepEqual([0, 20, 21, 40, 41, 100, 101].map(plan), [[20, 0, 0, false], [20, 20, 20, false], [10, 21, 21, true], [10, 30, 30, true], [5, 35, 35, true], [5, 35, 35, true], [0, 40, 40, true]]);
+  assert.equal(remainingNewCap(late(50), T, bigIdx), 5);
+  const off = late(100); off.settings.goal.reviewWords = 0;
+  assert.deepEqual([reviewPlan(off, bigIdx, T).newWords, reviewPlan(off, bigIdx, T).target], [20, 0]);
+});
+test('words learned today cannot fill the review goal while older words are due', () => {
+  const s = late(30), target = dayProgress(s, T, bigIdx).parts.map(p => p.target);
+  many.slice(30, 40).forEach(k => { hit(s, k); hit(s, k); }); // 새로 배우고 바로 맞힘
+  assert.deepEqual(dayProgress(s, T, bigIdx).parts.map(p => p.done), [10, 0]);
+  many.slice(0, 30).forEach(k => hit(s, k));
+  const p = dayProgress(s, T, bigIdx);
+  assert.deepEqual([p.met, p.parts.map(x => x.target)], [true, target]); // 푸는 동안 목표가 흔들리지 않는다
+});
+test('wrong answers never leave the goal out of reach', () => {
+  const s = late(25);
+  many.slice(0, 25).forEach(k => hit(s, k, false));
+  assert.equal(dayProgress(s, T, bigIdx).met, false);
+  many.slice(25, 35).forEach(k => hit(s, k));
+  many.slice(0, 35).forEach(k => hit(s, k));
+  assert.equal(dayProgress(s, T, bigIdx).met, true);
+});
+test('quick start reviews due words before learning, but uses just-learned words first', () => {
+  const s = late(20);
+  assert.equal(reviewFirst(s, bigIdx, T), true);
+  for (let i = 0; i < 10; i++) assert.notEqual(GAMES[quickStartGame(s, bigIdx, T, seededRng(i))].group, 'learn');
+  ensureDay(s, T).lastGame = 'E';
+  assert.equal(reviewFirst(s, bigIdx, T), false);
+  s.days[T].lastGame = 'A';
+  many.slice(0, 20).forEach(k => hit(s, k));
+  assert.equal(GAMES[quickStartGame(s, bigIdx, T, seededRng(1))].group, 'learn');
+});

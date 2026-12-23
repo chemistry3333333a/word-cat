@@ -2,7 +2,8 @@
 import { pickParty } from '../core/cheer.js';
 
 let settings = {};
-export function setFxSettings(s) { settings = s; }
+// 화면 효과를 끄면 캐릭터의 동작과 효과(css)도 멈춘다
+export function setFxSettings(s) { settings = s; globalThis.document?.documentElement.classList.toggle('no-fx', s.effects === false); }
 export const calm = () => settings.effects === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const PAPER = ['#f2b32e', '#ef8f55', '#e2607f', '#4fa5c0', '#4fc08a', '#8f8ae6', '#fff6dc'];

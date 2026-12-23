@@ -4,6 +4,7 @@ import { go } from '../../router.js';
 import { header, seg, stepper, toggle } from './common.js';
 import { createState } from '../../../core/store.js';
 import { setSfxSettings } from '../../sfx.js';
+import { setFxSettings } from '../../fx.js';
 import { characterPicker } from '../onboarding.js';
 
 export function goalsScreen(el) {
@@ -23,6 +24,7 @@ export function goalsScreen(el) {
     }
     parts.push(row('하루 새 단어 상한', stepper(g.newCap, { min: 0, max: 50, step: 5, unit: '개' }, v => { g.newCap = v; if (g.newWords > v) g.newWords = v; save(); draw(); })));
     parts.push(h('div', { class: 'muted' }, '상한까지 배우면 바로 시작·랜덤에는 복습 게임만 나와요. 아이가 배우기 게임을 직접 고르면 보너스로 더 배울 수 있어요.'));
+    if (g.reviewWords) parts.push(h('div', { class: 'muted' }, `복습할 날이 된 단어가 ${Math.max(10, g.reviewWords)}개를 넘게 밀리면 새 단어를 절반으로, ${Math.max(10, g.reviewWords) * 2}개를 넘으면 4분의 1로 줄이고, ${Math.max(10, g.reviewWords) * 5}개를 넘으면 잠시 쉬어요. 줄인 만큼 복습을 더 해요. 다 따라잡으면 저절로 돌아와요.`));
     body.replaceChildren(...parts);
   };
   draw();
@@ -40,7 +42,7 @@ export function settingsScreen(el) {
     header('기타 설정'),
     h('div', { class: 'card' },
       toggle('효과음', s.sound, v => { s.sound = v; setSfxSettings(s); app.save(); }),
-      toggle('화면 효과 (종이 폭죽 등)', s.effects !== false, v => { s.effects = v; app.save(); }),
+      toggle('화면 효과 (종이 폭죽 등)', s.effects !== false, v => { s.effects = v; setFxSettings(s); app.save(); }),
       toggle('진동', s.vibrate, v => { s.vibrate = v; setSfxSettings(s); app.save(); }),
       toggle('🔊 영어 자동 읽기', s.autoSpeak !== false, v => { s.autoSpeak = v; app.save(); })),
     h('div', { class: 'card col' },

@@ -27,6 +27,20 @@ const MIN_WORDS = 4;
 const records = state => state.stats.gameMap || (state.stats.gameMap = {});
 const recordOf = (state, zone, key) => state.stats.gameMap?.[`${zone}:${key}`];
 
+// 10단계마다 왕 보스. 난이도는 5단계마다 하나씩 오른다(0~3)
+export const KING_EVERY = 10;
+export const isKingZone = zone => zone % KING_EVERY === KING_EVERY - 1;
+export const kingNo = zone => Math.floor(zone / KING_EVERY) + 1;
+export const tierOf = zone => Math.min(3, Math.floor(zone / 5));
+// choices 보기를 몇 개 더, letters 섞인 글자를 몇 개 더, more 문제를 몇 개 더, bossTime 보스전 시간(초)
+const TIERS = [
+  { choices: 0, letters: 0, more: 0, bossTime: 90 },
+  { choices: 1, letters: 1, more: 0, bossTime: 80 },
+  { choices: 1, letters: 2, more: 2, bossTime: 70 },
+  { choices: 2, letters: 3, more: 2, bossTime: 60 },
+];
+const KING_WORDS = 16, KING_TIME = 40; // 왕 보스는 문제가 많은 만큼 시간을 더 준다
+
 export const needStars = zone => (zone === 0 ? 1 : 2);
 
 export const themeOf = zone => (zone === 0 ? FIRST : THEMES[(zone - 1) % THEMES.length]);
@@ -74,7 +88,7 @@ function buildZone(state, index, unlocked) {
   zoneOrder(index).forEach((key, i) => {
     const rec = recordOf(state, index, key);
     const status = rec || beaten ? 'done' : open ? 'cur' : 'lock';
-    const level = { key, zone: index, no: i + 1, status, stars: rec?.stars || 0, boss: key === 'I', special: key === SPECIAL };
+    const level = { key, zone: index, no: i + 1, status, stars: rec?.stars || 0, boss: key === 'I', special: key === SPECIAL, king: key === 'I' && isKingZone(index) };
     if (status !== 'done') open = false;
     levels.push(level);
     slots.push(level);
@@ -113,12 +127,18 @@ export function levelReady(key, state, basicIndex, today, { hasVoice = true, has
 }
 
 export function buildLevelRound(key, zone, state, basicIndex, today, rng = Math.random) {
-  const game = GAMES[key];
+  const game = GAMES[key], tier = TIERS[tierOf(zone)], king = key === 'I' && isKingZone(zone);
   const round = buildRound(key, state, basicIndex, today, rng);
   const review = n => eligibleWords(key, pickReviewWords(state, basicIndex, Infinity, today, { rng })).slice(0, n);
-  if (game.group === 'event') round.words = shuffle(review(game.roundSize), rng);
+  if (game.group === 'event') {
+    round.words = shuffle(review(king ? KING_WORDS : game.roundSize), rng);
+    round.timeLimit = tier.bossTime + (king ? KING_TIME : 0);
+    round.king = king;
+  }
   else if (game.group === 'learn') { if (!pickNewWords(state, basicIndex, 1, today, { bonus: true }).length) round.words = review(game.roundSize); }
-  else if (GROWING.includes(game.group) && !FIXED_SIZE.includes(key) && !game.apart) round.words = review(game.roundSize + Math.min(zone, 2) * 2);
+  else if (GROWING.includes(game.group) && !FIXED_SIZE.includes(key) && !game.apart) round.words = review(game.roundSize + Math.min(zone, 2) * 2 + tier.more);
+  round.extraChoices = tier.choices;
+  round.extraLetters = tier.letters;
   round.pool = round.pool.concat(round.words);
   return round;
 }
