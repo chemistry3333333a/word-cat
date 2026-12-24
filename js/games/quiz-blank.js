@@ -53,7 +53,7 @@ export default {
           const sb = speakBtn(ctx, parts ? w.ex : w.en);
           if (sb) sentence.append(' ', sb);
         }
-        await feedback(ctx, ok, `${w.en} (${koText(w)})`, ok ? { ms: 1400 } : {});
+        await feedback(ctx, ok, `${w.en} (${koText(w)})`, { ms: 1400, wait: true });
         if (!alive) return;
         i += 1;
         show();

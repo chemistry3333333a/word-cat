@@ -63,7 +63,7 @@ export const makeGrammarQuiz = (id, { boss = false } = {}) => ({
         if (boss) ok ? hit() : loseHeart();
         // 틀렸을 때는 문장 뜻까지 보여 주고, 냥이가 무엇과 헷갈렸는지 짚어 준다
         const note = fill ? `${q.right} = ${q.meaning}` : `${q.ex} → ${q.exKo}`;
-        await feedback(ctx, ok, note, { ms: ok ? (boss ? 900 : 1400) : 4500, cat: ok ? '' : grammarMixUp(id, q, text) });
+        await feedback(ctx, ok, note, { ms: boss ? 900 : 1400, wait: true, cat: ok ? '' : grammarMixUp(id, q, text) });
         if (!alive) return;
         if (boss && hearts <= 0) return finish(false);
         i += 1;

@@ -2,7 +2,7 @@
 //   listen:   true면 문장을 먼저 들려준다(Q). false면 우리말 해석만 보고 만든다(R, S).
 //   preplace: 첫 조각을 미리 놓아 준다(쉬움).
 //   decoys:   문장에 없는 헷갈리는 조각 수(어려움).
-// 놓은 조각 수가 문장 길이와 같아지면 확인 단추가 켜진다(그 전까지 순서를 바꿀 수 있다). 틀리면 틀린 자리 표시 + 정답 문장.
+// 놓은 조각 수가 문장 길이와 같아지면 확인 단추가 켜진다(그 전까지 순서를 바꿀 수 있다). 틀리면 틀린 자리 표시 + 정답 문장(아래 띠), '다음'을 눌러야 넘어간다.
 import { h, topBar, feedback, recorder, listenControls, learnCard } from './kit.js';
 import { sentenceTokens, buildTiles, checkOrder, decoyWords, shuffle } from '../core/choices.js';
 
@@ -159,10 +159,12 @@ export function makeBuildGame({ id, listen = false, preplace = false, decoys = 0
           const ok = checkOrder(picked.map(t => t.text), tokens);
           [...answerRow.children].forEach((b, k) => b.classList.add(picked[k].text === tokens[k] ? 'is-ok' : 'is-bad'));
           rec.answer(w.key, ok);
-          if (!ok) answerRow.after(h('div', { class: 'ls-text lb-correct' }, `정답: ${w.ex}`));
+          // 틀리면 내가 만든 문장과 아래 띠의 정답을 견주어 보게 나머지는 잠깐 숨긴다
+          if (!ok) { body.classList.add('lb-review'); answerRow.scrollIntoView({ block: 'nearest' }); }
           ctx.say(w.ex);
-          await feedback(ctx, ok, w.ex, { ms: ok ? 1800 : 4500, cat: !ok && w.tip ? `냥이 힌트: ${w.tip}` : '' });
+          await feedback(ctx, ok, w.ex, { ms: 1800, wait: true, cat: !ok && w.tip ? `냥이 힌트: ${w.tip}` : '' });
           if (!alive) return;
+          body.classList.remove('lb-review');
           i += 1;
           show();
         }

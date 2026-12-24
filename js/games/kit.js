@@ -31,27 +31,30 @@ export function speakBtn(ctx, text, opts) {
 }
 
 // 아래에서 올라오는 정답/오답 띠. 다음으로 넘어갈 때 resolve.
+// wait: 틀렸을 때 '다음'을 눌러야 넘어간다(문장처럼 천천히 살펴볼 답). 시간 제한이 있는 판에서는 쓰지 않는다
 // cat: 냥이가 덧붙이는 한마디(틀린 답에 맞춘 설명 등)
-export function feedback(ctx, correct, correctText = '', { ms, cat = '' } = {}) {
+export function feedback(ctx, correct, correctText = '', { ms, cat = '', wait = false } = {}) {
+  const hold = wait && !correct;
   ctx.sfx.play(correct ? 'ok' : 'bad');
   if (!correct) ctx.sfx.vibrate(80);
   const el = h('div', { class: `feedback ${correct ? 'ok' : 'bad'}` },
     correct ? pick(['정답! 👍', '좋아! ✨', '맞았어! 🎉', '최고야! 😺']) : '아쉬워! 😿',
     !correct && correctText ? h('small', {}, `정답: ${correctText}`) : null,
     cat ? h('div', { class: 'fb-cat' }, ctx.avatar?.() || null, h('span', {}, cat)) : null,
-    // 오래 보여 줄 때는 기다리지 않아도 된다고 알려 준다
-    !correct && ms >= 3500 ? h('small', { class: 'fb-skip' }, '👆 누르면 다음으로') : null);
+    hold ? h('button', { class: 'btn btn-primary fb-next', onclick: () => finish() }, '다음') : null);
   document.body.append(el);
   requestAnimationFrame(() => el.classList.add('show'));
+  let finish;
   return new Promise(resolve => {
     let doneFlag = false;
-    const finish = () => {
+    finish = () => {
       if (doneFlag) return;
       doneFlag = true;
       el.classList.remove('show');
       setTimeout(() => el.remove(), 200);
       resolve();
     };
+    if (hold) return;
     el.addEventListener('click', finish);
     setTimeout(finish, ms ?? (correct ? 700 : 1500));
   });

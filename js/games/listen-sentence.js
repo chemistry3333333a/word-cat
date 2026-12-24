@@ -63,7 +63,7 @@ export default {
         text.classList.remove('hidden');
         peekBtn.disabled = true;
         ctx.say(w.ex);
-        await feedback(ctx, ok, w.exKo, { ms: ok ? 1600 : 4000 });
+        await feedback(ctx, ok, w.exKo, { ms: 1600, wait: true });
         if (!alive) return;
         i += 1;
         show();

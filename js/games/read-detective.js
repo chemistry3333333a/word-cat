@@ -130,7 +130,7 @@ export const makeDetective = (id, { listen = false } = {}) => ({
         turn += 1;
         ctx.say(ok ? c.role.win : c.role.miss);
         rec.answer(c.key, ok, ok && (peeked || tries < 2) ? { hint: true } : {});
-        await feedback(ctx, ok, c.ko[0], { ms: ok ? 2200 : 5000, cat: ok ? '' : '단서를 하나씩 다시 읽으면서 그림을 살펴봐!' });
+        await feedback(ctx, ok, c.ko[0], { ms: 2200, wait: true, cat: ok ? '' : '단서를 하나씩 다시 읽으면서 그림을 살펴봐!' });
         if (!alive) return;
         i += 1;
         show();

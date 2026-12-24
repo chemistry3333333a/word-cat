@@ -118,7 +118,9 @@ h3 { font-size: 17px; }
 .feedback small { display: block; font-size: 15px; font-weight: 700; margin-top: 2px; }
 .feedback .fb-cat { display: flex; align-items: center; gap: 8px; margin: 8px auto 0; max-width: 440px; padding: 6px 12px 6px 6px; border-radius: 16px; background: rgba(255,255,255,.75); color: var(--ink, #333); font-size: 14px; font-weight: 700; text-align: left; }
 .feedback .fb-cat svg { flex: none; width: 40px; height: 40px; }
-.feedback small.fb-skip { font-size: 13px; font-weight: 600; opacity: .7; margin-top: 6px; }
+/* 띠가 떠 있는 동안 아래까지 밀어 볼 수 있게 자리를 둔다 */
+body:has(.fb-next) .play { padding-bottom: 250px; }
+.feedback .fb-next { display: block; width: 100%; max-width: 440px; margin: 12px auto 0; }
 .big-emoji { font-size: 96px; text-align: center; line-height: 1.1; }
 .timer { font-size: 28px; font-weight: 900; text-align: center; color: var(--red); }
 .combo { text-align: center; font-weight: 800; color: var(--gold-d); min-height: 20px; }
