@@ -6,7 +6,7 @@ export const VERSION = 1;
 export function createState(today = todayKey()) {
   return {
     version: VERSION,
-    profile: { name: '', character: null, createdAt: today },
+    profile: { name: '', character: null, breed: null, block: null, createdAt: today },
     settings: {
       pin: null, sound: true, vibrate: true, autoSpeak: true,
       goal: { mode: 'words', newWords: 20, reviewWords: 20, minutes: 15, rounds: 5, newCap: 20 },
@@ -19,7 +19,7 @@ export function createState(today = todayKey()) {
     customWords: {},
     progress: {},
     days: {},
-    stats: { xp: 0, stars: 0, starsSpent: 0, streak: 0, lastGoalDay: null, best: {}, chests: [], bossWins: [], mapStops: {}, gameMap: {} },
+    stats: { xp: 0, stars: 0, starsSpent: 0, streak: 0, lastGoalDay: null, shields: 1, shieldedTo: null, best: {}, chests: [], bossWins: [], mapStops: {}, gameMap: {} },
     avatar: { owned: { cat: [], blocky: [] }, equipped: { cat: {}, blocky: {} } },
   };
 }

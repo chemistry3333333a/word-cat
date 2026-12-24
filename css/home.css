@@ -10,6 +10,8 @@
 .home-bar { display: flex; align-items: center; gap: 14px; padding: 4px 6px 4px 16px; border-radius: 22px; background: rgba(255, 255, 255, .9); box-shadow: 0 6px 18px rgba(20, 40, 35, .16); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .home-stat { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .home-stat > span:first-child { display: flex; }
+.home-screen .home-shield { min-height: 44px; padding: 0 4px; font-weight: 700; }
+.home-shield-big { font-size: 30px; }
 .home-star svg { width: 18px; height: 18px; fill: #eda71c; }
 .home-xp { flex: 1; height: 6px; margin-left: 4px; border-radius: 3px; background: rgba(36, 48, 43, .14); overflow: hidden; }
 .home-xp i { display: block; height: 100%; background: var(--accent); }

@@ -1,7 +1,7 @@
 import { app } from '../../app.js';
 import { h } from '../dom.js';
 import { go } from '../router.js';
-import { dayProgress, currentStreak } from '../../core/goals.js';
+import { dayProgress, currentStreak, useShields, shieldSaved, SHIELD_MAX } from '../../core/goals.js';
 import { levelFromXp, activeEvents } from '../../core/rewards.js';
 import { openChest } from '../../core/chest.js';
 import { GAMES, GROUPS } from '../../core/games.js';
@@ -24,6 +24,8 @@ import { STAGE_NAMES } from '../../core/words.js';
 import { confirmDialog, toast } from '../dom.js';
 import { daysBetween } from '../../core/date.js';
 import { grammarSummary } from './grammar.js';
+import { buildDex, PACK_SIZE } from '../../core/dex.js';
+import { packLabel } from './dex.js';
 
 export function availableStars(state) {
   return state.stats.stars - state.stats.starsSpent;
@@ -97,6 +99,15 @@ function notesCard(state) {
       h('small', {}, '틀린 문장을 듣고, 읽고, 다시 풀어 봐')));
 }
 
+function dexCard(state) {
+  const dex = buildDex(state, app.basicIndex);
+  return h('button', { class: 'home-panel home-map', onclick: () => go('#dex') },
+    h('span', { class: 'home-medal', html: iconSvg('trophy') }),
+    h('span', { class: 'grow' },
+      h('span', { class: 'home-map-row' }, h('b', {}, '단어 도감'), h('small', {}, `카드 ${dex.got}장`)),
+      h('small', {}, dex.ready.length ? `다 모은 묶음 ${dex.ready.length}개! 금색으로 바꿔 봐 ✨` : dex.next ? `‘${packLabel(dex.next).title}’ ${PACK_SIZE - dex.next.got}장만 더 모으면 완성!` : '세 번 맞힌 단어가 카드가 돼')));
+}
+
 function grammarMapCard(state) {
   const sum = grammarSummary(state);
   return h('button', { class: 'home-panel home-map g-quiz', onclick: () => go('#grammar') },
@@ -110,6 +121,7 @@ function grammarMapCard(state) {
 export function homeScreen(el) {
   const { state } = app;
   const today = app.today();
+  if (useShields(state, today)) app.save();
   const prog = dayProgress(state, today, app.basicIndex);
   const ev = activeEvents(state, today);
   const lv = levelFromXp(state.stats.xp);
@@ -117,6 +129,7 @@ export function homeScreen(el) {
 
   const notes = [];
   const note = (art, text, onclick) => notes.push(h(onclick ? 'button' : 'div', { class: 'home-panel home-note', onclick }, h('span', { class: 'home-note-art', html: art }), h('b', { class: 'grow' }, text), onclick ? h('span', { class: 'home-go', 'aria-hidden': 'true' }, '›') : null));
+  if (shieldSaved(state, today)) note('<span class="home-shield-big">🛡️</span>', `보호권이 지켜 줬어! ${currentStreak(state, today)}일 연속 그대로야`);
   if (ev.chestReady) note(chestSvg('open'), '보물상자 열기', () => {
     const r = openChest(state);
     app.save();
@@ -148,7 +161,8 @@ export function homeScreen(el) {
 
   el.append(scenePage(scene, 1000,
     h('div', { class: 'home-bar' },
-      h('span', { class: 'home-stat' }, h('span', { html: FLAME, 'aria-hidden': 'true' }), `${currentStreak(state, today)}일`),
+      h('span', { class: 'home-stat' }, h('span', { html: FLAME, 'aria-hidden': 'true' }), `${currentStreak(state, today)}일`,
+        h('button', { class: 'home-shield', 'aria-label': `연속 출석 보호권 ${state.stats.shields}개`, onclick: () => toast(`보호권 ${state.stats.shields}개! 하루 빠져도 연속 출석을 지켜 줘. 7일 연속마다 1개씩, ${SHIELD_MAX}개까지 모을 수 있어`, 4000) }, `🛡️${state.stats.shields}`)),
       h('span', { class: 'home-stat' }, h('span', { class: 'home-star', html: iconSvg('star'), 'aria-hidden': 'true' }), availableStars(state)),
       h('span', { class: 'home-stat grow' }, `Lv.${lv.level}`, h('span', { class: 'home-xp', role: 'img', 'aria-label': `다음 레벨까지 ${lv.need - lv.into} XP` }, h('i', { style: { width: `${Math.min(100, lv.into / lv.need * 100)}%` } }))),
       h('button', { class: `home-gear${backupDue(state, today) ? ' dot-alert' : ''}`, 'aria-label': '관리자', onclick: () => go('#admin/home') }, '⚙️')),
@@ -165,6 +179,7 @@ export function homeScreen(el) {
     notes,
     dueCard(state, today),
     notesCard(state),
+    dexCard(state),
     mapCard(state, map, zone),
     gameMapCard(state),
     verbMapCard(state),

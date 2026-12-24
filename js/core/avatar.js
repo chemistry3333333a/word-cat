@@ -5,6 +5,27 @@ export const SLOTS = ['hat', 'face', 'body', 'hand', 'back', 'pet', 'skin', 'aur
 export const SLOT_NAMES = { hat: '모자', face: '얼굴', body: '옷', hand: '손', back: '등', pet: '친구', skin: '스타일', aura: '효과', emote: '동작' };
 export const CHARACTERS = ['cat', 'blocky'];
 
+// 고를 수 있는 친구. 같은 묶음(character)끼리는 별로 산 아이템을 함께 쓰고 모습만 다르다(profile.breed·block)
+export const GROUP_NAMES = { cat: '고양이', blocky: '블록 친구' };
+export const FRIENDS = [
+  ['cat', 'cat', '치즈냥이'], ['tuxedo', 'cat', '턱시도냥이'], ['calico', 'cat', '삼색냥이'], ['siamese', 'cat', '샴냥이'],
+  ['fold', 'cat', '접힌귀냥이'], ['fluffy', 'cat', '복슬냥이'], ['leopard', 'cat', '표범냥이'],
+  ['blocky', 'blocky', '블록 친구'], ['pigtails', 'blocky', '양갈래 친구'], ['curly', 'blocky', '곱슬 친구'], ['bear', 'blocky', '블록 곰'],
+  ['robo', 'blocky', '블록 로봇'], ['ninja', 'blocky', '블록 닌자'], ['monster', 'blocky', '블록 괴물'],
+].map(([id, character, name]) => ({ id, character, name }));
+const KEEP = { cat: 'breed', blocky: 'block' }; // 다른 묶음에 갔다 와도 고르던 모습을 기억한다
+export const friendById = id => FRIENDS.find(f => f.id === id) || FRIENDS[0];
+export function friendOf(state) {
+  const ch = state.profile.character === 'blocky' ? 'blocky' : 'cat', id = state.profile[KEEP[ch]];
+  return FRIENDS.find(f => f.id === id && f.character === ch) || friendById(ch);
+}
+export function setFriend(state, id) {
+  const f = friendById(id);
+  state.profile.character = f.character;
+  state.profile[KEEP[f.character]] = f.id;
+  return f;
+}
+
 const it = (id, character, slot, name, icon, price, unlockLevel = 1) => ({ id, character, slot, name, icon, price, unlockLevel });
 
 export const ITEMS = [

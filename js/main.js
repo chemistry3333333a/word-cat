@@ -10,6 +10,7 @@ import { verbMapScreen } from './ui/screens/verbmap.js';
 import { verbPlayScreen } from './ui/screens/verbplay.js';
 import { grammarScreen } from './ui/screens/grammar.js';
 import { notesScreen } from './ui/screens/notes.js';
+import { dexScreen } from './ui/screens/dex.js';
 import { placementScreen } from './ui/screens/placement.js';
 import { playScreen } from './ui/screens/play.js';
 import { resultScreen } from './ui/screens/result.js';
@@ -30,6 +31,7 @@ const routes = {
   verbmap: gated(verbMapScreen),
   grammar: gated(grammarScreen),
   notes: gated(notesScreen),
+  dex: gated(dexScreen),
   placement: gated(placementScreen),
   'verb/:id': gated(verbPlayScreen),
   'play/:id': gated(playScreen),

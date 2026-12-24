@@ -182,3 +182,30 @@ test('a random outfit only uses owned items, one per slot', () => {
     for (const [slot, id] of Object.entries(s.avatar.equipped.cat)) { assert.ok(s.avatar.owned.cat.includes(id)); assert.equal(itemsFor('cat').find(x => x.id === id).slot, slot); }
   }
 });
+
+import { FRIENDS, friendOf, setFriend, isOwned } from '../js/core/avatar.js';
+import { migrate } from '../js/core/store.js';
+test('seven cats and seven block friends, each with its own drawing', () => {
+  assert.equal(FRIENDS.filter(f => f.character === 'cat').length, 7);
+  assert.equal(FRIENDS.filter(f => f.character === 'blocky').length, 7);
+  assert.equal(new Set(FRIENDS.map(f => f.name)).size, 14);
+  assert.deepEqual(FRIENDS.filter(f => !hasArt(f.id)).map(f => f.id), []);
+});
+test('cats share clothes, the chosen cat is remembered, old saves keep the cheese cat', () => {
+  const s = mk({ stars: 300 }), item = cheap('cat');
+  buy(s, item.id); equip(s, item.id, item.slot);
+  setFriend(s, 'calico');
+  assert.deepEqual([s.profile.character, friendOf(s).id, isOwned(s, item.id), s.avatar.equipped.cat[item.slot]], ['cat', 'calico', true, item.id]);
+  setFriend(s, 'blocky'); assert.equal(friendOf(s).id, 'blocky'); assert.equal(s.profile.breed, 'calico');
+  const old = JSON.parse(JSON.stringify(mk())); delete old.profile.breed;
+  assert.equal(friendOf(migrate(old)).id, 'cat');
+  assert.equal(friendOf(migrate(JSON.parse(JSON.stringify({ ...s, profile: { ...s.profile, character: 'cat' } })))).id, 'calico');
+});
+test('block friends share clothes too, and each group remembers its last pick', () => {
+  const s = mk({ character: 'blocky', stars: 300 }), item = cheap('blocky');
+  assert.equal(friendOf(s).id, 'blocky');
+  buy(s, item.id); setFriend(s, 'robo');
+  assert.deepEqual([s.profile.character, friendOf(s).id, isOwned(s, item.id)], ['blocky', 'robo', true]);
+  setFriend(s, 'fold'); assert.equal(friendOf(s).id, 'fold');
+  s.profile.character = 'blocky'; assert.equal(friendOf(migrate(JSON.parse(JSON.stringify(s)))).id, 'robo');
+});

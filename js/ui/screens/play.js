@@ -9,6 +9,7 @@ import { buildGameMap, findLevel, levelReady, buildLevelRound, finishLevel, need
 import { grantKing } from '../../core/avatar.js';
 import { detectiveRank } from '../../core/detective.js';
 import { applyRound } from '../../core/rewards.js';
+import { cardsIn, newCards } from '../../core/dex.js';
 import { GAME_MODULES } from '../../games/index.js';
 import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
 import { canListen, listenOnce } from '../stt.js';
@@ -46,7 +47,7 @@ export function playScreen(el, params, query = {}) {
   // 게임 지도: #play/level?z=단계&g=게임
   const level = routeId === 'level' ? findLevel(buildGameMap(app.state), Number(query.z), query.g) : null;
   // 문법 지도에서 시작한 판(?from=grammar)은 문법 지도로 돌아간다
-  const back = fromMap ? '#map' : routeId === 'level' ? '#gamemap' : query.from === 'grammar' ? '#grammar' : query.from === 'notes' ? '#notes' : '#home';
+  const back = query.from === 'dex' ? '#dex' : fromMap ? '#map' : routeId === 'level' ? '#gamemap' : query.from === 'grammar' ? '#grammar' : query.from === 'notes' ? '#notes' : '#home';
   const gameId = routeId === 'level'
     ? (level && level.status !== 'lock' && levelReady(level.key, app.state, app.basicIndex, app.today(), { hasVoice: hasEnglishVoice(), hasMic: canListen() }).ok ? level.key : null)
     : routeId === 'stop' ? pickStopGame(stop, app.state, { hasVoice: hasEnglishVoice() }) : fromMap ? pickNodeGame(node, app.state, query.m, { hasVoice: hasEnglishVoice() }) : resolveGame(routeId);
@@ -100,12 +101,14 @@ export function playScreen(el, params, query = {}) {
     if (GAMES[gameId].apart) { result.apart = true; recordApart(app.state, gameId, result.answers); }
     if (result.gbossWin) recordGrammarBoss(app.state, gameId);
     result.feverHits = ctx.sfx.feverHits();
+    const keys = result.apart ? [] : result.answers.map(a => a.key), before = cardsIn(app.state, keys);
     const outcome = applyRound(app.state, result, today, app.basicIndex);
+    const cards = newCards(app.state, app.basicIndex, keys, before);
     const firstClear = stop ? finishStop(app.state, stop, { stars: outcome.stars, win }) : false;
     const passed = level ? { ...finishLevel(app.state, level.zone, level.key, { stars: outcome.stars, win }), zone: level.zone, boss: level.boss, need: needStars(level.zone), replay: level.status === 'done' } : null;
     if (level?.king && win) passed.king = grantKing(app.state, kingNo(level.zone), passed.first);
     app.save();
-    app.lastResult = { result, outcome, gameId, words: round.words, scene, back: back === '#home' ? null : back, passed, zoneClear: firstClear && stop.type === 'boss', mapBossWin: ((stop?.type === 'boss' || !!level) && win) || !!result.gbossWin };
+    app.lastResult = { result, outcome, cards, gameId, words: round.words, scene, back: back === '#home' ? null : back, passed, zoneClear: firstClear && stop.type === 'boss', mapBossWin: ((stop?.type === 'boss' || !!level) && win) || !!result.gbossWin };
     if (back === '#home') app.lastPlay = routeId;
     go('#result', { replace: true });
   };

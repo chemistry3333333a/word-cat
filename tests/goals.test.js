@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dayProgress, currentStreak, markGoalIfMet } from '../js/core/goals.js';
-import { createState } from '../js/core/store.js';
+import { dayProgress, currentStreak, markGoalIfMet, useShields, shieldSaved, SHIELD_MAX } from '../js/core/goals.js';
+import { createState, migrate } from '../js/core/store.js';
 import { ensureDay } from '../js/core/progress.js';
 
 const T = '2026-12-16';
@@ -20,7 +20,7 @@ test('rounds mode', () => { const s = createState(T); s.settings.goal.mode = 'ro
 test('empty day progress', () => assert.equal(dayProgress(createState(T), T).ratio, 0));
 test('streak continues from yesterday, resets after gap', () => {
   const s = createState(T);
-  s.stats.streak = 4; s.stats.lastGoalDay = '2026-12-14';
+  s.stats.shields = 0; s.stats.streak = 4; s.stats.lastGoalDay = '2026-12-14';
   assert.equal(currentStreak(s, T), 0);
   s.stats.lastGoalDay = '2026-12-15'; assert.equal(currentStreak(s, T), 4);
   fill(s, T); assert.equal(markGoalIfMet(s, T).justMet, true);
@@ -100,4 +100,36 @@ test('quick start reviews due words before learning, but uses just-learned words
   s.days[T].lastGame = 'A';
   many.slice(0, 20).forEach(k => hit(s, k));
   assert.equal(GAMES[quickStartGame(s, bigIdx, T, seededRng(1))].group, 'learn');
+});
+test('a shield covers a missed day by itself and the streak goes on', () => {
+  const s = createState(T); Object.assign(s.stats, { streak: 9, lastGoalDay: '2026-12-14', shields: 1 });
+  assert.equal(currentStreak(s, T), 9);
+  assert.equal(useShields(s, T), 1); assert.equal(useShields(s, T), 0);
+  assert.deepEqual([s.stats.shields, currentStreak(s, T), shieldSaved(s, T)], [0, 9, true]);
+  fill(s, T); markGoalIfMet(s, T);
+  assert.equal(s.stats.streak, 10);
+  // 다음 날 또 빠지면 보호권이 없어 새로 시작
+  assert.equal(currentStreak(s, '2026-12-18'), 0);
+});
+test('shields are kept when they are not enough, and nothing is spent on the same or next day', () => {
+  const s = createState(T); Object.assign(s.stats, { streak: 9, lastGoalDay: '2026-12-12', shields: 2 });
+  assert.equal(useShields(s, T), 0); assert.deepEqual([s.stats.shields, currentStreak(s, T)], [2, 0]);
+  s.stats.lastGoalDay = '2026-12-15'; assert.equal(useShields(s, T), 0);
+  s.stats.lastGoalDay = '2026-12-13'; assert.equal(useShields(s, T), 2); assert.equal(currentStreak(s, T), 9);
+  s.stats.lastGoalDay = '2026-12-20'; assert.equal(useShields(s, T), 0); // 기기 날짜를 되돌린 경우
+  const fresh = createState(T); assert.deepEqual([useShields(fresh, T), fresh.stats.shields], [0, 1]);
+});
+test('meeting the goal after a gap uses shields even if home was never opened; two days in a row work one by one', () => {
+  const s = createState(T); Object.assign(s.stats, { streak: 5, lastGoalDay: '2026-12-14', shields: 2 });
+  useShields(s, T); assert.equal(s.stats.shields, 1);
+  fill(s, '2026-12-17'); markGoalIfMet(s, '2026-12-17');
+  assert.deepEqual([s.stats.shields, s.stats.streak], [0, 6]);
+});
+test('every seventh day gives a shield up to the limit; old saves start with one', () => {
+  const s = createState(T); Object.assign(s.stats, { streak: 6, lastGoalDay: '2026-12-15', shields: 1 }); fill(s, T);
+  assert.equal(markGoalIfMet(s, T).shield, true); assert.equal(s.stats.shields, SHIELD_MAX);
+  s.stats.streak = 13; fill(s, '2026-12-17'); const r = markGoalIfMet(s, '2026-12-17');
+  assert.deepEqual([r.chest, r.shield, s.stats.shields], [true, false, SHIELD_MAX]);
+  const old = JSON.parse(JSON.stringify(createState(T))); delete old.stats.shields; delete old.stats.shieldedTo;
+  assert.equal(migrate(old).stats.shields, 1);
 });

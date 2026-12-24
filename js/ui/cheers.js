@@ -2,6 +2,7 @@
 import { h } from './dom.js';
 import { drawAvatar } from './avatar-svg.js';
 import { burst, party, partyFor, calm } from './fx.js';
+import { friendOf } from '../core/avatar.js';
 import { createStreak } from '../core/cheer.js';
 import { ICONS, chestSvg } from './map-art.js';
 
@@ -65,7 +66,7 @@ export function partyOverlay({ art, title, text, onClose }) {
   return ov;
 }
 
-export const avatarOf = (state, size) => drawAvatar(state.profile.character, state.avatar.equipped[state.profile.character], size);
+export const avatarOf = (state, size) => drawAvatar(friendOf(state).id, state.avatar.equipped[state.profile.character], size);
 
 // 지도의 보물상자를 열었을 때
 // 상자마다 나오는 게 달라서 열 때마다 다른 화면

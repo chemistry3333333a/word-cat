@@ -1,6 +1,6 @@
 // 캐릭터 SVG — 고양이 / 블록 인물(독자 디자인) + 꾸미기 아이템 레이어
 // 레이어 순서: (아이템 뒤쪽 조각) → 기본 몸 → body → face → hat → hand → pet
-import { itemById } from '../core/avatar.js';
+import { itemById, friendById } from '../core/avatar.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const LAYER_ORDER = ['back', 'body', 'face', 'hat', 'hand', 'pet', 'aura'];
@@ -51,22 +51,69 @@ const STYLES = {
   'blocky-skin5': { hair: '#46b06a', shirt: '#ffd34d', pants: '#3a7f5a' },
   'blocky-skin6': { hair: '#8f7fd8', skin: '#cbbcf5', shirt: '#33296e', pants: '#4a3f8f', shoe: '#ff9fe0', space: true },
 };
+// 고양이 종류: 색과 무늬·귀·털 모양. '스타일'을 입으면 색만 바뀌고 모양과 무늬는 남는다
+const BREEDS = {
+  tuxedo: { fur: '#454456', light: '#ffffff', stripe: '#ffffff', eye: '#9be36f', mark: 'tuxedo' },
+  calico: { fur: '#fffaf1', light: '#ffeee2', stripe: '#f2a150', stripe2: '#5a5262', mark: 'calico' },
+  siamese: { fur: '#f7ecd9', light: '#fffaf0', stripe: '#7a5546', muzzle: '#b08a78', eye: '#5bb8f2', mark: 'siamese' },
+  fold: { fur: '#a9b8cc', light: '#eef3f9', stripe: '#7e90a8', eye: '#f5b544', ears: 'fold' },
+  fluffy: { fur: '#fff3e2', light: '#ffffff', stripe: '#ecd2b0', eye: '#58b98c', fluffy: true },
+  leopard: { fur: '#efc27c', light: '#fff1d6', stripe: '#8a5426', eye: '#86cf5c', mark: 'leopard' },
+};
+// 블록 친구 종류
+Object.assign(BREEDS, {
+  pigtails: { hair: '#7a4630', shirt: '#ffd34d', pants: '#5aa9e6', shoe: '#ff7fa5', kind: 'pigtails' },
+  curly: { skin: '#9a6544', hair: '#2f2320', shirt: '#3fb58f', pants: '#f0ede4', shoe: '#e8574a', kind: 'curly' },
+  bear: { skin: '#b07a4c', hair: '#8a5a34', shirt: '#e5533d', pants: '#b07a4c', shoe: '#8a5a34', kind: 'bear' },
+  robo: { skin: '#c5d0dc', hair: '#ff8a3d', shirt: '#8ea3ba', pants: '#6f8299', shoe: '#4b5a6e', kind: 'robo' },
+  ninja: { hair: '#30344a', shirt: '#3d425c', pants: '#30344a', shoe: '#20222f', belt: '#e5484d', kind: 'ninja' },
+  monster: { skin: '#8fd06a', hair: '#7a55c7', shirt: '#7a55c7', pants: '#8fd06a', shoe: '#5f9e42', kind: 'monster' },
+});
 let look = STYLES.cat; // 지금 그리는 캐릭터의 색(손도 같은 색으로)
 const dust = pts => pts.map(([x, y, r, c]) => circle(x, y, r, c || '#fff', { opacity: .9 }));
 
 // ---------- 기본 몸 ----------
+const HEAD_R = 'M50 18 A26 26 0 0 1 75.4 38.5 Q64 42 57 35 Q50 29 50 18 Z'; // 머리 오른쪽 위 얼룩
+const HEAD_L = 'M44 18.8 A26 26 0 0 0 24.4 40 Q34 41 40 34 Q45 28 44 18.8 Z';
+// 무늬: tail·body·head 위에 겹쳐 그린다
+const MARKS = {
+  tuxedo: () => ({
+    tail: path('M83.6 68 Q83 58 78 60 Q80 64 79 68 Z', look.light),
+    body: path('M50 66 Q62 68 61 80 Q60 93 50 94 Q40 93 39 80 Q38 68 50 66 Z', look.light),
+    head: path('M50 27 Q47 39 40 47 Q31 57 41 66.5 Q50 70.5 59 66.5 Q69 57 60 47 Q53 39 50 27 Z', look.light) }),
+  calico: () => ({
+    ears: [look.stripe, look.stripe2 || look.stripe],
+    tail: [path('M83.6 68 Q83 58 78 60 Q80 64 79 68 Z', look.stripe2 || look.stripe), path('M81 77 Q77 83 71 84.6 L69 79 Q75 77.500 77.600 73 Z', look.stripe)],
+    body: [ellipse(38, 80, 6, 7.5, look.stripe), ellipse(63, 84, 5, 6, look.stripe2 || look.stripe)],
+    head: [path(HEAD_L, look.stripe), path(HEAD_R, look.stripe2 || look.stripe)] }),
+  siamese: () => ({
+    ears: [look.stripe, look.stripe], tailFill: look.stripe, paw: look.stripe,
+    head: [ellipse(50, 53, 18, 15, look.stripe, { opacity: .25 }), ellipse(50, 55, 13, 11, look.stripe, { opacity: .55 })] }),
+  leopard: () => ({
+    tail: [[82, 66], [80, 74], [73, 81]].map(([x, y]) => circle(x, y, 1.9, look.stripe)),
+    body: [[35, 76], [37, 85], [65, 76], [63, 86]].map(([x, y]) => ellipse(x, y, 2.6, 2, look.stripe)),
+    head: [[31, 36], [35, 29], [69, 36], [65, 29], [28, 45], [72, 45]].map(([x, y]) => circle(x, y, 2.3, 'none', { stroke: look.stripe, 'stroke-width': 1.7 })) }),
+};
+const TAIL = 'M66 86 Q86 86 84 66 Q83 58 78 60 Q80 66 78 72 Q75 80 64 80 Z';
+const TAIL_FLUFFY = 'M62 91 Q82 95 91 82 L88 80 Q96 72 92 62 L88 63 Q87 52 78 52 Q70 55 74 64 Q77 74 62 78 Z';
+const HEAD_FLUFFY = 'M24.4 39 A26 26 0 0 1 75.6 39 L83 46 L77.500 48.500 L85 56 L77 58 L79 67 L67 65.500 Q59 71 50 71 Q41 71 33 65.500 L21 67 L23 58 L15 56 L22.500 48.500 L17 46 Z';
+
 function catBase() {
-  const { fur, light, pink, stripe, eye } = look;
+  const { fur, light, pink, stripe, eye } = look, m = MARKS[look.mark]?.() || {};
+  const [earL, earR] = m.ears || [fur, fur];
   return g({ class: 'base' },
-    path('M66 86 Q86 86 84 66 Q83 58 78 60 Q80 66 78 72 Q75 80 64 80 Z', fur, OUT), // 꼬리
+    path(look.fluffy ? TAIL_FLUFFY : TAIL, m.tailFill || fur, OUT), m.tail, // 꼬리
     ellipse(50, 80, 20, 16, fur, OUT), // 몸
-    ellipse(50, 83, 11, 10, light),
-    ellipse(42, 94, 6, 3.5, light, THIN), ellipse(58, 94, 6, 3.5, light, THIN), // 발
-    poly('28,32 25,8 46,20', fur, OUT), poly('72,32 75,8 54,20', fur, OUT), // 귀
-    poly('31,26 29,14 40,20', pink), poly('69,26 71,14 60,20', pink),
-    circle(50, 44, 26, fur, OUT), // 머리
-    path('M40 22 Q43 28 41 31 M50 19 L50 28 M60 22 Q57 28 59 31', 'none', { stroke: stripe, 'stroke-width': 2, 'stroke-linecap': 'round' }), // 줄무늬
-    ellipse(50, 56, 12, 8, light),
+    m.body, look.mark === 'tuxedo' ? null : look.fluffy ? path('M37 70 L41 86 L45 82 L50 91 L55 82 L59 86 L63 70 Z', light) : ellipse(50, 83, 11, 10, light),
+    ellipse(42, 94, 6, 3.5, m.paw || light, THIN), ellipse(58, 94, 6, 3.5, m.paw || light, THIN), // 발
+    look.ears === 'fold' ? null : [
+      poly('28,32 25,8 46,20', earL, OUT), poly('72,32 75,8 54,20', earR, OUT), // 귀
+      poly('31,26 29,14 40,20', pink), poly('69,26 71,14 60,20', pink)],
+    look.fluffy ? path(HEAD_FLUFFY, fur, OUT) : circle(50, 44, 26, fur, OUT), // 머리
+    m.head, m.head ? circle(50, 44, 26, 'none', OUT) : null,
+    look.ears === 'fold' ? [path('M27 32 Q27 16 45 19 Q43 30 30 34 Z', fur, OUT), path('M73 32 Q73 16 55 19 Q57 30 70 34 Z', fur, OUT)] : null, // 앞으로 접힌 귀
+    look.mark && look.mark !== 'leopard' ? null : path('M40 22 Q43 28 41 31 M50 19 L50 28 M60 22 Q57 28 59 31', 'none', { stroke: stripe, 'stroke-width': 2, 'stroke-linecap': 'round' }), // 줄무늬
+    ellipse(50, 56, look.muzzle ? 10 : 12, look.muzzle ? 7 : 8, look.muzzle || light),
     ellipse(40, 44, 5, 6.5, eye, eye === INK ? {} : THIN), ellipse(60, 44, 5, 6.5, eye, eye === INK ? {} : THIN), // 눈
     eye === INK ? null : [ellipse(40, 44, 1.8, 5, INK), ellipse(60, 44, 1.8, 5, INK)],
     look.space ? dust([[31, 36, 1.2], [36, 29, .8, '#ffe38a'], [68, 34, 1.2, '#ffe38a'], [57, 28, .8], [70, 47, .9], [35, 78, 1, '#ffe38a'], [66, 82, 1.1], [81, 72, .8]]) : null,
@@ -78,22 +125,50 @@ function catBase() {
     line(22, 50, 34, 52, INK, 1), line(22, 56, 34, 55, INK, 1), line(78, 50, 66, 52, INK, 1), line(78, 56, 66, 55, INK, 1)); // 수염
 }
 
+// 머리 모양과 얼굴: behind(머리 뒤) · hair(머리 위) · face(얼굴 전체를 바꿀 때) · chest(가슴 무늬)
+const collar = () => path('M44 42 L50 49 L56 42', 'none', { stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+const dotEyes = () => [rect(42, 23, 4, 5, INK, { rx: 1.5 }), rect(54, 23, 4, 5, INK, { rx: 1.5 }), rect(43.5, 23.5, 1.3, 1.5, '#fff'), rect(55.5, 23.5, 1.3, 1.5, '#fff')];
+const cheeks = () => [rect(38.5, 30, 5, 2.5, '#ff9f9f', { rx: 1.2, opacity: 0.7 }), rect(56.5, 30, 5, 2.5, '#ff9f9f', { rx: 1.2, opacity: 0.7 })];
+const smile = () => path('M45 32 Q50 36.5 55 32', 'none', { stroke: INK, 'stroke-width': 1.6, 'stroke-linecap': 'round' });
+const KINDS = {
+  basic: () => ({ hair: path('M35 22 L35 14 Q35 9 41 9 L59 9 Q65 9 65 14 L65 22 L61 22 L61 16 L48 16 L44 19 L39 16 L39 22 Z', look.hair, THIN) }),
+  pigtails: () => ({
+    behind: [rect(26, 19, 9, 17, look.hair, { ...THIN, rx: 4 }), rect(65, 19, 9, 17, look.hair, { ...THIN, rx: 4 })],
+    hair: [path('M35 24 L35 14 Q35 9 41 9 L59 9 Q65 9 65 14 L65 24 L62 24 Q61 17 50 16 Q39 17 38 24 Z', look.hair, THIN), circle(34, 21, 2.6, '#ff7fa5', THIN), circle(66, 21, 2.6, '#ff7fa5', THIN)],
+    chest: path('M50 62 C43 57 45 52 50 55 C55 52 57 57 50 62 Z', '#fff') }),
+  curly: () => ({
+    hair: [[36, 19], [64, 19], [37, 13], [63, 13], [43, 9.5], [57, 9.5], [50, 8.5]].map(([x, y]) => circle(x, y, 5, look.hair, THIN)).concat(rect(39, 9, 22, 7, look.hair, { rx: 3 })),
+    chest: [rect(34.9, 52, 30.2, 4, '#fff'), rect(34.9, 60, 30.2, 4, '#fff')] }),
+  bear: () => ({
+    behind: [[38, 12], [62, 12]].map(([x, y]) => [circle(x, y, 5.5, look.skin, OUT), circle(x, y, 2.6, '#f3cfa4')]),
+    face: [rect(43, 27.5, 14, 10, '#f6dfc0', { rx: 4 }), dotEyes(), rect(47.5, 28.5, 5, 3.2, INK, { rx: 1.5 }), path('M46.5 33.5 Q48.500 35.500 50 33.5 Q51.5 35.5 53.5 33.5', 'none', { stroke: INK, 'stroke-width': 1.3, 'stroke-linecap': 'round' })] }),
+  robo: () => ({
+    behind: [line(50, 13, 50, 6, INK, 2), circle(50, 5, 3, look.hair, THIN), rect(32, 22, 5, 9, look.hair, { ...THIN, rx: 1.5 }), rect(63, 22, 5, 9, look.hair, { ...THIN, rx: 1.5 })],
+    face: [rect(39.5, 18, 21, 17, '#26354a', { ...THIN, rx: 3 }), rect(43, 22, 4, 5, '#6ff0ff', { rx: 1 }), rect(53, 22, 4, 5, '#6ff0ff', { rx: 1 }), path('M45 30.500 H55', 'none', { stroke: '#6ff0ff', 'stroke-width': 1.8, 'stroke-dasharray': '2.2 1.4' })],
+    chest: [rect(41, 48, 18, 13, '#e6edf4', { ...THIN, rx: 2 }), circle(46, 54.5, 2.3, '#ff6b5e'), circle(54, 54.5, 2.3, '#ffd34d')] }),
+  ninja: () => ({
+    behind: [path('M64 19 L77 13 L74 20 L79 25 L64 23 Z', look.belt || look.hair, THIN)],
+    face: [rect(36.9, 12.9, 26.2, 26.2, look.hair, { rx: 3 }), rect(38, 21, 24, 9, look.skin, { rx: 3 }), dotEyes(), rect(36, 16, 28, 4.5, look.belt || look.shirt, THIN)],
+    chest: [path('M41 42 L55 60 M59 42 L45 60', 'none', { stroke: '#fff', 'stroke-width': 1.8, opacity: .8 }), rect(34, 60, 32, 4.5, look.belt || look.hair, THIN)] }),
+  monster: () => ({
+    behind: [poly('38,14 35,3 45,12', '#fff3c9', OUT), poly('62,14 65,3 55,12', '#fff3c9', OUT)],
+    hair: path('M36 19 L36 14 Q36 11 40 11 L60 11 Q64 11 64 14 L64 19 L60 16 L56 20 L52 16 L48 20 L44 16 L40 20 Z', look.hair, THIN),
+    face: [circle(44, 26, 4.2, '#fff', THIN), circle(56, 26, 4.2, '#fff', THIN), circle(44.6, 26.4, 2, INK), circle(56.6, 26.4, 2, INK), path('M43 33 Q50 38 57 33 Z', '#5c2447', THIN), poly('45.5,33.6 48.5,34 47,36', '#fff'), poly('54.5,33.6 51.5,34 53,36', '#fff')],
+    chest: [[42, 50], [57, 54], [46, 62]].map(([x, y]) => circle(x, y, 2.6, '#fff', { opacity: .45 })) }),
+};
+
 function blockyBase() {
-  const { skin, hair, shirt, pants, shoe } = look;
+  const { skin, shirt, pants, shoe } = look, k = KINDS[look.kind || 'basic']();
   return g({ class: 'base' },
     rect(36, 70, 13, 22, pants, THIN), rect(51, 70, 13, 22, pants, THIN), // 다리
     rect(35, 88, 15, 6, shoe, { rx: 2 }), rect(50, 88, 15, 6, shoe, { rx: 2 }),
     rect(24, 43, 10, 24, shirt, { ...THIN, rx: 2 }), rect(66, 43, 10, 24, shirt, { ...THIN, rx: 2 }), // 팔
     rect(24.5, 61, 9, 6, skin, { rx: 2 }), rect(66.5, 61, 9, 6, skin, { rx: 2 }), // 손
-    rect(34, 42, 32, 28, shirt, { ...OUT, rx: 3 }), // 몸통
-    path('M44 42 L50 49 L56 42', 'none', { stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round' }), // 깃
+    k.behind,
+    rect(34, 42, 32, 28, shirt, { ...OUT, rx: 3 }), k.chest || collar(), // 몸통
     look.space ? dust([[39, 55, 1.1], [46, 63, .8, '#ffe38a'], [60, 58, 1.2, '#ffe38a'], [55, 66, .8], [41, 78, 1], [58, 82, .9, '#ffe38a'], [28, 50, .8], [71, 53, .9]]) : null,
     rect(36, 12, 28, 28, skin, { ...OUT, rx: 4 }), // 머리
-    path('M35 22 L35 14 Q35 9 41 9 L59 9 Q65 9 65 14 L65 22 L61 22 L61 16 L48 16 L44 19 L39 16 L39 22 Z', hair, THIN), // 머리카락
-    rect(42, 23, 4, 5, INK, { rx: 1.5 }), rect(54, 23, 4, 5, INK, { rx: 1.5 }), // 눈
-    rect(43.5, 23.5, 1.3, 1.5, '#fff'), rect(55.5, 23.5, 1.3, 1.5, '#fff'),
-    rect(38.5, 30, 5, 2.5, '#ff9f9f', { rx: 1.2, opacity: 0.7 }), rect(56.5, 30, 5, 2.5, '#ff9f9f', { rx: 1.2, opacity: 0.7 }),
-    path('M45 32 Q50 36.5 55 32', 'none', { stroke: INK, 'stroke-width': 1.6, 'stroke-linecap': 'round' }));
+    k.hair, k.face || [dotEyes(), cheeks(), smile()]);
 }
 
 // ---------- 아이템 ----------
@@ -328,16 +403,18 @@ for (const [id, art] of Object.entries(AURAS)) DRAW[`cat-${id}`] = DRAW[`blocky-
 
 const EMOTES = ['float', 'sway', 'hop', 'spin', 'robotdance', 'party'];
 const emoteOf = id => EMOTES.find(e => id === `cat-${e}` || id === `blocky-${e}`) || null;
-export const hasArt = id => !!(DRAW[id] || STYLES[id] || emoteOf(id));
+export const hasArt = id => !!(DRAW[id] || STYLES[id] || BREEDS[id] || emoteOf(id));
 
-export function drawAvatar(character, equipped = {}, size = 110) {
-  const ch = character === 'blocky' ? 'blocky' : 'cat';
+// friendId: FRIENDS의 id(고양이 종류 또는 'blocky')
+export function drawAvatar(friendId, equipped = {}, size = 110) {
+  const friend = friendById(friendId), ch = friend.character;
   const svg = s('svg', {
     xmlns: NS, viewBox: '0 0 100 100', width: size, height: size,
-    class: `avatar-svg avatar-${ch}`, role: 'img', 'aria-label': ch === 'blocky' ? '블록 친구' : '고양이',
+    class: `avatar-svg avatar-${ch}`, role: 'img', 'aria-label': friend.name,
   });
   const mine = slot => { const it = equipped?.[slot] ? itemById(equipped[slot]) : null; return it && it.character === ch && it.slot === slot ? it.id : null; };
-  look = { ...STYLES[ch], ...STYLES[mine('skin')] };
+  const skin = STYLES[mine('skin')];
+  look = { ...STYLES[ch], ...BREEDS[friend.id], ...(skin && { eye: STYLES[ch].eye, stripe2: null, muzzle: null, belt: null }), ...skin };
   const parts = [];
   for (const slot of LAYER_ORDER) {
     const id = mine(slot);

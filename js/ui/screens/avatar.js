@@ -1,32 +1,37 @@
 // 내 캐릭터 — 꾸미기 + 아이템 상점
 import { app } from '../../app.js';
-import { h, toast, confirmDialog } from '../dom.js';
+import { h, toast } from '../dom.js';
 import { go } from '../router.js';
 import { drawAvatar } from '../avatar-svg.js';
 import { sfx } from '../sfx.js';
 import { burst, calm, clear as clearFx } from '../fx.js';
+import { groupTabs } from './onboarding.js';
 import { currentScene, scenePage } from '../scene.js';
 import { iconSvg } from '../map-art.js';
-import { SLOTS, SLOT_NAMES, ensureAvatar, itemsFor, canBuy, buy, equip, isOwned, availableStars, currentLevel, itemById, rarityOf, RARITY, randomOutfit } from '../../core/avatar.js';
+import { SLOTS, SLOT_NAMES, ensureAvatar, itemsFor, canBuy, buy, equip, isOwned, availableStars, currentLevel, itemById, rarityOf, RARITY, randomOutfit, FRIENDS, friendOf, setFriend } from '../../core/avatar.js';
 
-const CHAR_NAMES = { cat: '고양이', blocky: '블록 친구' };
 let lastSlot = 'hat'; // 화면을 다시 열어도 마지막 탭 유지
 
 export function avatarScreen(el) {
   const { state } = app;
-  let busy = false, trying = null; // trying: 사기 전에 입어 보는 아이템
+  let trying = null; // trying: 사기 전에 입어 보는 아이템
 
   const { scene } = currentScene();
   const root = scenePage(scene, 1000); // 옷을 바꿔도 스크롤이 튀지 않게 안쪽만 다시 그린다
   const bar = h('div', { class: 'home-bar gl-bar' }), hero = h('div', { class: 'home-hero av-hero' });
-  const panel = h('div', { class: 'home-panel' }), swap = h('button', { class: 'home-plain', onclick: switchCharacter });
-  root.firstChild.append(bar, hero, panel, swap);
+  const panel = h('div', { class: 'home-panel' });
+  // 친구 고르기: 한 번만 그려 옆으로 민 자리가 그대로 남는다
+  const picks = FRIENDS.map(f => h('button', { class: 'av-friend', onclick: () => switchFriend(f.id) }, h('span', { class: 'av-look' }, drawAvatar(f.id, {}, 58)), h('b', {}, f.name)));
+  const strip = h('div', { class: 'av-friends', role: 'group', 'aria-label': '친구 고르기' }, picks);
+  const showGroup = ch => { FRIENDS.forEach((f, i) => { picks[i].hidden = f.character !== ch; }); strip.scrollLeft = 0; };
+  const friends = h('div', { class: 'home-panel av-pick' }, groupTabs(friendOf(state).character, showGroup), strip);
+  root.firstChild.append(bar, hero, friends, panel);
   el.append(root);
 
   function render() {
     const ch = state.profile.character === 'blocky' ? 'blocky' : 'cat';
     if (!state.profile.character) state.profile.character = ch;
-    const equipped = ensureAvatar(state).equipped[ch];
+    const me = friendOf(state), equipped = ensureAvatar(state).equipped[ch];
     const level = currentLevel(state);
     const stars = availableStars(state);
 
@@ -38,7 +43,7 @@ export function avatarScreen(el) {
       const status = on ? '입고 있어' : owned ? '갖고 있어' : item.king ? `${item.king * 10}단계 왕 보스` : locked ? `Lv.${item.unlockLevel}에 열려` : [h('span', { class: 'home-star', html: iconSvg('star') }), item.price];
       const cls = ['av-item', on && 'on', trying === item.id && 'trying', owned && 'owned', locked && 'locked', poor && 'poor'].filter(Boolean).join(' ');
       return h('button', { class: cls, 'aria-pressed': on ? 'true' : 'false', onclick: () => tap(item) },
-        h('span', { class: 'av-look' }, drawAvatar(ch, { [item.slot]: item.id }, 76)),
+        h('span', { class: 'av-look' }, drawAvatar(me.id, { [item.slot]: item.id }, 76)),
         h('span', { class: `av-rare ${rarityOf(item)}` }, RARITY[rarityOf(item)]),
         h('b', {}, item.name),
         h('small', {}, status));
@@ -51,8 +56,8 @@ export function avatarScreen(el) {
       h('span', { class: 'home-stat' }, `Lv.${level}`));
     const wish = trying && itemById(trying);
     hero.replaceChildren(
-      h('div', { class: 'home-say' }, wish ? '어때, 잘 어울려?' : `${state.profile.name || ''} ${CHAR_NAMES[ch]}`.trim()),
-      h('div', { class: `home-cat${scene === 1 ? ' sea' : ''}` }, drawAvatar(ch, wish ? { ...equipped, [wish.slot]: wish.id } : equipped, 168)));
+      h('div', { class: 'home-say' }, wish ? '어때, 잘 어울려?' : `${state.profile.name || ''} ${me.name}`.trim()),
+      h('div', { class: `home-cat${scene === 1 ? ' sea' : ''}` }, drawAvatar(me.id, wish ? { ...equipped, [wish.slot]: wish.id } : equipped, 168)));
     panel.replaceChildren(...[
       h('div', { class: 'av-tabs', role: 'tablist' }, SLOTS.map(slot =>
         h('button', {
@@ -63,7 +68,7 @@ export function avatarScreen(el) {
       wish ? tryBar(wish) : [
         h('p', { class: 'av-help' }, '누르면 입어 볼 수 있어. 입은 걸 다시 누르면 벗어.'),
         ensureAvatar(state).owned[ch].length > 2 ? h('button', { class: 'home-plain av-dice', onclick: shuffleLook }, '🎲 아무거나 입어 보기') : null].filter(Boolean)].flat());
-    swap.textContent = `${CHAR_NAMES[ch === 'cat' ? 'blocky' : 'cat']}로 바꾸기`;
+    FRIENDS.forEach((f, i) => { picks[i].classList.toggle('on', f === me); picks[i].setAttribute('aria-pressed', String(f === me)); });
   }
 
   // 입어 보는 중: 살 수 있으면 사기, 아니면 얼마나 더 모아야 하는지
@@ -93,7 +98,6 @@ export function avatarScreen(el) {
   }
 
   function tap(item) {
-    if (busy) return;
     const ch = state.profile.character;
     if (isOwned(state, item.id)) {
       trying = null;
@@ -112,7 +116,7 @@ export function avatarScreen(el) {
   }
 
   function purchase(item) {
-    if (busy || !canBuy(state, item.id).ok) return;
+    if (!canBuy(state, item.id).ok) return;
     buy(state, item.id);
     equip(state, item.id, item.slot);
     trying = null;
@@ -123,21 +127,20 @@ export function avatarScreen(el) {
     celebrate(true);
   }
 
-  async function switchCharacter() {
-    if (busy) return;
-    const next = state.profile.character === 'blocky' ? 'cat' : 'blocky';
-    busy = true;
-    try {
-      const yes = await confirmDialog(`${CHAR_NAMES[next]}(으)로 바꿀까? 별, 레벨, 아이템은 그대로 남아 있어.`, { ok: '바꿀래!', cancel: '아니' });
-      if (!yes || !root.isConnected) return;
-      state.profile.character = next;
-      trying = null;
-      app.save();
-      sfx.play('tap');
-      render();
-    } finally { busy = false; }
+  // 고양이끼리, 블록 친구끼리는 옷을 함께 입는다. 언제든 되돌릴 수 있어 묻지 않고 바꾼다
+  function switchFriend(id) {
+    if (id === friendOf(state).id) return;
+    setFriend(state, id);
+    trying = null;
+    app.save();
+    sfx.play('tap');
+    render();
+    celebrate(false);
   }
 
   render();
+  const cur = picks[FRIENDS.indexOf(friendOf(state))];
+  showGroup(friendOf(state).character);
+  strip.scrollLeft = cur.offsetLeft - (strip.clientWidth - cur.offsetWidth) / 2;
   return clearFx;
 }

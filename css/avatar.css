@@ -1,6 +1,14 @@
 /* 캐릭터 꾸미기 화면 */
 .avatar-svg { display: block; overflow: visible; }
 .av-hero { height: calc(min(100vw, 480px) * .68); }
+.av-pick { padding: 10px 12px; }
+.av-tabs.av-groups { grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+.av-item[hidden], .av-friend[hidden] { display: none !important; }
+.av-friends { position: relative; display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.av-friends::-webkit-scrollbar { display: none; }
+.home-screen .av-friend { flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 18px; }
+.av-friend b { font-size: 13px; white-space: nowrap; }
+.home-screen .av-friend.on { background: #fff6dc; box-shadow: inset 0 0 0 3px #eda71c; }
 .av-tabs { display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px; border-radius: 22px; background: rgba(36, 48, 43, .08); }
 .home-screen .av-tabs button { min-height: 44px; border-radius: 18px; font-size: 15px; font-weight: 700; color: #55625c; }
 .home-screen .av-tabs .on { background: #fff; color: #24302b; box-shadow: 0 3px 8px rgba(20, 40, 35, .18); }
@@ -69,7 +77,8 @@
 .ob-hero { height: auto; min-height: 216px; }
 .ob-stage { display: flex; justify-content: center; gap: 26px; }
 .ob-label { display: block; margin-bottom: 10px; font-size: 16px; font-weight: 700; }
-.ob-pick { word-break: keep-all; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ob-pick { word-break: keep-all; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ob-pick .av-item b { font-size: 12px; }
 /* 키가 작은 휴대폰: 시작하기까지 한 화면에 */
 @media (max-height: 760px) {
   .ob-title { padding: 6px 20px; }
@@ -77,7 +86,8 @@
   .ob-hero { min-height: 148px; }
   .ob-hero ~ .spacer { margin-top: -12px; }
   .ob-stage svg { width: 100px; height: 100px; }
-  .ob-label { margin-bottom: 6px; }
-  .home-screen .ob-pick .av-item { flex-direction: row; justify-content: center; gap: 8px; padding: 6px; }
-  .ob-pick svg { width: 50px; height: 50px; }
+  .ob-hero ~ .home-panel { padding: 10px 14px; }
+  .ob-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .home-screen .ob-pick .av-item { gap: 0; padding: 6px 2px; }
+  .ob-pick svg { width: 48px; height: 48px; }
 }

@@ -171,8 +171,9 @@ h3 { font-size: 17px; }
 
 /* 아바타 */
 .avatar svg { width: 100%; height: 100%; display: block; }
-.char-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.char-pick .card { cursor: pointer; text-align: center; }
+.char-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.char-pick .card { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 8px 2px; font: inherit; color: inherit; cursor: pointer; text-align: center; }
+.char-pick b { font-size: 12px; word-break: keep-all; }
 .char-pick .card.sel { border-color: var(--green); background: var(--green-l); }
 
 /* 관리자 */

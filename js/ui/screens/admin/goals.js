@@ -5,6 +5,7 @@ import { header, seg, stepper, toggle } from './common.js';
 import { createState } from '../../../core/store.js';
 import { setSfxSettings } from '../../sfx.js';
 import { setFxSettings } from '../../fx.js';
+import { friendOf, setFriend } from '../../../core/avatar.js';
 import { characterPicker } from '../onboarding.js';
 
 export function goalsScreen(el) {
@@ -47,8 +48,8 @@ export function settingsScreen(el) {
       toggle('🔊 영어 자동 읽기', s.autoSpeak !== false, v => { s.autoSpeak = v; app.save(); })),
     h('div', { class: 'card col' },
       h('b', {}, '캐릭터 바꾸기'),
-      h('div', { class: 'muted' }, '별, 레벨, 캐릭터별 아이템은 그대로 남아요.'),
-      characterPicker(app.state.profile.character, c => { app.state.profile.character = c; app.save(); toast('캐릭터를 바꿨어요'); })),
+      h('div', { class: 'muted' }, '별, 레벨, 아이템은 그대로 남아요.'),
+      characterPicker(friendOf(app.state).id, id => { setFriend(app.state, id); app.save(); toast('캐릭터를 바꿨어요'); })),
     h('div', { class: 'card col' },
       h('b', {}, '아이 이름'),
       (() => { const i = h('input', { class: 'input', value: app.state.profile.name, maxlength: '12' }); i.addEventListener('change', () => { app.state.profile.name = i.value.trim(); app.save(); toast('저장했어요'); }); return i; })()),
