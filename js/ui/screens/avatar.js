@@ -3,6 +3,7 @@ import { app } from '../../app.js';
 import { h, toast } from '../dom.js';
 import { go } from '../router.js';
 import { drawAvatar } from '../avatar-svg.js';
+import { liveCat } from '../live-cat.js';
 import { sfx } from '../sfx.js';
 import { burst, calm, clear as clearFx } from '../fx.js';
 import { groupTabs } from './onboarding.js';
@@ -14,17 +15,27 @@ let lastSlot = 'hat'; // 화면을 다시 열어도 마지막 탭 유지
 
 export function avatarScreen(el) {
   const { state } = app;
+  let live = null; // 지금 서 있는 캐릭터
   let trying = null; // trying: 사기 전에 입어 보는 아이템
 
   const { scene } = currentScene();
   const root = scenePage(scene, 1000); // 옷을 바꿔도 스크롤이 튀지 않게 안쪽만 다시 그린다
-  const bar = h('div', { class: 'home-bar gl-bar' }), hero = h('div', { class: 'home-hero av-hero' });
+  const bar = h('div', { class: 'home-bar gl-bar' }), hero = h('div', { class: 'home-hero hl-hero av-hero' });
   const panel = h('div', { class: 'home-panel' });
-  // 친구 고르기: 한 번만 그려 옆으로 민 자리가 그대로 남는다
+  // 친구 고르기: 접으면 고른 친구와 셋만, 펼치면 모두 (옆으로 미는 목록은 마우스로 밀 수 없다)
   const picks = FRIENDS.map(f => h('button', { class: 'av-friend', onclick: () => switchFriend(f.id) }, h('span', { class: 'av-look' }, drawAvatar(f.id, {}, 58)), h('b', {}, f.name)));
   const strip = h('div', { class: 'av-friends', role: 'group', 'aria-label': '친구 고르기' }, picks);
-  const showGroup = ch => { FRIENDS.forEach((f, i) => { picks[i].hidden = f.character !== ch; }); strip.scrollLeft = 0; };
-  const friends = h('div', { class: 'home-panel av-pick' }, groupTabs(friendOf(state).character, showGroup), strip);
+  let group = friendOf(state).character, open = false;
+  const more = h('button', { class: 'home-plain av-more', onclick: () => { open = !open; sfx.play('tap'); showGroup(group); } });
+  function showGroup(ch) {
+    group = ch;
+    const mine = FRIENDS.filter(f => f.character === ch), me = friendOf(state);
+    const seen = open ? mine : [...mine.filter(f => f === me), ...mine.filter(f => f !== me)].slice(0, 4);
+    FRIENDS.forEach((f, i) => { picks[i].hidden = !seen.includes(f); });
+    more.textContent = open ? '접기 ▴' : `${mine.length}${ch === 'cat' ? '마리' : '명'} 모두 보기 ▾`;
+    more.setAttribute('aria-expanded', String(open));
+  }
+  const friends = h('div', { class: 'home-panel av-pick' }, groupTabs(group, showGroup), strip, more);
   root.firstChild.append(bar, hero, friends, panel);
   el.append(root);
 
@@ -55,9 +66,10 @@ export function avatarScreen(el) {
       h('span', { class: 'home-stat' }, h('span', { class: 'home-star', html: iconSvg('star') }), stars),
       h('span', { class: 'home-stat' }, `Lv.${level}`));
     const wish = trying && itemById(trying);
-    hero.replaceChildren(
-      h('div', { class: 'home-say' }, wish ? '어때, 잘 어울려?' : `${state.profile.name || ''} ${me.name}`.trim()),
-      h('div', { class: `home-cat${scene === 1 ? ' sea' : ''}` }, drawAvatar(me.id, wish ? { ...equipped, [wish.slot]: wish.id } : equipped, 168)));
+    live?.stop();
+    const say = h('div', { class: 'home-say', 'aria-live': 'polite' }, wish ? '어때, 잘 어울려?' : `${state.profile.name || ''} ${me.name}`.trim());
+    live = liveCat({ art: drawAvatar(me.id, wish ? { ...equipped, [wish.slot]: wish.id } : equipped, 168), hero, say, sea: scene === 1, room: () => { const side = Math.max(0, (hero.clientWidth - 168) / 2); return [-side, side]; } });
+    hero.replaceChildren(say, live.el);
     panel.replaceChildren(...[
       h('div', { class: 'av-tabs', role: 'tablist' }, SLOTS.map(slot =>
         h('button', {
@@ -136,11 +148,10 @@ export function avatarScreen(el) {
     sfx.play('tap');
     render();
     celebrate(false);
+    root.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); // 바뀐 모습이 보이게
   }
 
   render();
-  const cur = picks[FRIENDS.indexOf(friendOf(state))];
-  showGroup(friendOf(state).character);
-  strip.scrollLeft = cur.offsetLeft - (strip.clientWidth - cur.offsetWidth) / 2;
-  return clearFx;
+  showGroup(group);
+  return () => { live?.stop(); clearFx(); };
 }

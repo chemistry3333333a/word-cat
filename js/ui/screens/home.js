@@ -26,10 +26,17 @@ import { daysBetween } from '../../core/date.js';
 import { grammarSummary } from './grammar.js';
 import { buildDex } from '../../core/dex.js';
 import { todayMissions, MISSION_STARS } from '../../core/missions.js';
+import { liveSky, liveScroll } from '../home-live.js';
+import { liveCat } from '../live-cat.js';
 import { hasEnglishVoice, onVoicesReady } from '../tts.js';
 import { canListen } from '../stt.js';
 import { suggestGame } from '../../core/suggest.js';
 import { dueLines } from '../../core/scenes.js';
+
+const SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500 20 5.500v6c0 5-3.400 8.400-8 10-4.600-1.600-8-5-8-10v-6z" fill="#3f8fe0"/><path d="M12 2.500 20 5.500v6c0 5-3.400 8.400-8 10z" fill="#2c6fb8"/></svg>';
+const GEAR = '<svg viewBox="0 0 24 24" fill="#4a5751" aria-hidden="true"><rect x="10.300" y="1.800" width="3.400" height="5" rx="1.200" transform="rotate(0 12 12)"/><rect x="10.300" y="1.800" width="3.400" height="5" rx="1.200" transform="rotate(45 12 12)"/><rect x="10.300" y="1.800" width="3.400" height="5" rx="1.200" transform="rotate(90 12 12)"/><rect x="10.300" y="1.800" width="3.400" height="5" rx="1.200" transform="rotate(135 12 12)"/><rect x="10.300" y="1.800" width="3.400" height="5" rx="1.200" transform="rotate(180 12 12)"/><rect x="10.300" y="1.800" width="3.400" height="5" rx="1.200" transform="rotate(225 12 12)"/><rect x="10.300" y="1.800" width="3.400" height="5" rx="1.200" transform="rotate(270 12 12)"/><rect x="10.300" y="1.800" width="3.400" height="5" rx="1.200" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="5.600" fill="none" stroke="#4a5751" stroke-width="3.600"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M6 3.800c0-1.300 1.400-2 2.500-1.300l12 7.900c1 .7 1 2.100 0 2.700l-12 8.300C7.400 22.200 6 21.500 6 20.200z" fill="#e8771a" /></svg>';
+let entered = false; // 카드가 차례로 올라오는 건 앱을 연 뒤 첫 홈에서만
 
 export function availableStars(state) {
   return state.stats.stars - state.stats.starsSpent;
@@ -70,12 +77,11 @@ function mapsPanel(state, map, zone) {
 // 오늘의 추천 놀이: 새로 생긴 놀이를 하루에 하나씩 알려 준다
 function suggestCard(state, today) {
   const { id, text } = suggestGame(state, today, { hasVoice: hasEnglishVoice(), hasMic: canListen() }), g = GAMES[id];
-  return h('button', { class: `home-panel home-map hm-slim hm-suggest g-${g.group}`, onclick: () => go(`#play/${id}`) },
-    h('span', { class: 'home-medal', html: gameIconSvg(id) }),
-    h('span', { class: 'grow' }, 
-      h('span', { class: 'home-map-row' }, h('b', {}, g.name), h('small', { class: 'hm-tag' }, '오늘의 추천 놀이')),
-      h('small', {}, text)),
-    h('span', { class: 'hm-play', 'aria-hidden': 'true' }, '▶'));
+  return h('button', { class: `hl-poster g-${g.group}`, onclick: () => go(`#play/${id}`) },
+    h('span', { class: 'hl-mark', html: gameIconSvg(id), 'aria-hidden': 'true' }),
+    h('span', { class: 'hl-art', html: gameIconSvg(id) }),
+    h('span', { class: 'grow' }, h('small', {}, '오늘의 추천 놀이'), h('b', {}, g.name), h('small', {}, text)),
+    h('span', { class: 'hm-play', html: PLAY.replace('#e8771a', 'currentColor'), 'aria-hidden': 'true' }));
 }
 // 영어 음성은 늦게 준비되기도 한다: 준비되면 추천을 다시 골라 하루 내내 같은 놀이가 보이게
 let onVoice = null;
@@ -117,9 +123,9 @@ function shelf(state) {
 
 // 오늘의 미션 3개: 누르면 그 미션을 할 수 있는 곳으로 간다
 function missionCard({ list, left, chest }) {
-  if (chest) return h('div', { class: 'home-panel home-missions met' }, h('b', {}, '📋 오늘의 미션 끝!'), h('small', {}, '내일 새로운 미션 3개가 기다려'));
+  if (chest) return h('div', { class: 'home-panel home-missions met' }, h('b', {}, '오늘의 미션 끝!'), h('small', {}, '내일 새로운 미션 3개가 기다려'));
   return h('div', { class: 'home-panel home-missions' },
-    h('span', { class: 'home-map-row' }, h('b', {}, '📋 오늘의 미션'), h('small', {}, `다 하면 보물상자 🎁 ${list.length - left} / ${list.length}`)),
+    h('span', { class: 'home-map-row' }, h('b', {}, '오늘의 미션'), h('small', {}, `다 하면 보물상자 🎁 ${list.length - left} / ${list.length}`)),
     list.map(m => h('button', { class: `home-mission${m.done ? ' done' : ''}`, disabled: m.done, onclick: () => go(m.go) },
       h('span', { class: 'home-mission-ic', 'aria-hidden': 'true' }, m.done ? '✔' : m.icon),
       h('span', { class: 'grow' }, m.text),
@@ -134,6 +140,24 @@ function grammarMapCard(state) {
       h('span', { class: 'home-map-row' }, h('b', {}, '문법 지도'), h('small', {}, `별 ${sum.stars} / ${sum.max}`)),
       h('span', { class: 'map-seg' }, sum.sets.map(g => h('i', { class: g.topics.some(t => t.stars) ? 'on' : '', style: { flex: g.topics.length } }))),
       h('small', {}, sum.next ? `다음에 볼 뜻 · ${sum.next.label} ${sum.next.words[0]}` : '문법 별을 모두 모았어!')));
+}
+
+// 오늘의 모험: 얼마나 했는지 고리로 보여 주고, 바로 시작하는 큰 단추
+function goalCard(prog) {
+  const pct = Math.round(Math.min(1, prog.ratio) * 100);
+  const next = prog.met ? '더 놀아 볼까?' : prog.dueLeft ? '복습부터 차근차근' : '오늘의 단어 만나러 가기';
+  return h('div', { class: `home-panel home-goal hl-main${prog.met ? ' met' : ''}` },
+    h('div', { class: 'hl-main-top' },
+      h('div', { class: 'hl-ring', role: 'img', 'aria-label': `오늘 목표 ${pct}퍼센트` },
+        h('span', { html: `<svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="35"/>${pct ? `<circle class="fg" cx="40" cy="40" r="35" pathLength="100" stroke-dashoffset="${100 - pct}"/>` : ''}</svg>` }),
+        h('span', {}, `${pct}%`)),
+      h('div', { class: 'hl-main-text' }, h('b', {}, prog.met ? '오늘 목표 달성!' : '오늘의 모험'),
+        h('div', { class: 'hm-goals' }, prog.parts.map(p => h('div', { class: 'hm-goal' },
+          h('span', { class: 'hm-goal-top' }, h('span', {}, p.label), h('span', { class: 'n' }, `${p.done}/${p.target}`)),
+          h('span', { class: 'home-track' }, h('i', { style: { width: `${p.target ? Math.min(100, p.done / p.target * 100) : 100}%` } }))))),
+        prog.eased ? h('small', { class: 'home-goal-tip' }, prog.parts[0].target ? '복습이 많아서 새 단어를 줄였어' : '복습이 많아서 새 단어는 쉬어') : null)),
+    h('button', { class: 'home-start', onclick: () => go('#play/quick') },
+      h('span', { class: 'hl-go', html: PLAY, 'aria-hidden': 'true' }), h('span', { class: 'hl-start-text' }, '바로 시작', h('small', {}, next))));
 }
 
 export function homeScreen(el) {
@@ -175,32 +199,31 @@ export function homeScreen(el) {
     go('#home', { replace: true });
   });
   // 수준 진단을 안 했으면(기본 단어장일 때) 권한다
-  if (!placementDone(state) && state.settings.activeListId === 'basic') note(`<span class="home-medal">${iconSvg('star')}</span>`, '📏 내 단어 수준 찾기 (2분)', () => go('#placement'));
+  if (!placementDone(state) && state.settings.activeListId === 'basic') note(`<span class="home-medal">${iconSvg('star')}</span>`, '내 단어 수준 찾기 (2분)', () => go('#placement'));
   // 오늘 공부했고 백업할 때가 됐으면 한 번 눌러 저장
-  if (backupPromptDue(state, today)) note(`<span class="home-medal">${iconSvg('book')}</span>`, '💾 오늘 기록 저장하기', async () => { if (await saveBackupFile()) go('#home', { replace: true }); });
+  if (backupPromptDue(state, today)) note(`<span class="home-medal">${iconSvg('book')}</span>`, '오늘 기록 저장하기', async () => { if (await saveBackupFile()) go('#home', { replace: true }); });
   if (ev.doubleXp) note(`<span class="home-medal">${iconSvg('bolt')}</span>`, '오늘은 경험치 2배!');
 
   let suggest = suggestCard(state, today);
   onVoice = () => { const next = suggestCard(state, today); suggest.replaceWith(next); suggest = next; };
 
-  el.append(scenePage(scene, 1000,
+  // 캐릭터는 돌아다니고, 누르면 동작을 한다. 꾸미기는 옆 단추로
+  const say = h('div', { class: 'home-say', 'aria-live': 'polite' }, bubbleText(state, today, prog, ev));
+  const hero = h('div', { class: 'home-hero hl-hero' }, say);
+  // 왼쪽 끝부터 꾸미기 단추 앞까지 돌아다닌다
+  const cat = liveCat({ art: avatarOf(state, 144), hero, say, sea: scene === 1, room: () => { const side = Math.max(0, (hero.clientWidth - 144) / 2); return [-side + 4, Math.max(0, side - 46)]; } });
+  hero.append(cat.el, h('button', { class: 'hl-dress', onclick: () => go('#avatar') }, h('span', { html: iconSvg('shirt'), style: { display: 'flex' } }), '꾸미기'));
+
+  const page = scenePage(scene, 1000,
     h('div', { class: 'home-bar' },
       h('span', { class: 'home-stat' }, h('span', { html: FLAME, 'aria-hidden': 'true' }), `${currentStreak(state, today)}일`,
-        h('button', { class: 'home-shield', 'aria-label': `연속 출석 보호권 ${state.stats.shields}개`, onclick: () => toast(`보호권 ${state.stats.shields}개! 하루 빠져도 연속 출석을 지켜 줘. 7일 연속마다 1개씩, ${SHIELD_MAX}개까지 모을 수 있어`, 4000) }, `🛡️${state.stats.shields}`)),
+        h('button', { class: 'home-shield', 'aria-label': `연속 출석 보호권 ${state.stats.shields}개`, onclick: () => toast(`보호권 ${state.stats.shields}개! 하루 빠져도 연속 출석을 지켜 줘. 7일 연속마다 1개씩, ${SHIELD_MAX}개까지 모을 수 있어`, 4000) }, h('span', { html: SHIELD }), state.stats.shields)),
       h('span', { class: 'home-stat' }, h('span', { class: 'home-star', html: iconSvg('star'), 'aria-hidden': 'true' }), availableStars(state)),
       h('span', { class: 'home-stat grow' }, `Lv.${lv.level}`, h('span', { class: 'home-xp', role: 'img', 'aria-label': `다음 레벨까지 ${lv.need - lv.into} XP` }, h('i', { style: { width: `${Math.min(100, lv.into / lv.need * 100)}%` } }))),
-      h('button', { class: `home-gear${backupDue(state, today) ? ' dot-alert' : ''}`, 'aria-label': '관리자', onclick: () => go('#admin/home') }, '⚙️')),
-    h('div', { class: 'home-hero' },
-      h('div', { class: 'home-say' }, bubbleText(state, today, prog, ev)),
-      h('button', { class: `home-cat${scene === 1 ? ' sea' : ''}`, 'aria-label': '내 캐릭터 꾸미기', onclick: () => go('#avatar') }, avatarOf(state, 132))),
+      h('button', { class: `home-gear${backupDue(state, today) ? ' dot-alert' : ''}`, 'aria-label': '관리자', onclick: () => go('#admin/home'), html: GEAR })),
+    hero,
     h('div', { class: 'hm-stack' },
-      h('div', { class: `home-panel home-goal${prog.met ? ' met' : ''}` },
-        h('span', { class: 'hm-goal-head' }, h('b', {}, prog.met ? '오늘 목표 달성!' : '오늘의 목표'),
-          prog.eased ? h('small', { class: 'home-goal-tip' }, prog.parts[0].target ? '복습이 많아서 새 단어를 줄였어' : '복습이 많아서 새 단어는 쉬어') : null),
-        h('div', { class: 'hm-goals' }, prog.parts.map(p => h('div', { class: 'hm-goal' },
-          h('span', { class: 'hm-goal-top' }, h('span', {}, p.label), h('span', { class: 'n' }, `${p.done} / ${p.target}`)),
-          h('span', { class: 'home-track' }, h('i', { style: { width: `${p.target ? Math.min(100, p.done / p.target * 100) : 100}%` } })))))),
-      h('button', { class: 'home-start', onclick: () => go('#play/quick') }, '바로 시작'),
+      goalCard(prog),
       suggest,
       againCard(state, today),
       notes,
@@ -210,10 +233,17 @@ export function homeScreen(el) {
       mapsPanel(state, map, zone),
       h('div', { class: 'home-panel home-games hm-games' },
         h('div', { class: 'home-grid' }, GROUPS.map(g => h('button', { class: `home-group g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'home-medal', html: iconSvg(GROUP_ICON[g.id]) }), g.name))),
-        h('button', { class: 'home-all', onclick: () => go('#games') }, '모든 게임 보기')))));
+        h('button', { class: 'home-all', onclick: () => go('#games') }, '모든 게임 보기'))));
+  page.classList.add('hl');
+  if (!entered) page.classList.add('enter');
+  entered = true;
+  page.querySelectorAll('.hm-stack > *').forEach((x, i) => x.style.setProperty('--i', Math.min(i, 7)));
+  page.querySelector('.home-bg').after(liveSky(scene));
+  el.append(page);
+  const stopLive = liveScroll(page, hero);
   // 켜 둔 채 자정이 지나면 새 날짜로 다시 그린다(오늘의 목표·연속 출석·주말 보스)
   const stopDayWatch = watchDayChange(today, () => go('#home', { replace: true }));
-  return () => { onVoice = null; stopDayWatch(); clearFx(); };
+  return () => { onVoice = null; stopLive(); cat.stop(); stopDayWatch(); clearFx(); };
 }
 
 // 날짜가 바뀌었는지 1분마다, 그리고 화면으로 돌아올 때 확인한다. 반환: 정리 함수

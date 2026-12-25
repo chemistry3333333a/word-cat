@@ -26,3 +26,11 @@ export function catGreeting(state, today) {
 export function birthdayPartyDue(state, today) {
   return isBirthday(state, today) && state.stats.birthdayParty !== today.slice(0, 4);
 }
+
+// 홈에서 냥이를 만졌을 때 한마디. 바로 앞에 한 말은 피한다
+const PET = ['골골골… 기분 좋다냥!', '헤헤, 간지럽다냥!', '한 번 더 쓰다듬어 줘!', '오늘도 같이 놀자냥!', '너랑 있으면 신난다냥!', 'I like you! 네가 좋다냥!', 'High five! 하이파이브!', 'Let’s play! 같이 놀자!', 'You are great! 넌 정말 멋져!'];
+const PET_AT = [[5, '아직 졸리다냥… 하암'], [11, 'Good morning! 좋은 아침이야!'], [17, 'Good afternoon! 좋은 오후야!'], [21, 'Good evening! 좋은 저녁이야!'], [24, 'Good night! 일찍 자야 키가 큰다냥']];
+export function petLine(last, hour, rng = Math.random) {
+  const list = [...PET, PET_AT.find(([to]) => hour < to)[1]].filter(x => x !== last);
+  return list[Math.floor(rng() * list.length)];
+}

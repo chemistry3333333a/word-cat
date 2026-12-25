@@ -32,3 +32,12 @@ test('birthday greeting comes first and the party shows once a year', () => {
   assert.ok(!birthdayPartyDue(s, T));
   assert.ok(!isBirthday(s, '2026-12-21'));
 });
+
+test('petting the cat: every hour has a line and it never repeats the last one', async () => {
+  const { petLine } = await import('../js/core/cat-talk.js');
+  for (let hour = 0; hour < 24; hour++) for (let i = 0; i < 20; i++) {
+    const a = petLine('', hour, () => i / 20);
+    assert.ok(a);
+    assert.notEqual(petLine(a, hour, () => i / 20), a);
+  }
+});

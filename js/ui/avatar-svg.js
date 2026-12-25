@@ -58,6 +58,15 @@ const BREEDS = {
   siamese: { fur: '#f7ecd9', light: '#fffaf0', stripe: '#7a5546', muzzle: '#b08a78', eye: '#5bb8f2', mark: 'siamese' },
   fold: { fur: '#a9b8cc', light: '#eef3f9', stripe: '#7e90a8', eye: '#f5b544', ears: 'fold' },
   fluffy: { fur: '#fff3e2', light: '#ffffff', stripe: '#ecd2b0', eye: '#58b98c', fluffy: true },
+  tabby: { fur: '#a7a9a6', light: '#f1f0ea', stripe: '#5c605f', eye: '#8fd05a', mark: 'tabby' },
+  cow: { fur: '#ffffff', light: '#ffeef1', stripe: '#3c3b46', eye: '#5aa9e6', mark: 'cow' },
+  tiger: { fur: '#f79a3e', light: '#fffaf0', stripe: '#3d2c26', eye: '#f7d84a', mark: 'tiger' },
+  persian: { fur: '#d9cfe6', light: '#f8f4fc', stripe: '#b4a3cb', eye: '#f2a33a', mark: 'persian', fluffy: true },
+  lynx: { fur: '#cfa679', light: '#fff6e6', stripe: '#6b4a32', eye: '#6cc7a0', mark: 'lynx', ears: 'tuft' },
+  sphynx: { fur: '#f3c6b6', light: '#fbe0d6', stripe: '#d99a88', eye: '#62b8e8', mark: 'sphynx', ears: 'big' },
+  raccoon: { fur: '#8d7f78', light: '#efe6dc', stripe: '#3f3734', eye: '#ffcf6b', mark: 'raccoon' },
+  heart: { fur: '#fff1e4', light: '#ffffff', stripe: '#f0708f', eye: '#b5596f', mark: 'heart' },
+  moon: { fur: '#34406e', light: '#6f7fb8', stripe: '#ffe08a', eye: '#ffe08a', mark: 'moon' },
   leopard: { fur: '#efc27c', light: '#fff1d6', stripe: '#8a5426', eye: '#86cf5c', mark: 'leopard' },
 };
 // 블록 친구 종류
@@ -94,6 +103,41 @@ const MARKS = {
     body: [[35, 76], [37, 85], [65, 76], [63, 86]].map(([x, y]) => ellipse(x, y, 2.6, 2, look.stripe)),
     head: [[31, 36], [35, 29], [69, 36], [65, 29], [28, 45], [72, 45]].map(([x, y]) => circle(x, y, 2.3, 'none', { stroke: look.stripe, 'stroke-width': 1.7 })) }),
 };
+const stroke = (d, w = 2.6) => path(d, 'none', { stroke: look.stripe, 'stroke-width': w, 'stroke-linecap': 'round' });
+const HEART = (x, y, k) => `M${x} ${y + 5 * k} C${x - 9 * k} ${y - 1 * k} ${x - 5 * k} ${y - 7 * k} ${x} ${y - 2.5 * k} C${x + 5 * k} ${y - 7 * k} ${x + 9 * k} ${y - 1 * k} ${x} ${y + 5 * k} Z`;
+Object.assign(MARKS, {
+  tabby: () => ({
+    tail: [stroke('M79.500 63 L83.5 64.500'), stroke('M78 71 L83 73'), stroke('M74 78 L78 82')],
+    body: [stroke('M32 74 Q36 76 38 75'), stroke('M31 81 Q35 83 38 82'), stroke('M68 74 Q64 76 62 75'), stroke('M69 81 Q65 83 62 82')],
+    head: [stroke('M42 21 Q45 27 42 33 M50 19 V30 M58 21 Q55 27 58 33'), stroke('M26 42 L33 44 M26 48 L32 48 M74 42 L67 44 M74 48 L68 48', 2.2)] }),
+  cow: () => ({
+    ears: [look.stripe, look.fur], tail: path('M83.6 68 Q83 58 78 60 Q80 64 79 68 Z', look.stripe),
+    body: [ellipse(36, 78, 6, 8, look.stripe), ellipse(64, 87, 5, 4.5, look.stripe)],
+    head: [path(HEAD_L, look.stripe), ellipse(68, 60, 5.5, 4.5, look.stripe), circle(60, 25, 4, look.stripe)] }),
+  tiger: () => ({
+    tail: [stroke('M79.500 63 L83.5 64.500', 3.4), stroke('M78 71 L83 73', 3.4), stroke('M74 78 L78 82', 3.4)],
+    body: [stroke('M31 75 L38 77 M31 83 L38 83 M69 75 L62 77 M69 83 L62 83', 3)],
+    head: [ellipse(33, 57, 8, 8, look.light), ellipse(67, 57, 8, 8, look.light), stroke('M43 22 H57 M45 27 H55 M50 20 V33', 2.8), stroke('M25 41 L33 43 M25 47 L31 48 M75 41 L67 43 M75 47 L69 48', 2.8)] }),
+  persian: () => ({ head: [ellipse(50, 53, 19, 13, look.light, { opacity: .75 }), stroke('M35 36.500 Q40 34 45 37 M55 37 Q60 34 65 36.500', 2)] }),
+  lynx: () => ({
+    tail: path('M83.6 68 Q83 58 78 60 Q80 64 79 68 Z', look.stripe),
+    body: [[35, 76], [34, 84], [65, 76], [66, 84], [40, 90]].map(([x, y]) => circle(x, y, 1.7, look.stripe)),
+    head: [poly('25,50 17,60 27,59 24,67 35,63 33,52', look.light, THIN), poly('75,50 83,60 73,59 76,67 65,63 67,52', look.light, THIN), stroke('M43 23 L45 30 M57 23 L55 30 M29 40 L34 42 M71 40 L66 42', 2)] }),
+  sphynx: () => ({
+    body: [stroke('M40 73 Q50 77 60 73 M42 77 Q50 80 58 77', 1.4)],
+    head: [stroke('M41 25 Q50 21 59 25 M42 29 Q50 25.500 58 29 M44 33 Q50 30 56 33', 1.4)] }),
+  raccoon: () => ({
+    ears: [look.stripe, look.stripe], paw: look.stripe,
+    tail: [stroke('M79 62 L84 63.500', 4), stroke('M77.500 70 L83 72', 4), stroke('M73 77 L77.500 81.500', 4)],
+    head: [path('M25 43 Q32 32 44 37 Q50 41 56 37 Q68 32 75 43 Q72 55 61 54 Q53 52 50 46 Q47 52 39 54 Q28 55 25 43 Z', look.stripe), stroke('M50 19 V33', 4)] }),
+  heart: () => ({
+    ears: [look.stripe, look.stripe], tail: path('M83.6 68 Q83 58 78 60 Q80 64 79 68 Z', look.stripe),
+    body: path(HEART(50, 83, 1.1), look.stripe), head: path(HEART(50, 28, 1.25), look.stripe) }),
+  moon: () => ({
+    tail: [star(81, 64, 2.6, look.stripe), star(76, 77, 2, look.stripe)],
+    body: [star(36, 80, 2.4, look.stripe), star(64, 77, 1.8, look.stripe)],
+    head: [path('M54 21 A7.500 7.500 0 1 0 57 33 A6 6 0 1 1 54 21 Z', look.stripe), star(33, 33, 1.8, look.stripe), star(68, 32, 2.2, look.stripe)] }),
+});
 const TAIL = 'M66 86 Q86 86 84 66 Q83 58 78 60 Q80 66 78 72 Q75 80 64 80 Z';
 const TAIL_FLUFFY = 'M62 91 Q82 95 91 82 L88 80 Q96 72 92 62 L88 63 Q87 52 78 52 Q70 55 74 64 Q77 74 62 78 Z';
 const HEAD_FLUFFY = 'M24.4 39 A26 26 0 0 1 75.6 39 L83 46 L77.500 48.500 L85 56 L77 58 L79 67 L67 65.500 Q59 71 50 71 Q41 71 33 65.500 L21 67 L23 58 L15 56 L22.500 48.500 L17 46 Z';
@@ -102,11 +146,13 @@ function catBase() {
   const { fur, light, pink, stripe, eye } = look, m = MARKS[look.mark]?.() || {};
   const [earL, earR] = m.ears || [fur, fur];
   return g({ class: 'base' },
-    path(look.fluffy ? TAIL_FLUFFY : TAIL, m.tailFill || fur, OUT), m.tail, // 꼬리
+    g({ class: 'av-tail' }, path(look.fluffy ? TAIL_FLUFFY : TAIL, m.tailFill || fur, OUT), m.tail), // 꼬리
     ellipse(50, 80, 20, 16, fur, OUT), // 몸
     m.body, look.mark === 'tuxedo' ? null : look.fluffy ? path('M37 70 L41 86 L45 82 L50 91 L55 82 L59 86 L63 70 Z', light) : ellipse(50, 83, 11, 10, light),
-    ellipse(42, 94, 6, 3.5, m.paw || light, THIN), ellipse(58, 94, 6, 3.5, m.paw || light, THIN), // 발
-    look.ears === 'fold' ? null : [
+    g({ class: 'av-foot l' }, ellipse(42, 94, 6, 3.5, m.paw || light, THIN)), g({ class: 'av-foot r' }, ellipse(58, 94, 6, 3.5, m.paw || light, THIN)), // 발
+    look.ears === 'big' ? [poly('25,40 13,5 47,20', earL, OUT), poly('75,40 87,5 53,20', earR, OUT), poly('27,30 19,12 40,21', pink), poly('73,30 81,12 60,21', pink)] : null, // 큰 귀
+    look.ears === 'tuft' ? [poly('23,13 23.500,2 30,12', look.stripe, THIN), poly('77,13 76.500,2 70,12', look.stripe, THIN)] : null, // 귀 끝 털
+    ['fold', 'big'].includes(look.ears) ? null : [
       poly('28,32 25,8 46,20', earL, OUT), poly('72,32 75,8 54,20', earR, OUT), // 귀
       poly('31,26 29,14 40,20', pink), poly('69,26 71,14 60,20', pink)],
     look.fluffy ? path(HEAD_FLUFFY, fur, OUT) : circle(50, 44, 26, fur, OUT), // 머리
@@ -114,11 +160,10 @@ function catBase() {
     look.ears === 'fold' ? [path('M27 32 Q27 16 45 19 Q43 30 30 34 Z', fur, OUT), path('M73 32 Q73 16 55 19 Q57 30 70 34 Z', fur, OUT)] : null, // 앞으로 접힌 귀
     look.mark && look.mark !== 'leopard' ? null : path('M40 22 Q43 28 41 31 M50 19 L50 28 M60 22 Q57 28 59 31', 'none', { stroke: stripe, 'stroke-width': 2, 'stroke-linecap': 'round' }), // 줄무늬
     ellipse(50, 56, look.muzzle ? 10 : 12, look.muzzle ? 7 : 8, look.muzzle || light),
-    ellipse(40, 44, 5, 6.5, eye, eye === INK ? {} : THIN), ellipse(60, 44, 5, 6.5, eye, eye === INK ? {} : THIN), // 눈
-    eye === INK ? null : [ellipse(40, 44, 1.8, 5, INK), ellipse(60, 44, 1.8, 5, INK)],
+    g({ class: 'av-blink' }, ellipse(40, 44, 5, 6.5, eye, eye === INK ? {} : THIN), ellipse(60, 44, 5, 6.5, eye, eye === INK ? {} : THIN), // 눈
+      eye === INK ? null : [ellipse(40, 44, 1.8, 5, INK), ellipse(60, 44, 1.8, 5, INK)],
+      circle(41.8, 41.5, 2, '#fff'), circle(61.8, 41.5, 2, '#fff'), circle(38.6, 46.5, 0.9, '#fff'), circle(58.6, 46.5, 0.9, '#fff')),
     look.space ? dust([[31, 36, 1.2], [36, 29, .8, '#ffe38a'], [68, 34, 1.2, '#ffe38a'], [57, 28, .8], [70, 47, .9], [35, 78, 1, '#ffe38a'], [66, 82, 1.1], [81, 72, .8]]) : null,
-    circle(41.8, 41.5, 2, '#fff'), circle(61.8, 41.5, 2, '#fff'),
-    circle(38.6, 46.5, 0.9, '#fff'), circle(58.6, 46.5, 0.9, '#fff'),
     ellipse(32, 53, 4.5, 2.8, pink, { opacity: 0.7 }), ellipse(68, 53, 4.5, 2.8, pink, { opacity: 0.7 }), // 볼
     poly('47.5,51 52.5,51 50,54', '#ff7a93'), // 코
     path('M45.5 55.5 Q48 58.5 50 55.5 Q52 58.5 54.5 55.5', 'none', { stroke: INK, 'stroke-width': 1.3, 'stroke-linecap': 'round' }),
@@ -127,7 +172,7 @@ function catBase() {
 
 // 머리 모양과 얼굴: behind(머리 뒤) · hair(머리 위) · face(얼굴 전체를 바꿀 때) · chest(가슴 무늬)
 const collar = () => path('M44 42 L50 49 L56 42', 'none', { stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round' });
-const dotEyes = () => [rect(42, 23, 4, 5, INK, { rx: 1.5 }), rect(54, 23, 4, 5, INK, { rx: 1.5 }), rect(43.5, 23.5, 1.3, 1.5, '#fff'), rect(55.5, 23.5, 1.3, 1.5, '#fff')];
+const dotEyes = () => g({ class: 'av-blink' }, rect(42, 23, 4, 5, INK, { rx: 1.5 }), rect(54, 23, 4, 5, INK, { rx: 1.5 }), rect(43.5, 23.5, 1.3, 1.5, '#fff'), rect(55.5, 23.5, 1.3, 1.5, '#fff'));
 const cheeks = () => [rect(38.5, 30, 5, 2.5, '#ff9f9f', { rx: 1.2, opacity: 0.7 }), rect(56.5, 30, 5, 2.5, '#ff9f9f', { rx: 1.2, opacity: 0.7 })];
 const smile = () => path('M45 32 Q50 36.5 55 32', 'none', { stroke: INK, 'stroke-width': 1.6, 'stroke-linecap': 'round' });
 const KINDS = {
@@ -160,8 +205,8 @@ const KINDS = {
 function blockyBase() {
   const { skin, shirt, pants, shoe } = look, k = KINDS[look.kind || 'basic']();
   return g({ class: 'base' },
-    rect(36, 70, 13, 22, pants, THIN), rect(51, 70, 13, 22, pants, THIN), // 다리
-    rect(35, 88, 15, 6, shoe, { rx: 2 }), rect(50, 88, 15, 6, shoe, { rx: 2 }),
+    g({ class: 'av-foot l' }, rect(36, 70, 13, 22, pants, THIN), rect(35, 88, 15, 6, shoe, { rx: 2 })),
+    g({ class: 'av-foot r' }, rect(51, 70, 13, 22, pants, THIN), rect(50, 88, 15, 6, shoe, { rx: 2 })), // 다리
     rect(24, 43, 10, 24, shirt, { ...THIN, rx: 2 }), rect(66, 43, 10, 24, shirt, { ...THIN, rx: 2 }), // 팔
     rect(24.5, 61, 9, 6, skin, { rx: 2 }), rect(66.5, 61, 9, 6, skin, { rx: 2 }), // 손
     k.behind,
@@ -401,7 +446,7 @@ const AURAS = {
 };
 for (const [id, art] of Object.entries(AURAS)) DRAW[`cat-${id}`] = DRAW[`blocky-${id}`] = art;
 
-const EMOTES = ['float', 'sway', 'hop', 'spin', 'robotdance', 'party'];
+const EMOTES = ['float', 'sway', 'hop', 'spin', 'robotdance', 'party', 'wave', 'jelly', 'twirl', 'roll'];
 const emoteOf = id => EMOTES.find(e => id === `cat-${e}` || id === `blocky-${e}`) || null;
 export const hasArt = id => !!(DRAW[id] || STYLES[id] || BREEDS[id] || emoteOf(id));
 

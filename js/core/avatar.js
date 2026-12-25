@@ -10,6 +10,8 @@ export const GROUP_NAMES = { cat: '고양이', blocky: '블록 친구' };
 export const FRIENDS = [
   ['cat', 'cat', '치즈냥이'], ['tuxedo', 'cat', '턱시도냥이'], ['calico', 'cat', '삼색냥이'], ['siamese', 'cat', '샴냥이'],
   ['fold', 'cat', '접힌귀냥이'], ['fluffy', 'cat', '복슬냥이'], ['leopard', 'cat', '표범냥이'],
+  ['tabby', 'cat', '고등어냥이'], ['cow', 'cat', '젖소냥이'], ['tiger', 'cat', '호랑냥이'], ['persian', 'cat', '페르시안냥이'], ['lynx', 'cat', '스라소니냥이'],
+  ['sphynx', 'cat', '스핑크스냥이'], ['raccoon', 'cat', '너구리냥이'], ['heart', 'cat', '하트냥이'], ['moon', 'cat', '달밤냥이'],
   ['blocky', 'blocky', '블록 친구'], ['pigtails', 'blocky', '양갈래 친구'], ['curly', 'blocky', '곱슬 친구'], ['bear', 'blocky', '블록 곰'],
   ['robo', 'blocky', '블록 로봇'], ['ninja', 'blocky', '블록 닌자'], ['monster', 'blocky', '블록 괴물'],
 ].map(([id, character, name]) => ({ id, character, name }));
@@ -93,6 +95,10 @@ export const ITEMS = [
     ['spin', 'emote', '빙글빙글', '🌀', 200, 12],
     ['robotdance', 'emote', '로봇 춤', '🤖', 280, 18],
     ['party', 'emote', '신나는 춤', '🕺', 400, 25],
+    ['wave', 'emote', '까딱까딱 인사', '👋', 60, 2],
+    ['jelly', 'emote', '말랑말랑 젤리', '🍮', 110, 7],
+    ['twirl', 'emote', '발레 돌기', '🩰', 160, 10],
+    ['roll', 'emote', '데굴데굴', '🥎', 240, 15],
     ...(ch === 'cat' ? [
       ['skin1', 'skin', '회색 고양이', '🐱', 50, 2],
       ['skin2', 'skin', '까만 고양이', '🐈‍⬛', 80, 4],

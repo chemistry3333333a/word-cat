@@ -4,10 +4,11 @@
 .av-pick { padding: 10px 12px; }
 .av-tabs.av-groups { grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
 .av-item[hidden], .av-friend[hidden] { display: none !important; }
-.av-friends { position: relative; display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-.av-friends::-webkit-scrollbar { display: none; }
-.home-screen .av-friend { flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 18px; }
-.av-friend b { font-size: 13px; white-space: nowrap; }
+.av-friends { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
+@media (max-width: 350px) { .home-screen .av-friend b { font-size: 11px; letter-spacing: -.07em; } }
+.home-screen .av-more { width: 100%; min-height: 44px; margin-top: 8px; }
+.home-screen .av-friend { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 18px; }
+.av-friend b { font-size: 12px; letter-spacing: -.03em; white-space: nowrap; }
 .home-screen .av-friend.on { background: #fff6dc; box-shadow: inset 0 0 0 3px #eda71c; }
 .av-tabs { display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px; border-radius: 22px; background: rgba(36, 48, 43, .08); }
 .home-screen .av-tabs button { min-height: 44px; border-radius: 18px; font-size: 15px; font-weight: 700; color: #55625c; }
@@ -47,6 +48,14 @@
 .em-spin { transform-origin: 50% 50%; animation: em-spin 3.2s ease-in-out infinite; }
 .em-robotdance { animation: em-robot 2.4s steps(1) infinite; }
 .em-party { animation: em-party 1.6s ease-in-out infinite; }
+.em-wave { animation: em-wave 2.2s ease-in-out infinite; }
+.em-jelly { animation: em-jelly 1.3s ease-in-out infinite; }
+.em-twirl { transform-origin: 50% 50%; animation: em-twirl 2.8s ease-in-out infinite; }
+.em-roll { transform-origin: 50% 56%; animation: em-roll 3.4s ease-in-out infinite; }
+@keyframes em-wave { 0%, 60%, 100% { transform: none; } 12%, 36% { transform: rotate(12deg); } 24%, 48% { transform: rotate(-4deg); } }
+@keyframes em-jelly { 0%, 100% { transform: scale(1.09, .9); } 50% { transform: scale(.92, 1.1); } }
+@keyframes em-twirl { 0%, 100% { transform: none; } 20% { transform: translateY(-8px) scaleX(.1); } 40% { transform: translateY(-12px) scaleX(-1); } 60% { transform: translateY(-8px) scaleX(.1); } 80% { transform: none; } }
+@keyframes em-roll { 0%, 25% { transform: none; } 75%, 100% { transform: rotate(360deg); } }
 @keyframes em-float { 50% { transform: translateY(-9px); } }
 @keyframes em-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
 @keyframes em-hop { 0%, 55%, 100% { transform: none; } 10% { transform: scale(1.07, .9); } 28% { transform: translateY(-13px) scale(.96, 1.05); } 46% { transform: scale(1.05, .93); } }

@@ -21,15 +21,15 @@ test('xp helper matches levelFromXp', () => {
   for (const n of [1, 3, 5, 8, 12]) assert.equal(levelFromXp(xpForLevel(n)).level, n);
 });
 
-test('54 shop items per character, 6 per slot, 4 more from kings, all of them drawn', () => {
+test('58 shop items per character, 6 per slot (10 motions), 4 more from kings, all of them drawn', () => {
   for (const ch of ['cat', 'blocky']) {
     const list = itemsFor(ch).filter(i => !i.king);
     assert.deepEqual(itemsFor(ch).filter(i => i.king).map(i => i.king), [1, 2, 3, 4]);
-    assert.equal(list.length, 54);
-    for (const slot of SLOTS) assert.equal(list.filter(i => i.slot === slot).length, 6, `${ch} ${slot}`);
+    assert.equal(list.length, 58);
+    for (const slot of SLOTS) assert.equal(list.filter(i => i.slot === slot).length, slot === 'emote' ? 10 : 6, `${ch} ${slot}`);
   }
-  assert.equal(ITEMS.length, 116);
-  assert.equal(new Set(ITEMS.map(i => i.id)).size, 116);
+  assert.equal(ITEMS.length, 124);
+  assert.equal(new Set(ITEMS.map(i => i.id)).size, 124);
   assert.deepEqual(ITEMS.filter(i => !hasArt(i.id)).map(i => i.id), []);
   assert.deepEqual(SLOTS, ['hat', 'face', 'body', 'hand', 'back', 'pet', 'skin', 'aura', 'emote']);
 });
@@ -185,10 +185,10 @@ test('a random outfit only uses owned items, one per slot', () => {
 
 import { FRIENDS, friendOf, setFriend, isOwned } from '../js/core/avatar.js';
 import { migrate } from '../js/core/store.js';
-test('seven cats and seven block friends, each with its own drawing', () => {
-  assert.equal(FRIENDS.filter(f => f.character === 'cat').length, 7);
+test('sixteen cats and seven block friends, each with its own drawing', () => {
+  assert.equal(FRIENDS.filter(f => f.character === 'cat').length, 16);
   assert.equal(FRIENDS.filter(f => f.character === 'blocky').length, 7);
-  assert.equal(new Set(FRIENDS.map(f => f.name)).size, 14);
+  assert.equal(new Set(FRIENDS.map(f => f.name)).size, 23);
   assert.deepEqual(FRIENDS.filter(f => !hasArt(f.id)).map(f => f.id), []);
 });
 test('cats share clothes, the chosen cat is remembered, old saves keep the cheese cat', () => {
