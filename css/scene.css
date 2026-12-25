@@ -1,0 +1,27 @@
+/* RP 회화 역할극 (상대의 말풍선은 식당의 .rs-order를 함께 쓴다) */
+.sc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sc-card { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 96px; padding: 8px 2px; border: 1.5px solid #d9dfdb; border-bottom-width: 4px; border-radius: 16px; background: #fff; font: inherit; color: #24302b; cursor: pointer; word-break: keep-all; }
+.sc-card.clear { border-color: var(--g-d); background: var(--g-l); }
+.sc-card:active { transform: translateY(2px); border-bottom-width: 2px; }
+.sc-card:focus-visible { outline: 3px solid var(--g-d); outline-offset: 2px; }
+.sc-emoji { font-size: 32px; line-height: 1.15; }
+.sc-card b { font-size: 14px; }
+.sc-card small { font-size: 12px; font-weight: 700; color: #55625c; }
+.sc-talk { display: flex; flex-direction: column; gap: 10px; }
+.sc-talk [hidden] { display: none; }
+.sc-me { display: flex; flex-direction: column; gap: 4px; margin-left: 28px; padding: 12px 14px; border-radius: 18px; background: #fff; border: 2px solid var(--g); }
+.sc-me small { font-size: 12px; font-weight: 700; color: var(--g-d); }
+.sc-ko { font-size: 20px; line-height: 1.35; word-break: keep-all; }
+.sc-en { font-size: 18px; font-weight: 700; color: var(--green-d); line-height: 1.35; }
+.sc-also { font-size: 14px; line-height: 1.45; color: #55625c; }
+.sc-also b { display: block; color: #24302b; }
+.sc-hint { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-hint .sp-chip { padding: 5px 10px; font-size: 16px; }
+.sc-said { text-align: center; font-size: 15px; font-weight: 700; color: #55625c; }
+.sc-same { align-self: center; }
+.sc-pick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 2px solid var(--g-d); border-bottom-width: 5px; border-radius: 18px; background: var(--g-l); font: inherit; color: #24302b; text-align: left; cursor: pointer; }
+.sc-pick:active { transform: translateY(2px); border-bottom-width: 3px; }
+.sc-pick:focus-visible { outline: 3px solid var(--g-d); outline-offset: 2px; }
+.sc-pick small { display: block; font-size: 12px; font-weight: 700; color: var(--g-d); }
+.sc-pick b { font-size: 18px; }
+.sc-level { margin: 14px 0 6px; font-size: 15px; }

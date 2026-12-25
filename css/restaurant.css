@@ -1,0 +1,42 @@
+/* RS 고양이 식당 · RL 듣기 식당 */
+.rs-body [hidden] { display: none; }
+.rs-order { display: flex; align-items: flex-start; gap: 8px; }
+.rs-face { flex: none; font-size: 46px; line-height: 1.1; }
+.rs-face.happy { animation: rs-hop .45s ease 2; }
+@keyframes rs-hop { 50% { transform: translateY(-10px); } }
+.rs-say { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 18px; background: var(--g-l); }
+.rs-say::before { content: ""; position: absolute; left: -5px; top: 22px; width: 12px; height: 12px; background: var(--g-l); transform: rotate(45deg); }
+.rs-rank { font-size: 12px; font-weight: 700; color: var(--g-d); }
+.rs-en { font-size: 17px; line-height: 1.35; }
+.rs-en span { display: block; }
+.rs-ko { font-size: 14px; font-weight: 600; color: #55625c; word-break: keep-all; }
+.rs-wave { font-size: 15px; font-weight: 700; color: #55625c; }
+.rs-tools { display: flex; align-items: center; gap: 8px; }
+.rs-tools .speak-btn { width: 44px; height: 44px; font-size: 17px; }
+.rs-tray { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 8px; border-radius: 18px; border: 3px solid #c98f4e; background: #f6e2c2; }
+.rs-empty { font-size: 14px; font-weight: 600; color: #6b4a1f; word-break: keep-all; text-align: center; }
+.rs-chip { display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 2px 10px 2px 6px; border: 0; border-radius: 14px; background: #fff; font: inherit; color: #24302b; cursor: pointer; }
+.rs-chip b { font-size: 16px; }
+.rs-work { display: flex; flex-direction: column; gap: 10px; }
+.rs-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rs-dish { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-height: 78px; padding: 6px 2px; border: 1.5px solid #d9dfdb; border-bottom-width: 4px; border-radius: 16px; background: #fff; font: inherit; color: #24302b; cursor: pointer; }
+.rs-dish:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+.rs-dish small { font-size: 12px; font-weight: 700; line-height: 1.2; word-break: keep-all; text-align: center; }
+.rs-art { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 42px; font-size: 32px; line-height: 1; }
+.rs-art.f-s > span { font-size: 21px; }
+.rs-art.f-l > span { font-size: 38px; }
+.rs-art i { position: absolute; right: -4px; bottom: -2px; font-style: normal; }
+.rs-size { min-width: 18px; height: 18px; border-radius: 9px; background: #24302b; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
+.rs-add { font-size: 19px; }
+.rs-art.f-n .rs-add::after { content: ""; position: absolute; left: -3px; right: -3px; top: 45%; height: 3px; border-radius: 2px; background: #d8343c; transform: rotate(-45deg); }
+.rs-act { width: 100%; position: sticky; bottom: 8px; z-index: 2; }
+.play .rs-act:disabled { opacity: 1; background: #dfe6e2; border-color: #bcc7c1; color: #4d5a54; }
+.rs-compare { scroll-margin-bottom: 240px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rs-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 8px; border-radius: 16px; background: #f1f5f3; }
+.rs-side > b { font-size: 14px; text-align: center; }
+.rs-line { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 12px; background: #fff; }
+.rs-line.miss { background: var(--red-l); box-shadow: inset 0 0 0 2px var(--red); }
+.rs-line > span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.rs-line small { font-size: 12px; font-weight: 600; word-break: keep-all; }
+.rs-dish:focus-visible, .rs-chip:focus-visible { outline: 3px solid var(--g-d); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .rs-face.happy { animation: none; } }

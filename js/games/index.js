@@ -45,6 +45,9 @@ export const GAME_MODULES = {
   V: () => import('./speak-build.js'),
   W: () => import('./speak-talk.js'),
   DT: () => import('./read-detective.js').then(m => ({ default: m.makeDetective('DT') })),
+  RP: () => import('./speak-scene.js'),
+  RS: () => import('./restaurant.js').then(m => ({ default: m.makeRestaurant('RS') })),
+  RL: () => import('./restaurant.js').then(m => ({ default: m.makeRestaurant('RL', { listen: true }) })),
   DL: () => import('./read-detective.js').then(m => ({ default: m.makeDetective('DL', { listen: true }) })),
   I: () => import('./boss.js'),
 };

@@ -38,7 +38,7 @@ export function notesScreen(el) {
     h('div', { class: 'nt-list' }, g.items.map(row)),
     h('div', { class: 'gm-acts' },
       h('button', { class: 'btn btn-primary', onclick: () => go(g.notes ? `#play/${g.game}?notes=1&from=notes` : `#play/${g.game}?from=notes`) },
-        g.notes ? '틀린 문장 다시 풀기' : '상황 말하기 다시 하기')));
+        g.notes ? '틀린 문장 다시 풀기' : `${g.label} 다시 하기`)));
 
   el.append(scenePage(scene, 2600,
     h('div', { class: 'home-bar gl-bar' },

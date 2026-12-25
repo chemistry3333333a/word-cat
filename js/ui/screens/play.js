@@ -8,6 +8,7 @@ import { findStop, pickStopGame, buildStopRound, finishStop } from '../../core/m
 import { buildGameMap, findLevel, levelReady, buildLevelRound, finishLevel, needStars, kingNo } from '../../core/game-map.js';
 import { grantKing } from '../../core/avatar.js';
 import { detectiveRank } from '../../core/detective.js';
+import { restaurantRank } from '../../core/restaurant.js';
 import { applyRound } from '../../core/rewards.js';
 import { cardsIn, newCards } from '../../core/dex.js';
 import { advanceMissions } from '../../core/missions.js';
@@ -80,6 +81,7 @@ export function playScreen(el, params, query = {}) {
   el.append(sceneBackdrop(scene), holder);
 
   if (['DT', 'DL'].includes(gameId)) round.rank = detectiveRank(app.state).name;
+  if (['RS', 'RL'].includes(gameId)) round.rank = restaurantRank(app.state).name;
   const ctx = {
     speak, stopSpeaking, hasVoice: hasEnglishVoice(), rng: Math.random,
     avatar: () => avatarOf(app.state, 40),

@@ -5,6 +5,8 @@ import { activeEvents, LEARN_GAMES } from './rewards.js';
 import { blankSentence, shuffle, sentenceTokens, POOL_SIZE } from './choices.js';
 import { pickSituations, recordTalk } from './talk.js';
 import { pickCases, recordCases } from './detective.js';
+import { pickScene, recordScene, sceneList } from './scenes.js';
+import { pickOrders, recordOrders } from './restaurant.js';
 import { GRAMMAR_GAMES, GRAMMAR_BOSSES, BOSS_QUESTIONS } from './grammar-sets.js';
 import { lookupWord } from './words.js';
 
@@ -37,6 +39,7 @@ export const GAMES = {
   P: g('P', '들린 단어 고르기', 'listen', '🦻', { needs: ['ex'], roundSize: 8, voice: true }),
   Q: g('Q', '문장 만들기', 'listen', '🧩', { needs: ['build'], roundSize: 6, voice: true }),
   DL: g('DL', '듣기 탐정', 'listen', '🕵️', { roundSize: 4, voice: true, apart: true }),
+  RL: g('RL', '듣기 식당', 'listen', '🛎️', { roundSize: 5, voice: true, apart: true }),
   R: g('R', '문장 조립', 'build', '🧱', { needs: ['buildShort'], roundSize: 6 }),
   S: g('S', '헷갈리는 조각', 'build', '🧩', { needs: ['build'], roundSize: 6 }),
   Y: g('Y', '조동사 문장', 'build', '🔧', { roundSize: 6, apart: true }),
@@ -50,7 +53,10 @@ export const GAMES = {
   U: g('U', '빈칸 말하기', 'speak', '💬', { needs: ['ex', 'build'], roundSize: 6, mic: true }),
   V: g('V', '조건 말하기', 'speak', '🎙️', { needs: ['build'], roundSize: 6, mic: true }),
   W: g('W', '상황 말하기', 'speak', '🙋', { roundSize: 6, mic: true, apart: true }),
+  // 상황을 골라 다섯 마디 대화를 이어 간다
+  RP: g('RP', '회화 역할극', 'speak', '🎭', { roundSize: 5, mic: true, apart: true }),
   DT: g('DT', '고양이 탐정', 'read', '🔍', { roundSize: 4, apart: true }),
+  RS: g('RS', '고양이 식당', 'read', '🍳', { roundSize: 5, apart: true }),
   I: g('I', '오답 보스전', 'event', '🐲', { roundSize: 12, timeLimit: 90 }),
   // 문법 보스전(문법 지도에서만): 묶음의 뜻을 섞은 10문제를 하트 3개로
   XB: g('XB', '조동사 보스', 'gboss', '👑', { roundSize: BOSS_QUESTIONS, apart: true }),
@@ -132,8 +138,11 @@ export function gameAvailability(state, basicIndex, today, { hasVoice = true, ha
 // apart: 단어장과 상관없이 자기 문제를 내고 기록도 따로 남기는 게임
 const APART = {
   W: { pick: pickSituations, record: recordTalk },
+  RP: { pick: pickScene, record: recordScene },
   DT: { pick: pickCases, record: recordCases },
   DL: { pick: (state, n, rng) => pickCases(state, n, rng, true), record: (state, answers) => recordCases(state, answers, true) },
+  RS: { pick: pickOrders, record: recordOrders },
+  RL: { pick: (state, n, rng) => pickOrders(state, n, rng, true), record: (state, answers) => recordOrders(state, answers, true) },
   ...Object.fromEntries(Object.entries(GRAMMAR_GAMES).map(([id, { set, kind }]) => [id, { pick: kind === 'quiz' ? set.quizRound : set.buildRound, record: set.record }])),
   ...Object.fromEntries(Object.entries(GRAMMAR_BOSSES).map(([id, set]) => [id, { pick: set.bossRound, record: set.record }])),
 };
@@ -152,7 +161,7 @@ export function buildRound(gameId, state, basicIndex, today, rng = Math.random, 
   }
   const basic = [...basicIndex.values()];
   const pool = shuffle(basic, rng).slice(0, POOL_SIZE).concat(words);
-  return { gameId, words, pool, timeLimit: game.timeLimit, today };
+  return { gameId, words, pool, timeLimit: game.timeLimit, today, ...(gameId === 'RP' ? { scenes: sceneList(state) } : {}) };
 }
 
 // 전체 랜덤에서는 말하기를 뺀다(밖에서 갑자기 말하게 되지 않게)

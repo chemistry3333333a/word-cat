@@ -37,7 +37,8 @@ test('every zone has 12 levels: cards first, one special case, the boss last, an
   assert.ok(cases.filter(k => k === 'DL').length >= 8, cases.join());
   assert.deepEqual(zones.slice(0, 8).map(z => z.theme.name), ['첫걸음', '듣기', '스피드', '철자', '문장', '말하기', '퀴즈', '듣기']);
   const grammar = id => GAMES[id].group === 'gboss' || /^(X|Y|[QB][WPTCGJ])$/.test(id);
-  assert.deepEqual([...seen].sort(), Object.keys(GAMES).filter(id => id !== 'Z' && !grammar(id)).sort());
+  const listOnly = ['Z', 'RS', 'RL', 'RP']; // 훑기·식당·역할극은 지도에 없고 게임 목록에서 한다
+  assert.deepEqual([...seen].sort(), Object.keys(GAMES).filter(id => !listOnly.includes(id) && !grammar(id)).sort());
   // 어떤 게임도 오래 사라지지 않고, 같은 주제가 돌아와도 구성이 다르다
   for (let z = 0; z + 4 <= zones.length; z++) assert.equal(new Set(zones.slice(z, z + 4).flatMap(x => x.levels.filter(l => !l.special).map(l => l.key))).size, 23, String(z));
   assert.notDeepEqual(zones[1].levels.map(l => l.key), zones[7].levels.map(l => l.key));
