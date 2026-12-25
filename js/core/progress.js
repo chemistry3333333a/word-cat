@@ -4,6 +4,13 @@ import { daysBetween, addDays } from './date.js';
 //   progress.box = 지금 몇 번째 간격인지(0부터), progress.due = 다시 볼 날
 export const INTERVALS = [1, 3, 7, 14, 30];
 const schedule = (p, today, box) => { p.box = Math.max(0, Math.min(box, INTERVALS.length - 1)); p.due = addDays(today, INTERVALS[p.box]); };
+// 게임마다 믿을 수 있는 만큼만 간격을 늘린다: 찍어도 반은 맞는 O/X는 3일까지, 고르기는 7일까지, 스스로 떠올려 쓰거나 말해야 끝까지
+//   progress.strong = 마지막으로 틀린 뒤에 스스로 떠올려 맞힌 적이 있는지. 있어야 '외운 단어'가 되고, 그 뒤로는 고르기로도 간격이 는다
+export const RECALL_GAMES = ['C', 'F', 'U']; // 철자 맞추기, 받아쓰기, 빈칸 말하기
+export const GUESS_GAMES = ['D', 'J'];       // O/X 두 가지
+const boxCap = (gameId, strong) => (GUESS_GAMES.includes(gameId) ? 1 : strong ? INTERVALS.length - 1 : 2);
+// 떠올리기 게임이 필요한 단어: 고르기로는 더 늘릴 수 없는 데까지 왔다
+export const needsRecall = p => !!p && p.status !== 'new' && !p.strong && (p.box ?? 0) >= 2;
 // 예전 기록(box·due 없음)은 마지막으로 본 다음 날을 복습일로 본다
 export const dueOf = p => p.due || (p.lastSeen && p.status !== 'new' ? addDays(p.lastSeen, 1) : null);
 export const isDue = (p, today) => !!p && p.status !== 'new' && !!dueOf(p) && dueOf(p) <= today;
@@ -58,7 +65,7 @@ function markLearned(p, day, key, today) {
   if (!day.newKeys.includes(key)) day.newKeys.push(key);
 }
 
-export function applyAnswer(state, answer, today, { isLearnGame = false } = {}) {
+export function applyAnswer(state, answer, today, { isLearnGame = false, gameId = RECALL_GAMES[0] } = {}) {
   const key = wordKey(answer.key);
   const day = ensureDay(state, today);
   const p = getProgress(state, key);
@@ -93,14 +100,16 @@ export function applyAnswer(state, answer, today, { isLearnGame = false } = {}) 
     }
   } else if (answer.correct) {
     p.right += 1;
-    // 복습일이 된 단어를 맞혀야 다음 간격으로(미리 맞힌 건 그대로)
-    if (isDue(p, today)) schedule(p, today, (p.box ?? 0) + 1);
-    if (p.status === 'learning' && p.right - p.wrong >= 3) p.status = 'known';
+    if (RECALL_GAMES.includes(gameId) && !answer.hint) p.strong = true; // 힌트를 보고 맞힌 건 떠올린 게 아니다
+    // 복습일이 된 단어를 맞혀야 다음 간격으로(미리 맞힌 건 그대로). 이미 벌어진 간격은 줄이지 않는다
+    if (isDue(p, today)) { const box = p.box ?? 0; schedule(p, today, Math.max(box, Math.min(box + 1, boxCap(gameId, p.strong)))); }
+    if (p.status === 'learning' && p.strong && p.right - p.wrong >= 3) { p.status = 'known'; p.knownOn = today; }
     if (!isLearnGame && !day.reviewKeys.includes(key)) { day.reviewKeys.push(key); res.countedReview = true; }
   } else {
     p.wrong += 1;
     p.lastWrongOn = today;
     p.status = 'learning';
+    p.strong = false;
     schedule(p, today, 0);
   }
   p.lastSeen = today;

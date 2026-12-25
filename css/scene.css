@@ -9,6 +9,7 @@
 .sc-card small { font-size: 12px; font-weight: 700; color: #55625c; }
 .sc-talk { display: flex; flex-direction: column; gap: 10px; }
 .sc-talk [hidden] { display: none; }
+.sc-place { align-self: center; padding: 4px 14px; border-radius: 14px; background: var(--g-l); font-size: 15px; font-weight: 700; color: #24302b; }
 .sc-me { display: flex; flex-direction: column; gap: 4px; margin-left: 28px; padding: 12px 14px; border-radius: 18px; background: #fff; border: 2px solid var(--g); }
 .sc-me small { font-size: 12px; font-weight: 700; color: var(--g-d); }
 .sc-ko { font-size: 20px; line-height: 1.35; word-break: keep-all; }

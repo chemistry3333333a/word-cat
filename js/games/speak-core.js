@@ -52,7 +52,7 @@ export function makeSpeakGame({ id, mode }) {
         const mic = h('button', { class: 'sp-mic', 'aria-label': '말하기', onclick: listen }, '🎤');
         const skip = h('button', { class: 'btn btn-small', onclick: giveUp }, '지금은 말하기 어려워');
         const { el: question, reveal } = questions[mode](w, () => { peeked = true; });
-        body.replaceChildren(h('div', { class: 'q-sub' }, ASK[mode]), question, heardEl, h('div', { class: 'sp-talk' }, mic, note, skip));
+        body.replaceChildren(h('div', { class: 'q-sub' }, w.again ? '지난번에 놓친 대사야. 다시 말해 봐!' : ASK[mode]), question, heardEl, h('div', { class: 'sp-talk' }, mic, note, skip));
 
         async function listen() {
           if (locked || !alive) return;
@@ -163,7 +163,8 @@ export function makeSpeakGame({ id, mode }) {
           const tip = h('div', { class: 'sc-hint' }, h('button', { class: 'btn btn-small', onclick: () => { onPeek(); tip.replaceChildren(...w.hints.map(t => h('span', { class: 'sp-chip' }, t))); } }, '💡 힌트 보기'));
           const bubble = (en, meaning) => h('div', { class: 'rs-order' }, h('span', { class: 'rs-face', 'aria-hidden': 'true' }, w.face), h('div', { class: 'rs-say' }, h('small', { class: 'rs-rank' }, w.role), h('b', { class: 'rs-en' }, en), ...meaning));
           const mine = h('div', { class: 'sc-me' }, h('small', {}, '내 대사'), h('b', { class: 'sc-ko' }, w.say), tip);
-          const el = h('div', { class: 'sc-talk' }, bubble(w.theirs, [ko, tools]), mine);
+          // 다시 말하기는 문제마다 상황이 달라서 어디인지 먼저 알려 준다
+          const el = h('div', { class: 'sc-talk' }, w.again ? h('div', { class: 'sc-place' }, w.place) : null, bubble(w.theirs, [ko, tools]), mine);
           later(() => { if (!ear) ctx.say(w.theirs); }, 250);
           return {
             el,

@@ -68,3 +68,68 @@ export function gamePlayCounts(state) {
 export function knownCount(state) {
   return Object.values(state.progress).filter(p => p.status === 'known').length;
 }
+
+// ── 최근 7일 요약(기록 확인) ──
+// 익힌 날(knownOn)은 나중에 생긴 기록이다: 이날부터 적히기 시작했다고 본다(없으면 null)
+// 그 뒤에 다시 틀린 단어도 센다: 빼면 지난주 숫자만 줄어서 늘어난 것처럼 보인다
+function knownSince(state) {
+  const marks = Object.values(state.progress).map(p => p.knownOn).concat(Object.keys(state.days).filter(d => state.days[d]?.scores));
+  return marks.filter(Boolean).sort()[0] || null;
+}
+
+// end까지 days일 동안: days 공부한 날, minutes, newWords, known 새로 익힌 단어(기록 전이면 null), knownFrom 중간부터 셌으면 그 날짜, accuracy(답이 없으면 null)
+export function periodSummary(state, end, days = 7) {
+  const range = dates(end, days), from = range[0];
+  const studied = range.filter(d => state.days[d]?.rounds > 0);
+  const sum = f => range.reduce((n, d) => n + (f(state.days[d] || {}) || 0), 0);
+  const since = knownSince(state), total = sum(d => d.total);
+  const tracked = !!since && since <= end;
+  return {
+    from, to: end, days: studied.length,
+    minutes: Math.round(sum(d => d.seconds) / 60),
+    newWords: sum(d => d.newKeys?.length),
+    known: tracked ? Object.values(state.progress).filter(p => p.knownOn >= from && p.knownOn <= end).length : null,
+    knownFrom: tracked && studied.length && since > studied[0] ? since : null,
+    accuracy: total ? sum(d => d.correct) / total : null,
+  };
+}
+
+// 최근 7일과 그 전 7일. change는 늘어난 만큼(+/-), 견줄 기록이 없는 항목은 null. 그 전에 공부한 날이 없으면 change 자체가 null
+export function weekCompare(state, today) {
+  const now = periodSummary(state, today), prev = periodSummary(state, addDays(today, -7));
+  if (!prev.days) return { now, prev: null, change: null };
+  const diff = k => (now[k] === null || prev[k] === null ? null : now[k] - prev[k]);
+  return { now, prev, change: {
+    days: diff('days'), minutes: diff('minutes'), newWords: diff('newWords'),
+    known: now.knownFrom || prev.knownFrom ? null : diff('known'),
+    accuracy: now.accuracy === null || prev.accuracy === null ? null : Math.round(now.accuracy * 100) - Math.round(prev.accuracy * 100),
+  } };
+}
+
+// 지금 약한 단어: 아직 못 익혔고 최근 14일 안에 틀린 것. 많이 틀린 것부터, 같으면 최근에 틀린 것부터
+export function weakWords(state, basicIndex, today, n = 20, days = 14) {
+  const from = addDays(today, 1 - days);
+  return Object.entries(state.progress)
+    .filter(([, p]) => p.status !== 'known' && (p.wrong || 0) > 0 && p.lastWrongOn >= from && p.lastWrongOn <= today)
+    .sort((a, b) => b[1].wrong - a[1].wrong || b[1].lastWrongOn.localeCompare(a[1].lastWrongOn))
+    .slice(0, n)
+    .map(([k, p]) => ({ word: lookupWord(state, k, basicIndex) || { key: k, en: k, ko: [] }, wrong: p.wrong, lastWrongOn: p.lastWrongOn }));
+}
+
+// 말하기·읽기 놀이: 묶음마다 최근 7일 판 수와 정답률. scores가 없는 날은 판 수만 센다(정답률 null)
+export const PLAY_GROUPS = { speak: ['T', 'U', 'V', 'W', 'RP'], restaurant: ['RS', 'RL'], detective: ['DT', 'DL'] };
+export function playResults(state, today, days = 7) {
+  const range = dates(today, days).map(d => state.days[d] || {});
+  const of = ids => {
+    const sum = f => range.reduce((n, d) => n + ids.reduce((m, id) => m + (f(d, id) || 0), 0), 0);
+    const total = sum((d, id) => d.scores?.[id]?.total);
+    return { rounds: sum((d, id) => d.games?.[id]), accuracy: total ? sum((d, id) => d.scores?.[id]?.right) / total : null };
+  };
+  return Object.entries(PLAY_GROUPS).map(([id, ids]) => ({ id, ...of(ids), games: ids.map(g => ({ id: g, ...of([g]) })).filter(g => g.rounds) }));
+}
+
+// 역할극 진행: 끝까지 맞힌 상황 / 해 보는 중인 상황 / 전체
+export function sceneProgress(list) {
+  const done = list.filter(s => s.total && s.done >= s.total).length;
+  return { done, started: list.filter(s => s.tries > 0).length - done, total: list.length };
+}

@@ -47,7 +47,7 @@ export function applyRound(state, result, today, basicIndex = null) {
   const day = ensureDay(state, today);
   const before = levelFromXp(state.stats.xp).level;
   // apart: 동사 지도처럼 단어장과 따로 기록하는 판
-  if (!result.apart) for (const a of result.answers) applyAnswer(state, a, today, { isLearnGame });
+  if (!result.apart) for (const a of result.answers) applyAnswer(state, a, today, { isLearnGame, gameId: result.gameId });
 
   const sc = scored(result);
   day.rounds += 1;
@@ -55,6 +55,10 @@ export function applyRound(state, result, today, basicIndex = null) {
   day.correct += sc.filter(a => a.correct).length;
   day.total += sc.length;
   day.games[result.gameId] = (day.games[result.gameId] || 0) + 1;
+  // 게임별 맞힌 수(부모님 기록)
+  const score = ((day.scores ||= {})[result.gameId] ||= { right: 0, total: 0 });
+  score.right += sc.filter(a => a.correct).length;
+  score.total += sc.length;
   day.lastGame = result.gameId; // 바로 시작: 배우기 다음엔 게임으로
 
   const stars = starsFor(result);

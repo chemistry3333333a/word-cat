@@ -1,5 +1,5 @@
 import { weekKey } from './date.js';
-import { pickNewWords, pickReviewWords, reviewCandidates, reviewPlan, remainingNewCap, tooEasy } from './progress.js';
+import { pickNewWords, pickReviewWords, reviewCandidates, reviewPlan, remainingNewCap, tooEasy, isDue, needsRecall, RECALL_GAMES, GUESS_GAMES } from './progress.js';
 import { STAGES } from './words.js';
 import { activeEvents, LEARN_GAMES } from './rewards.js';
 import { blankSentence, shuffle, sentenceTokens, POOL_SIZE } from './choices.js';
@@ -139,14 +139,15 @@ export function gameAvailability(state, basicIndex, today, { hasVoice = true, ha
 const APART = {
   W: { pick: pickSituations, record: recordTalk },
   RP: { pick: pickScene, record: recordScene },
-  DT: { pick: pickCases, record: recordCases },
+  DT: { pick: pickCases, record: (state, answers) => recordCases(state, answers) },
   DL: { pick: (state, n, rng) => pickCases(state, n, rng, true), record: (state, answers) => recordCases(state, answers, true) },
-  RS: { pick: pickOrders, record: recordOrders },
+  RS: { pick: pickOrders, record: (state, answers) => recordOrders(state, answers) },
   RL: { pick: (state, n, rng) => pickOrders(state, n, rng, true), record: (state, answers) => recordOrders(state, answers, true) },
   ...Object.fromEntries(Object.entries(GRAMMAR_GAMES).map(([id, { set, kind }]) => [id, { pick: kind === 'quiz' ? set.quizRound : set.buildRound, record: set.record }])),
   ...Object.fromEntries(Object.entries(GRAMMAR_BOSSES).map(([id, set]) => [id, { pick: set.bossRound, record: set.record }])),
 };
-export const recordApart = (state, gameId, answers) => APART[gameId]?.record(state, answers);
+// today는 다시 말할 날을 정하는 RP가 쓴다. 셋째 인자의 뜻이 다른 기록 함수(탐정·식당의 listen)는 위에서 감싸 막는다
+export const recordApart = (state, gameId, answers, today) => APART[gameId]?.record(state, answers, today);
 
 // freshFirst: 바로 시작에서 배우기 다음 판 → 방금 배운 단어로 문제를 낸다
 export function buildRound(gameId, state, basicIndex, today, rng = Math.random, { freshFirst = false } = {}) {
@@ -157,7 +158,9 @@ export function buildRound(gameId, state, basicIndex, today, rng = Math.random, 
   else if (game.group === 'event') words = shuffle(weeklyWrongWords(state, basicIndex, today), rng).slice(0, game.roundSize);
   else {
     const ranked = pickReviewWords(state, basicIndex, Infinity, today, { rng, freshFirst });
-    words = eligibleWords(gameId, ranked).slice(0, game.roundSize);
+    // 떠올리기 게임에는 고르기로 더 갈 수 없는 단어부터
+    const ripe = w => RECALL_GAMES.includes(gameId) && recallDue(state, w, today);
+    words = eligibleWords(gameId, [...ranked.filter(ripe), ...ranked.filter(w => !ripe(w))]).slice(0, game.roundSize);
   }
   const basic = [...basicIndex.values()];
   const pool = shuffle(basic, rng).slice(0, POOL_SIZE).concat(words);
@@ -184,11 +187,17 @@ export function acceptLevelUp(state, offer) {
   state.stats.recentNew = [];
 }
 
+const recallDue = (state, w, today) => isDue(state.progress[w.key], today) && needsRecall(state.progress[w.key]);
+
 // 오늘 복습: 단어장 복습 게임 중 하나(복습일이 된 단어가 먼저 나온다)
+//   O/X는 찍어도 반은 맞아서 뺀다. 철자를 떠올려 볼 때가 된 단어가 모이면 철자 게임을 낸다(바로 앞 판이 철자였으면 다른 게임으로)
+const RECALL_MIN = 4;
 export const REVIEW_PLAY_GROUPS = ['quiz', 'speed', 'spell', 'listen', 'build'];
 export function reviewGame(state, basicIndex, today, rng = Math.random, opts = {}) {
   const av = gameAvailability(state, basicIndex, today, opts);
-  const ids = Object.values(GAMES).filter(g => REVIEW_PLAY_GROUPS.includes(g.group) && !g.apart && av[g.id]?.ok).map(g => g.id);
+  const ids = Object.values(GAMES).filter(g => REVIEW_PLAY_GROUPS.includes(g.group) && !g.apart && !GUESS_GAMES.includes(g.id) && av[g.id]?.ok).map(g => g.id);
+  const recall = ids.filter(id => RECALL_GAMES.includes(id));
+  if (recall.length && !RECALL_GAMES.includes(state.days[today]?.lastGame) && reviewCandidates(state, basicIndex).filter(w => recallDue(state, w, today)).length >= RECALL_MIN) return recall[Math.floor(rng() * recall.length)];
   return ids.length ? ids[Math.floor(rng() * ids.length)] : null;
 }
 

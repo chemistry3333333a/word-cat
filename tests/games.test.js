@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GAMES, GROUPS, eligibleWords, gameAvailability, buildRound, pickGame, quickStartGame } from '../js/core/games.js';
+import { GAMES, GROUPS, eligibleWords, gameAvailability, buildRound, pickGame, quickStartGame, recordApart } from '../js/core/games.js';
 import { createState } from '../js/core/store.js';
 import { buildBasicIndex } from '../js/core/words.js';
 import { getProgress, ensureDay } from '../js/core/progress.js';
@@ -180,3 +180,32 @@ test('build R/S: work without a voice; R uses short sentences only', () => {
 
 import { gameIconSvg } from '../js/ui/map-art.js';
 test('every game has its own icon', () => { for (const id of Object.keys(GAMES)) assert.ok(!gameIconSvg(id).includes('undefined'), id); });
+
+test('recordApart: the day reaches the scenes and changes nothing for the other games', () => {
+  for (const id of Object.keys(GAMES).filter(k => GAMES[k].apart)) {
+    const run = day => { const s = createState(T); recordApart(s, id, buildRound(id, s, idx, T, seededRng(1)).words.map((w, i) => ({ key: w.key, correct: i > 0, kind: 'answer' })), day); return s.stats; };
+    const plain = run(), dated = run(T);
+    if (id === 'RP') assert.equal(Object.values(dated.scenes).filter(r => r.due === '2026-12-17').length, 1);
+    else assert.deepEqual(dated, plain, id);
+  }
+});
+
+test('오늘 복습: O/X는 나오지 않고, 떠올려 볼 단어가 모이면 철자 게임이 그 단어부터 낸다', async () => {
+  const { reviewGame, buildRound: build } = await import('../js/core/games.js');
+  const { GUESS_GAMES, RECALL_GAMES } = await import('../js/core/progress.js');
+  const { createState } = await import('../js/core/store.js');
+  const { buildBasicIndex } = await import('../js/core/words.js');
+  const day = '2026-12-16', keys = Array.from({ length: 20 }, (_, i) => 'v' + String(i).padStart(2, '0'));
+  const index = buildBasicIndex({ e5: keys.map(en => ({ en, ko: [en + '뜻'], ex: `I like ${en}.`, exKo: '해석', pos: 'noun', emoji: '🍎', stage: 'e5' })) });
+  const s = createState(day);
+  for (const k of keys) s.progress[k] = { status: 'learning', right: 2, wrong: 0, confused: 0, lastSeen: '2026-12-01', due: day, box: 0 };
+  const picks = () => new Set(Array.from({ length: 60 }, (_, i) => reviewGame(s, index, day, () => i / 60)));
+  assert.ok(picks().size > 4);
+  for (const id of GUESS_GAMES) assert.ok(!picks().has(id), id);
+  const ripe = keys.slice(10, 15);
+  for (const k of ripe) s.progress[k].box = 2;
+  for (const id of picks()) assert.ok(RECALL_GAMES.includes(id), id);
+  assert.deepEqual(build('C', s, index, day).words.slice(0, 5).map(w => w.key).sort(), ripe);
+  s.days[day] = { lastGame: 'C' }; // 철자만 이어지지 않게
+  assert.ok([...picks()].some(id => !RECALL_GAMES.includes(id)));
+});

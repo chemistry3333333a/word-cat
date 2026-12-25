@@ -133,3 +133,40 @@ test('due words come first in a review round', () => {
   s.progress.w00.due = '2099-01-01';
   assert.equal(pickReviewWords(s, idx, 3, T)[0].key, 'w02');
 });
+
+const at = async () => ({ ...(await import('../js/core/progress.js')), ...(await import('../js/core/date.js')) });
+// 복습일마다 gameId로 맞힌다. 반환: 그때그때의 간격 번호
+const climb = (s, addDays, gameId, times, day = T, extra = {}) => {
+  const boxes = [];
+  for (let i = 0; i < times; i++) { day = s.progress.w00.due; applyAnswer(s, { key: 'w00', correct: true, kind: 'answer', ...extra }, day, { gameId }); boxes.push(s.progress.w00.box); }
+  return boxes;
+};
+const start = () => { const s = fresh(); applyAnswer(s, { key: 'w00', correct: true, kind: 'answer' }, T, learn); return s; };
+
+test('O/X stops at 3 days, choosing at 7 days, and neither makes a word known', async () => {
+  const { addDays, needsRecall } = await at();
+  for (const [g, want] of [['D', [1, 1, 1, 1]], ['J', [1, 1, 1, 1]], ['A', [1, 2, 2, 2]], ['I', [1, 2, 2, 2]]]) {
+    const s = start();
+    assert.deepEqual(climb(s, addDays, g, 4), want, g);
+    assert.equal(s.progress.w00.status, 'learning', g);
+    assert.equal(needsRecall(s.progress.w00), want[3] === 2, g);
+  }
+});
+test('recalling the word once opens the long gaps; a hint does not count; a mistake closes them again', async () => {
+  const { addDays } = await at();
+  const s = start(), p = s.progress.w00;
+  assert.deepEqual(climb(s, addDays, 'F', 3, T, { hint: true }), [1, 2, 2]);
+  assert.equal(p.status, 'learning');
+  assert.deepEqual(climb(s, addDays, 'C', 1), [3]);
+  assert.equal(p.status, 'known'); assert.equal(p.knownOn, p.lastSeen);
+  assert.deepEqual(climb(s, addDays, 'A', 2), [4, 4]);
+  assert.deepEqual(climb(s, addDays, 'D', 1), [4]); // O/X가 벌어진 간격을 줄이지는 않는다
+  applyAnswer(s, { key: 'w00', correct: false, kind: 'answer' }, p.due, { gameId: 'D' });
+  assert.deepEqual([p.status, p.box, p.strong], ['learning', 0, false]);
+});
+test('words already known in an older save stay known and keep their gap', async () => {
+  const { addDays } = await at();
+  const s = fresh(); s.progress.w00 = { ...getProgress(s, 'w00'), status: 'known', right: 5, box: 3, due: T, lastSeen: '2026-12-02' };
+  assert.deepEqual(climb(s, addDays, 'A', 1), [3]);
+  assert.equal(s.progress.w00.status, 'known');
+});

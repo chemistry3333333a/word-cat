@@ -21,7 +21,7 @@ function menuScreen(el) {
     header('관리자 메뉴', '#home'),
     item('📚', '단어장', '단어 넣기 · 공부할 단어장 · 복습 범위', '#admin/lists'),
     item('🎯', '하루 목표', '단어 수 · 시간 · 판 수', '#admin/goals'),
-    item('📊', '기록 확인', '학습량 · 정답률 · 자주 틀리는 단어', '#admin/records'),
+    item('📊', '기록 확인', '이번 주 변화 · 정답률 · 약한 단어', '#admin/records'),
     item('💾', '백업', backupDue(app.state, app.today()) ? '백업할 때예요!' : '파일로 저장 · 불러오기', '#admin/backup', backupDue(app.state, app.today())),
     item('⚙️', '기타 설정', '소리 · 진동 · 캐릭터 · 비밀번호 · 초기화', '#admin/settings')));
 }

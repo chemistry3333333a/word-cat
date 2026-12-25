@@ -13,7 +13,7 @@ import { clear as clearFx } from '../fx.js';
 import { partyOverlay, chestOverlay, avatarOf, medalArt } from '../cheers.js';
 import { catGreeting, birthdayPartyDue } from '../../core/cat-talk.js';
 import { currentScene, scenePage } from '../scene.js';
-import { SCENES, iconSvg, gameIconSvg, chestSvg, bossSvg, FLAME, GROUP_ICON } from '../map-art.js';
+import { iconSvg, gameIconSvg, chestSvg, bossSvg, FLAME, GROUP_ICON } from '../map-art.js';
 import { backupDue, backupPromptDue } from '../../core/stats.js';
 import { saveBackupFile } from '../backup-file.js';
 import { dueSummary, reviewPlan } from '../../core/progress.js';
@@ -24,10 +24,12 @@ import { STAGE_NAMES } from '../../core/words.js';
 import { confirmDialog, toast } from '../dom.js';
 import { daysBetween } from '../../core/date.js';
 import { grammarSummary } from './grammar.js';
-import { buildDex, PACK_SIZE } from '../../core/dex.js';
-import { packLabel } from './dex.js';
+import { buildDex } from '../../core/dex.js';
 import { todayMissions, MISSION_STARS } from '../../core/missions.js';
-import { hasEnglishVoice } from '../tts.js';
+import { hasEnglishVoice, onVoicesReady } from '../tts.js';
+import { canListen } from '../stt.js';
+import { suggestGame } from '../../core/suggest.js';
+import { dueLines } from '../../core/scenes.js';
 
 export function availableStars(state) {
   return state.stats.stars - state.stats.starsSpent;
@@ -46,35 +48,48 @@ function bubbleText(state, today, prog, ev) {
   return `${rest.label} ${rest.left}${unit} 남았어!`;
 }
 
-function mapCard(state, map, zone) {
-  if (!zone) return null;
-  const n = map.nodes[map.current];
-  return h('button', { class: 'home-panel home-map', onclick: () => go('#map') },
-    h('span', { class: 'home-medal', html: iconSvg(n ? nodeLabel(n, state.settings.activeListId === 'basic').icon : 'trophy') }),
-    h('span', { class: 'grow' },
-      h('span', { class: 'home-map-row' }, h('b', {}, '단어 지도'), h('small', {}, `${SCENES[zone.no % SCENES.length].name} ${zone.done} / ${zone.nodes.length}칸`)),
-      h('span', { class: 'map-seg' }, zone.nodes.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
-      h('small', {}, n ? `지금 ${n.no}번 칸 · ${nodeLabel(n, state.settings.activeListId === 'basic').title}` : '모든 칸을 끝냈어!')));
+// 지도 네 개를 한 판에: 아이콘 · 이름 · 짧은 진행
+function mapsPanel(state, map, zone) {
+  const tile = (hash, name, icon, text, ratio, cls = '') => h('button', { class: `hm-tile ${cls}`, onclick: () => go(hash) },
+    h('span', { class: 'home-medal', html: icon }),
+    h('span', { class: 'hm-text' }, h('b', {}, name), h('small', {}, text), h('span', { class: 'hm-bar', 'aria-hidden': 'true' }, h('i', { style: { width: `${Math.min(100, ratio * 100)}%` } }))));
+  const word = () => {
+    const n = map.nodes[map.current];
+    return tile('#map', '단어 지도', iconSvg(n ? nodeLabel(n, state.settings.activeListId === 'basic').icon : 'trophy'), n ? `${n.no}번 칸 · ${zone.done}/${zone.nodes.length}` : '모두 끝!', zone.done / zone.nodes.length);
+  };
+  const gm = buildGameMap(state), gz = gm.zones[gm.zone], game = GAMES[gm.current.key];
+  const vm = buildVerbMap(state), vz = vm.zones[vm.zone], verb = VERB_GAMES[vm.current?.game];
+  const sum = grammarSummary(state);
+  return h('div', { class: 'home-panel hm-tiles' },
+    zone ? word() : null,
+    tile('#gamemap', '게임 지도', gameIconSvg(game.id), `${gm.zone + 1}단계 · ${gz.done}/${gz.levels.length}`, gz.done / gz.levels.length, `g-${game.group}`),
+    tile('#verbmap', '동사 지도', verb ? gameIconSvg(verb.icon) : iconSvg('trophy'), verb ? `${vm.zone + 1}구역 · ${vz.done}/${vz.levels.length}` : '모두 끝!', vz.done / vz.levels.length, 'g-build'),
+    tile('#grammar', '문법 지도', gameIconSvg('X'), `별 ${sum.stars}/${sum.max}`, sum.stars / sum.max, 'g-quiz'));
 }
 
-function gameMapCard(state) {
-  const map = buildGameMap(state), zone = map.zones[map.zone], g = GAMES[map.current.key];
-  return h('button', { class: 'home-panel home-map', onclick: () => go('#gamemap') },
-    h('span', { class: `home-medal g-${g.group}`, html: gameIconSvg(g.id) }),
-    h('span', { class: 'grow' },
-      h('span', { class: 'home-map-row' }, h('b', {}, '게임 지도'), h('small', {}, `${map.zone + 1}단계 ${zone.theme.name} ${zone.done} / ${zone.levels.length}`)),
-      h('span', { class: 'map-seg' }, zone.levels.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
-      h('small', {}, `지금 할 게임 · ${map.current.king ? '👑 왕 보스전' : map.current.boss ? '보스전' : map.current.special ? '특별 사건' : g.name}`)));
+// 오늘의 추천 놀이: 새로 생긴 놀이를 하루에 하나씩 알려 준다
+function suggestCard(state, today) {
+  const { id, text } = suggestGame(state, today, { hasVoice: hasEnglishVoice(), hasMic: canListen() }), g = GAMES[id];
+  return h('button', { class: `home-panel home-map hm-slim hm-suggest g-${g.group}`, onclick: () => go(`#play/${id}`) },
+    h('span', { class: 'home-medal', html: gameIconSvg(id) }),
+    h('span', { class: 'grow' }, 
+      h('span', { class: 'home-map-row' }, h('b', {}, g.name), h('small', { class: 'hm-tag' }, '오늘의 추천 놀이')),
+      h('small', {}, text)),
+    h('span', { class: 'hm-play', 'aria-hidden': 'true' }, '▶'));
 }
+// 영어 음성은 늦게 준비되기도 한다: 준비되면 추천을 다시 골라 하루 내내 같은 놀이가 보이게
+let onVoice = null;
+onVoicesReady(() => onVoice?.());
 
-function verbMapCard(state) {
-  const map = buildVerbMap(state), zone = map.zones[map.zone], g = VERB_GAMES[map.current?.game];
-  return h('button', { class: 'home-panel home-map g-build', onclick: () => go('#verbmap') },
-    h('span', { class: 'home-medal', html: g ? gameIconSvg(g.icon) : iconSvg('trophy') }),
+// 역할극에서 틀렸던 대사 중 오늘 다시 말해 볼 것
+function againCard(state, today) {
+  const lines = canListen() ? dueLines(state, today) : [];
+  if (!lines.length) return null;
+  return h('button', { class: 'home-panel home-map hm-slim g-speak', onclick: () => go('#play/RP?again=1') },
+    h('span', { class: 'home-medal', html: gameIconSvg('RP') }),
     h('span', { class: 'grow' },
-      h('span', { class: 'home-map-row' }, h('b', {}, '동사 지도'), h('small', {}, `${map.zone + 1}구역 ${zone.done} / ${zone.levels.length}칸`)),
-      h('span', { class: 'map-seg' }, zone.levels.map(x => h('i', { class: x.status === 'done' ? 'on' : '' }))),
-      h('small', {}, g ? `지금 할 공부 · ${g.name}` : '동사 100개를 모두 익혔어!')));
+      h('span', { class: 'home-map-row' }, h('b', {}, '오늘 다시 말해 볼 문장'), h('small', {}, `${lines.length}개`)),
+      h('small', {}, `“${lines[0].say}” 영어로 뭐였지?`)));
 }
 
 // 오늘 복습(간격 반복): 잊어버리기 직전인 단어. 다 했으면 다음 복습 날
@@ -83,43 +98,32 @@ function dueCard(state, today) {
   if (!sum.total) return null;
   const all = sum.due.length, n = Math.min(all, reviewPlan(state, app.basicIndex, today).due); // 밀린 것이 많아도 오늘 몫만
   const when = d => { const k = daysBetween(today, d); return k === 1 ? '내일' : k === 2 ? '모레' : `${k}일 뒤`; };
-  return h('button', { class: `home-panel home-map home-due${n ? ' hot' : ''}`, onclick: () => (all ? go('#play/due') : go('#games')) },
+  return h('button', { class: `home-panel home-map hm-slim home-due${n ? ' hot' : ''}`, onclick: () => (all ? go('#play/due') : go('#games')) },
     h('span', { class: 'home-medal', html: iconSvg(n ? 'clock' : 'star') }),
     h('span', { class: 'grow' },
       h('span', { class: 'home-map-row' }, h('b', {}, n ? '오늘 복습' : '오늘 복습 끝!'), h('small', {}, n ? `${n}개`  : `${sum.total}개 기억 중`)),
-      h('small', {}, n ? `잊어버리기 직전! ${sum.due.slice(0, 3).map(w => w.en).join(', ')}${n > 3 ? ' …' : ''}` : all ? `더 하고 싶으면 ${all}개 남았어` : sum.next ? `다음 복습: ${when(sum.next)} ${sum.nextCount}개` : '')));
+      h('small', { class: 'hm-one' }, n ? `잊어버리기 직전! ${sum.due.slice(0, 3).map(w => w.en).join(', ')}${n > 3 ? ' …' : ''}` : all ? `더 하고 싶으면 ${all}개 남았어` : sum.next ? `다음 복습: ${when(sum.next)} ${sum.nextCount}개` : '')));
 }
 
-// 오답 노트: 틀린 문장이 있을 때만
-function notesCard(state) {
-  const n = wrongNoteCount(state);
-  if (!n) return null;
-  return h('button', { class: 'home-panel home-map', onclick: () => go('#notes') },
-    h('span', { class: 'home-medal', html: iconSvg('book') }),
-    h('span', { class: 'grow' },
-      h('span', { class: 'home-map-row' }, h('b', {}, '오답 노트'), h('small', {}, `${n}문장`)),
-      h('small', {}, '틀린 문장을 듣고, 읽고, 다시 풀어 봐')));
-}
-
-function dexCard(state) {
-  const dex = buildDex(state, app.basicIndex);
-  return h('button', { class: 'home-panel home-map', onclick: () => go('#dex') },
-    h('span', { class: 'home-medal', html: iconSvg('trophy') }),
-    h('span', { class: 'grow' },
-      h('span', { class: 'home-map-row' }, h('b', {}, '단어 도감'), h('small', {}, `카드 ${dex.got}장`)),
-      h('small', {}, dex.ready.length ? `다 모은 묶음 ${dex.ready.length}개! 금색으로 바꿔 봐 ✨` : dex.next ? `‘${packLabel(dex.next).title}’ ${PACK_SIZE - dex.next.got}장만 더 모으면 완성!` : '세 번 맞힌 단어가 카드가 돼')));
+// 모아 보는 곳: 단어 도감, 오답 노트(틀린 문장이 있을 때만)
+function shelf(state) {
+  const dex = buildDex(state, app.basicIndex), wrong = wrongNoteCount(state);
+  const tile = (hash, name, icon, text) => h('button', { class: 'home-panel hm-tile', onclick: () => go(hash) },
+    h('span', { class: 'home-medal', html: iconSvg(icon) }), h('span', { class: 'hm-text' }, h('b', {}, name), h('small', {}, text)));
+  return h('div', { class: 'hm-shelf' },
+    tile('#dex', '단어 도감', 'trophy', dex.ready.length ? `완성 묶음 ${dex.ready.length}개!` : `카드 ${dex.got}장`),
+    wrong ? tile('#notes', '오답 노트', 'book', `다시 볼 ${wrong}문장`) : null);
 }
 
 // 오늘의 미션 3개: 누르면 그 미션을 할 수 있는 곳으로 간다
 function missionCard({ list, left, chest }) {
   if (chest) return h('div', { class: 'home-panel home-missions met' }, h('b', {}, '📋 오늘의 미션 끝!'), h('small', {}, '내일 새로운 미션 3개가 기다려'));
   return h('div', { class: 'home-panel home-missions' },
-    h('span', { class: 'home-map-row' }, h('b', {}, '📋 오늘의 미션'), h('small', {}, `${list.length - left} / ${list.length}`)),
+    h('span', { class: 'home-map-row' }, h('b', {}, '📋 오늘의 미션'), h('small', {}, `다 하면 보물상자 🎁 ${list.length - left} / ${list.length}`)),
     list.map(m => h('button', { class: `home-mission${m.done ? ' done' : ''}`, disabled: m.done, onclick: () => go(m.go) },
       h('span', { class: 'home-mission-ic', 'aria-hidden': 'true' }, m.done ? '✔' : m.icon),
       h('span', { class: 'grow' }, m.text),
-      h('span', { class: 'n' }, m.done ? '완료' : m.target > 1 ? `${m.n} / ${m.target}` : `⭐ ${MISSION_STARS}`))),
-    h('small', {}, `하나마다 별 ${MISSION_STARS}개, 다 하면 보물상자 🎁`));
+      h('span', { class: 'n' }, m.done ? '완료' : m.target > 1 ? `${m.n} / ${m.target}` : `⭐ ${MISSION_STARS}`))));
 }
 
 function grammarMapCard(state) {
@@ -176,6 +180,9 @@ export function homeScreen(el) {
   if (backupPromptDue(state, today)) note(`<span class="home-medal">${iconSvg('book')}</span>`, '💾 오늘 기록 저장하기', async () => { if (await saveBackupFile()) go('#home', { replace: true }); });
   if (ev.doubleXp) note(`<span class="home-medal">${iconSvg('bolt')}</span>`, '오늘은 경험치 2배!');
 
+  let suggest = suggestCard(state, today);
+  onVoice = () => { const next = suggestCard(state, today); suggest.replaceWith(next); suggest = next; };
+
   el.append(scenePage(scene, 1000,
     h('div', { class: 'home-bar' },
       h('span', { class: 'home-stat' }, h('span', { html: FLAME, 'aria-hidden': 'true' }), `${currentStreak(state, today)}일`,
@@ -186,28 +193,27 @@ export function homeScreen(el) {
     h('div', { class: 'home-hero' },
       h('div', { class: 'home-say' }, bubbleText(state, today, prog, ev)),
       h('button', { class: `home-cat${scene === 1 ? ' sea' : ''}`, 'aria-label': '내 캐릭터 꾸미기', onclick: () => go('#avatar') }, avatarOf(state, 132))),
-    h('div', { class: `home-panel home-goal${prog.met ? ' met' : ''}` },
-      h('b', {}, prog.met ? '오늘 목표 달성!' : '오늘의 목표'),
-      prog.parts.map(p => h('div', { class: 'home-goal-row' }, h('span', {}, p.label),
-        h('span', { class: 'home-track' }, h('i', { style: { width: `${p.target ? Math.min(100, p.done / p.target * 100) : 100}%` } })),
-        h('span', { class: 'n' }, `${p.done} / ${p.target}`))),
-      prog.eased ? h('small', { class: 'home-goal-tip' }, prog.parts[0].target ? '복습할 단어가 많아서 새 단어를 줄였어' : '복습할 단어가 많아서 새 단어는 잠깐 쉬어') : null),
-    h('button', { class: 'home-start', onclick: () => go('#play/quick') }, '바로 시작'),
-    notes,
-    missionCard(missions),
-    dueCard(state, today),
-    notesCard(state),
-    dexCard(state),
-    mapCard(state, map, zone),
-    gameMapCard(state),
-    verbMapCard(state),
-    grammarMapCard(state),
-    h('div', { class: 'home-panel home-games' },
-      h('div', { class: 'home-grid' }, GROUPS.map(g => h('button', { class: `home-group g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'home-medal', html: iconSvg(GROUP_ICON[g.id]) }), g.name))),
-      h('button', { class: 'home-all', onclick: () => go('#games') }, '모든 게임 보기'))));
+    h('div', { class: 'hm-stack' },
+      h('div', { class: `home-panel home-goal${prog.met ? ' met' : ''}` },
+        h('span', { class: 'hm-goal-head' }, h('b', {}, prog.met ? '오늘 목표 달성!' : '오늘의 목표'),
+          prog.eased ? h('small', { class: 'home-goal-tip' }, prog.parts[0].target ? '복습이 많아서 새 단어를 줄였어' : '복습이 많아서 새 단어는 쉬어') : null),
+        h('div', { class: 'hm-goals' }, prog.parts.map(p => h('div', { class: 'hm-goal' },
+          h('span', { class: 'hm-goal-top' }, h('span', {}, p.label), h('span', { class: 'n' }, `${p.done} / ${p.target}`)),
+          h('span', { class: 'home-track' }, h('i', { style: { width: `${p.target ? Math.min(100, p.done / p.target * 100) : 100}%` } })))))),
+      h('button', { class: 'home-start', onclick: () => go('#play/quick') }, '바로 시작'),
+      suggest,
+      againCard(state, today),
+      notes,
+      missionCard(missions),
+      dueCard(state, today),
+      shelf(state),
+      mapsPanel(state, map, zone),
+      h('div', { class: 'home-panel home-games hm-games' },
+        h('div', { class: 'home-grid' }, GROUPS.map(g => h('button', { class: `home-group g-${g.id}`, onclick: () => go(`#games?group=${g.id}`) }, h('span', { class: 'home-medal', html: iconSvg(GROUP_ICON[g.id]) }), g.name))),
+        h('button', { class: 'home-all', onclick: () => go('#games') }, '모든 게임 보기')))));
   // 켜 둔 채 자정이 지나면 새 날짜로 다시 그린다(오늘의 목표·연속 출석·주말 보스)
   const stopDayWatch = watchDayChange(today, () => go('#home', { replace: true }));
-  return () => { stopDayWatch(); clearFx(); };
+  return () => { onVoice = null; stopDayWatch(); clearFx(); };
 }
 
 // 날짜가 바뀌었는지 1분마다, 그리고 화면으로 돌아올 때 확인한다. 반환: 정리 함수

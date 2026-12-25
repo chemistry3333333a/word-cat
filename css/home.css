@@ -149,3 +149,46 @@
 .gm-ex-wrap .ra-bar { margin: 4px 0 2px; }
 .gm-card { max-height: 86vh; overflow-y: auto; }
 .bk-panel { display: flex; flex-direction: column; gap: 4px; border: 2px dashed #8fb8ff; }
+
+/* 짧은 홈(hm-): 홈 화면에서만 쓴다 */
+.hm-stack { display: flex; flex-direction: column; gap: 8px; }
+.hm-stack > .home-start { padding: 15px; margin-bottom: 4px; }
+.hm-stack .home-goal, .hm-stack .home-missions { padding: 10px 14px; }
+.hm-stack .home-missions { gap: 5px; }
+.hm-stack .home-mission { min-height: 44px; }
+.hm-goal-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; }
+.hm-goal-head b { font-size: 16px; }
+.home-goal.met .hm-goal-head b { color: var(--accent); }
+.hm-goals { display: flex; gap: 14px; }
+.hm-goal { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.hm-goal-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 4px; font-size: 14px; font-weight: 600; color: #55625c; white-space: nowrap; }
+.hm-goal-top .n { font-variant-numeric: tabular-nums; }
+.home-screen .hm-slim { gap: 12px; padding: 9px 14px; min-height: 60px; }
+.home-map.hm-slim .grow { gap: 2px; line-height: 1.3; word-break: keep-all; }
+.hm-slim .home-map-row { gap: 8px; }
+.hm-slim .home-map-row small { flex: none; }
+.hm-suggest .home-medal { background: linear-gradient(135deg, var(--g), var(--g-d)); }
+.home-map .hm-tag { font-weight: 700; color: var(--g-d); }
+.hm-play { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding-left: 3px; border-radius: 50%; background: var(--g-l); color: var(--g-d); font-size: 16px; }
+.hm-one { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+.hm-shelf { display: flex; gap: 10px; }
+.hm-shelf > .hm-tile { flex: 1; }
+.home-screen .hm-tile { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 54px; padding: 5px 8px; text-align: left; }
+.home-screen .hm-tiles .hm-tile { border-radius: 16px; background: #f1f5f3; }
+.hm-tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.hm-tile .home-medal { width: 38px; height: 38px; }
+.hm-tile .home-medal svg { width: 22px; height: 22px; }
+.hm-text { flex: 1; min-width: 0; line-height: 1.3; word-break: keep-all; }
+.hm-text b { display: block; font-size: 15px; }
+.hm-text small { display: block; font-size: 13px; font-weight: 600; color: #55625c; font-variant-numeric: tabular-nums; }
+.hm-bar { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(36, 48, 43, .14); overflow: hidden; }
+.hm-bar i { display: block; height: 100%; background: var(--g, var(--accent)); }
+.hm-games { padding: 10px 12px 0; }
+.hm-games .home-grid { gap: 8px 0; }
+.home-screen .hm-games .home-group { gap: 4px; padding: 0; }
+.hm-games .home-group .home-medal { width: 42px; height: 42px; }
+.hm-games .home-group .home-medal svg { width: 25px; height: 25px; }
+.home-screen .hm-games .home-all { min-height: 44px; margin-top: 6px; padding: 0; }
+.hm-stack .home-map-row { flex-wrap: wrap; gap: 0 8px; }
+.hm-stack .home-map-row > * { white-space: nowrap; }

@@ -2,6 +2,7 @@ import { app } from '../../app.js';
 import { h, toast, confirmDialog } from '../dom.js';
 import { go } from '../router.js';
 import { GAMES, gameAvailability, buildRound, pickGame, quickStartGame, reviewFirst, reviewGame, recordApart } from '../../core/games.js';
+import { dueLines } from '../../core/scenes.js';
 import { recordGrammarBoss, grammarNotesRound } from '../../core/grammar-sets.js';
 import { buildMap, pickNodeGame, buildNodeRound } from '../../core/map.js';
 import { findStop, pickStopGame, buildStopRound, finishStop } from '../../core/map-stops.js';
@@ -70,6 +71,12 @@ export function playScreen(el, params, query = {}) {
     round.words = grammarNotesRound(gameId, app.state, GAMES[gameId].roundSize, Math.random) || [];
     if (!round.words.length) { toast('다시 풀 문장이 없어!'); setTimeout(() => go(back, { replace: true }), 0); return; }
   }
+  // 회화 역할극 '다시 말하기'(#play/RP?again=1): 상황을 고르지 않고 오늘 다시 말할 대사만
+  if (query.again && gameId === 'RP') {
+    round.words = dueLines(app.state, app.today());
+    round.again = true;
+    if (!round.words.length) { toast('오늘 다시 말할 대사가 없어. 잘하고 있어!'); setTimeout(() => go(back, { replace: true }), 0); return; }
+  }
   const loose = LOOSE.includes(gameId);
   // 지도에서 왔으면 그 구역의 풍경과 보스로
   const zone = map?.zones.find(z => (stop ? z.stops.includes(stop) : z.nodes.includes(node)));
@@ -101,7 +108,7 @@ export function playScreen(el, params, query = {}) {
     const win = !!result.bossWin;
     if (stop || level) result.bossWin = false;
     // 상황 말하기·조동사는 단어장 기록과 따로
-    if (GAMES[gameId].apart) { result.apart = true; recordApart(app.state, gameId, result.answers); }
+    if (GAMES[gameId].apart) { result.apart = true; recordApart(app.state, gameId, result.answers, today); }
     if (result.gbossWin) recordGrammarBoss(app.state, gameId);
     result.feverHits = ctx.sfx.feverHits();
     const keys = result.apart ? [] : result.answers.map(a => a.key), before = cardsIn(app.state, keys);

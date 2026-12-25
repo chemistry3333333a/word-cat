@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENES } from '../js/core/scene-data.js';
-import { TURNS, expand, turnsOf, sceneList, nextScene, recordScene } from '../js/core/scenes.js';
+import { TURNS, expand, turnsOf, sceneList, nextScene, recordScene, dueLines } from '../js/core/scenes.js';
 import { bestPhrase } from '../js/core/speech.js';
 import { createState, migrate } from '../js/core/store.js';
 import { seededRng } from '../js/core/choices.js';
 import { wrongNotes } from '../js/core/notes.js';
+import { addDays } from '../js/core/date.js';
 
 const T = '2026-12-25';
 const turn = key => TURNS.find(t => t.key === `scene:${key}`);
@@ -55,4 +56,52 @@ test('scenes: easy unseen ones first, then the missed one, and records survive a
   assert.equal(nextScene(s, rng), 'bus'); assert.equal(sceneList(s).find(x => x.id === 'bus').done, 4);
   assert.deepEqual(wrongNotes(s).find(g => g.id === 'scene').items.map(x => x.key), ['scene:bus2']);
   assert.deepEqual(migrate(JSON.parse(JSON.stringify(s))).stats.scenes, s.stats.scenes);
+});
+
+const K = 'scene:food4', at = n => addDays(T, n);
+const say = (s, correct, day, extra = {}, key = K) => { recordScene(s, [{ key, correct, ...extra }], day); return s.stats.scenes[key]; };
+const due = (s, day, n) => dueLines(s, day, n).map(x => x.key);
+test('a missed line comes back after 1, 3 and 7 days, then leaves', () => {
+  const s = createState(T);
+  assert.deepEqual(say(s, false, T), { right: 0, wrong: 1, missed: true, box: 0, due: at(1) });
+  assert.deepEqual(due(s, T), []); assert.deepEqual(due(s, at(1)), [K]);
+  say(s, true, T); // 정한 날 전에 맞힘: 노트에서는 빠지지만 날짜는 그대로
+  assert.deepEqual(s.stats.scenes[K], { right: 1, wrong: 1, missed: false, box: 0, due: at(1) });
+  say(s, true, at(2)); assert.deepEqual([s.stats.scenes[K].box, s.stats.scenes[K].due], [1, at(5)]);
+  assert.deepEqual(migrate(JSON.parse(JSON.stringify(s))).stats.scenes, s.stats.scenes);
+  say(s, true, at(5)); assert.deepEqual([s.stats.scenes[K].box, s.stats.scenes[K].due], [2, at(12)]);
+  assert.deepEqual(due(s, at(11)), []);
+  assert.deepEqual(say(s, true, at(12)), { right: 4, wrong: 1, missed: false });
+  assert.deepEqual(due(s, at(99)), []);
+});
+test('a wrong answer restarts, half credit keeps the box and asks again tomorrow', () => {
+  const s = createState(T);
+  say(s, false, T); say(s, true, at(1)); // 상자 1, at(4)
+  say(s, true, at(2), { hint: true }); assert.equal(s.stats.scenes[K].due, at(4)); // 정한 날 전
+  say(s, true, at(4), { hint: true }); assert.deepEqual([s.stats.scenes[K].box, s.stats.scenes[K].due], [1, at(5)]);
+  say(s, false, at(5)); assert.deepEqual([s.stats.scenes[K].box, s.stats.scenes[K].due], [0, at(6)]);
+});
+test('lines never missed get no schedule, and no day means no schedule', () => {
+  const s = createState(T);
+  assert.deepEqual(say(s, true, T), { right: 1, wrong: 0, missed: false });
+  assert.deepEqual(say(s, true, T, { hint: true }), { right: 2, wrong: 0, missed: false });
+  assert.deepEqual(say(s, false), { right: 2, wrong: 1, missed: true });
+});
+test('older saves: a missed line without a day is due now', () => {
+  const old = () => { const s = createState(T); s.stats.scenes = { [K]: { right: 0, wrong: 1, missed: true }, 'scene:food1': { right: 3, wrong: 1, missed: false } }; return s; };
+  let s = old(); assert.deepEqual(due(s, T), [K]);
+  assert.deepEqual(say(s, true, T), { right: 1, wrong: 1, missed: false, box: 1, due: at(3) });
+  s = old(); assert.deepEqual(say(s, true, T, { hint: true }), { right: 1, wrong: 1, missed: false, box: 0, due: at(1) });
+  assert.deepEqual(dueLines(createState(T), T), []);
+});
+test('due lines: longest overdue first, stable, at most n, each fit to stand alone', () => {
+  const s = createState(T);
+  for (const [key, day] of [['scene:food4', 2], ['scene:bus2', 0], ['scene:friend1', 0], ['scene:hair0', 1]]) say(s, false, at(day), {}, key);
+  const tie = TURNS.map(t => t.key).filter(k => ['scene:bus2', 'scene:friend1'].includes(k));
+  assert.deepEqual(due(s, at(3)), [...tie, 'scene:hair0']);
+  assert.deepEqual(due(s, at(3), 9), [...tie, 'scene:hair0', 'scene:food4']);
+  assert.deepEqual(due(s, at(1)), tie);
+  const last = dueLines(s, at(3), 9).at(-1);
+  assert.ok(last.say && last.ex && last.role && last.place === '🍔 음식점'); assert.equal(last.end, null);
+  assert.ok(turn('food4').end); // 원래 대화의 닫는 말은 그대로
 });

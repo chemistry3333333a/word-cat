@@ -77,9 +77,9 @@ export function resultScreen(el) {
         h('b', {}, w.en), h('span', { class: 'muted grow' }, w.ko.join(', '))))) : null,
     h('div', { class: 'spacer' }),
     h('div', { class: 'result-acts' },
-      retry ? h('button', { class: 'home-plain', onclick: leave(back) }, back === '#dex' ? '도감으로' : '지도로') : h('button', { class: 'home-plain', onclick: leave('#home') }, '홈으로'),
+      retry ? h('button', { class: 'home-plain', onclick: leave(back) }, back === '#dex' ? '도감으로' : back === '#notes' ? '노트로' : '지도로') : h('button', { class: 'home-plain', onclick: leave('#home') }, '홈으로'),
       retry ? h('button', { class: 'home-start', onclick: leave(r.retry || `#play/level?z=${passed.zone}&g=${gameId}`) }, '다시 도전')
-        : back ? h('button', { class: 'home-start', onclick: leave(back) }, back === '#dex' ? '도감으로' : '지도로')
+        : back ? h('button', { class: 'home-start', onclick: leave(back) }, back === '#dex' ? '도감으로' : back === '#notes' ? '노트로' : '지도로')
         : h('button', { class: 'home-start', onclick: leave(`#play/${app.lastPlay || gameId}`) }, '한 판 더'))));
 
   // 별이 하나씩 쿵쿵 박히고 → 잔치 → (있으면) 레벨 업·목표 달성

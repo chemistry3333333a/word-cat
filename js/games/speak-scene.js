@@ -9,6 +9,7 @@ const LEVEL = ['🤪 엉뚱한 상상', '쉬움', '보통', '도전'];
 export default {
   id: 'RP',
   mount(el, round, ctx, done) {
+    if (round.again) return play.mount(el, round, ctx, done); // 다시 말하기: 여러 상황에서 모은 대사를 바로
     let stop = null;
     const start = id => {
       round.words = turnsOf(id); // 결과 화면도 고른 상황의 대사로 보여 준다

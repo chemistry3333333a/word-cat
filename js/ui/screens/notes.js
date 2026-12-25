@@ -3,6 +3,7 @@ import { app } from '../../app.js';
 import { h } from '../dom.js';
 import { go } from '../router.js';
 import { wrongNotes, wrongNoteCount } from '../../core/notes.js';
+import { dueLines } from '../../core/scenes.js';
 import { hasEnglishVoice, speak, stopSpeaking } from '../tts.js';
 import { readAloud, canRecord, stopReadAloud } from '../read-aloud.js';
 import { avatarOf } from '../cheers.js';
@@ -31,14 +32,17 @@ export function notesScreen(el) {
     x.meaning ? h('small', { class: 'nt-meaning' }, x.answer ? `${x.answer} = ${x.meaning}` : x.meaning) : null,
     readAloud(x.ex)?.el || null);
 
+  // 회화 역할극은 오늘 다시 말할 대사가 있으면 그것부터
+  const again = dueLines(state, app.today(), 1).length > 0;
+  const act = g => (g.notes ? ['notes=1&', '틀린 문장 다시 풀기'] : g.id === 'scene' && again ? ['again=1&', '놓친 대사 다시 말하기'] : ['', `${g.label} 다시 하기`]);
+
   const section = g => h('section', { class: 'home-panel gl-panel g-quiz gm-panel' },
     h('div', { class: 'gl-head' },
       h('span', { class: 'gm-medal home-medal', html: gameIconSvg(g.game) }),
       h('h3', { class: 'grow' }, g.label), h('small', { class: 'gm-count' }, `${g.items.length}문장`)),
     h('div', { class: 'nt-list' }, g.items.map(row)),
     h('div', { class: 'gm-acts' },
-      h('button', { class: 'btn btn-primary', onclick: () => go(g.notes ? `#play/${g.game}?notes=1&from=notes` : `#play/${g.game}?from=notes`) },
-        g.notes ? '틀린 문장 다시 풀기' : `${g.label} 다시 하기`)));
+      h('button', { class: 'btn btn-primary', onclick: () => go(`#play/${g.game}?${act(g)[0]}from=notes`) }, act(g)[1])));
 
   el.append(scenePage(scene, 2600,
     h('div', { class: 'home-bar gl-bar' },
