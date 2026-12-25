@@ -10,6 +10,7 @@ import { iconSvg, gameIconSvg } from '../map-art.js';
 import { themeOf } from '../../core/game-map.js';
 import { levelFromXp } from '../../core/rewards.js';
 import { GAMES } from '../../core/games.js';
+import { MISSION_STARS } from '../../core/missions.js';
 import { backupPromptDue } from '../../core/stats.js';
 import { saveBackupFile } from '../backup-file.js';
 
@@ -30,6 +31,7 @@ export function resultScreen(el) {
   const overlays = [];
   if (outcome.levelUp) overlays.push([medalArt({ text: lv.level }), `레벨 업! Lv.${lv.level}`, '새 꾸미기 아이템을 확인해 봐!', 'levelup']);
   if (outcome.goal?.justMet) overlays.push([medalArt({ icon: 'star' }), '오늘 목표 달성!', outcome.goal.chest ? `${app.state.stats.streak}일 연속! 보물상자${outcome.goal.shield ? '와 보호권 🛡️' : ''}를 받았어` : `연속 ${app.state.stats.streak}일째! 내일도 만나자`, 'win']);
+  if (r.missions?.chest) overlays.push([h('div', { class: 'party-art party-emoji' }, '🎁'), '오늘의 미션 3개 성공!', '보물상자를 받았어. 홈에서 열어 봐!', 'win']);
   if (zoneClear) overlays.push([medalArt({ icon: 'trophy' }), '구역 완료!', '이 구역을 정복했어. 정말 멋져!', 'win']);
   if (passed?.king) {
     const { item, stars } = passed.king;
@@ -52,7 +54,7 @@ export function resultScreen(el) {
   const won = [1, 2, 3].map(i => h('span', { html: `${iconSvg('star').replace('<svg', '<svg class="slot-star"').replace(' fill="#fff"', '')}${i <= outcome.stars ? iconSvg('star').replace('<svg', '<svg class="won"').replace(' fill="#fff"', '') : ''}` }));
   const retry = passed && !passed.cleared && !passed.replay;
   const cards = r.cards?.words || [];
-  const news = [cards.length && `📖 새 카드 ${cards.length}장! ${cards.slice(0, 3).map(w => w.en).join(', ')}${cards.length > 3 ? ' …' : ''}`, r.cards?.packs.length && '도감 한 묶음을 다 모았어! 금색으로 바꿔 봐', result.newBest && '신기록!', result.bossWin && '보스 처치! 보물상자를 받았어!', mapBossWin && '보스를 물리쳤어!', outcome.feverXp > 0 && `🔥 피버 보너스 +${outcome.feverXp} XP`, outcome.boostXp > 0 && `🎟️ XP 2배 티켓 +${outcome.boostXp} XP${outcome.boostLeft ? ` (${outcome.boostLeft}판 남음)` : ''}`, passed?.first && !passed.boss && '통과! 다음 게임이 열렸어'].concat(retry ? (passed.boss ? '아깝다! 보스를 다시 만나러 가 볼까?' : `별 ${passed.need}개를 받으면 통과야. 다시 해 볼까?`) : []).filter(Boolean);
+  const news = [...(r.missions?.finished || []).map(m => `📋 ${m.text} 성공! ⭐+${MISSION_STARS}`), cards.length && `📖 새 카드 ${cards.length}장! ${cards.slice(0, 3).map(w => w.en).join(', ')}${cards.length > 3 ? ' …' : ''}`, r.cards?.packs.length && '도감 한 묶음을 다 모았어! 금색으로 바꿔 봐', result.newBest && '신기록!', result.bossWin && '보스 처치! 보물상자를 받았어!', mapBossWin && '보스를 물리쳤어!', outcome.feverXp > 0 && `🔥 피버 보너스 +${outcome.feverXp} XP`, outcome.boostXp > 0 && `🎟️ XP 2배 티켓 +${outcome.boostXp} XP${outcome.boostLeft ? ` (${outcome.boostLeft}판 남음)` : ''}`, passed?.first && !passed.boss && '통과! 다음 게임이 열렸어'].concat(retry ? (passed.boss ? '아깝다! 보스를 다시 만나러 가 볼까?' : `별 ${passed.need}개를 받으면 통과야. 다시 해 볼까?`) : []).filter(Boolean);
   const xpEl = h('span', {}, '+0 XP');
   const finishNow = () => {
     won.forEach(s => s.querySelector('.won')?.classList.add('in'));

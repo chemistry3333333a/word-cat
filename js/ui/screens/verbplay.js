@@ -5,6 +5,7 @@ import { go } from '../router.js';
 import { VERB_GAMES, buildVerbMap, findVerbLevel, buildVerbRound, finishVerbLevel, recordVerbs, verbNeed, trio } from '../../core/verb-map.js';
 import { VERBS } from '../../core/verb-data.js';
 import { applyRound } from '../../core/rewards.js';
+import { advanceMissions } from '../../core/missions.js';
 import { speak, stopSpeaking, hasEnglishVoice } from '../tts.js';
 import { sfx } from '../sfx.js';
 import { clear as clearFx } from '../fx.js';
@@ -42,14 +43,16 @@ export function verbPlayScreen(el, params, query = {}) {
     const win = !!result.bossWin;
     result.bossWin = false; // 주말 보스 보상과 섞이지 않게
     result.apart = true;    // 단어장 기록과 따로
-    const outcome = applyRound(state, result, app.today(), app.basicIndex);
+    const today = app.today();
+    const outcome = applyRound(state, result, today, app.basicIndex);
+    const missions = advanceMissions(state, app.basicIndex, today, { ...result, gameId: level.game }, outcome.stars, { hasVoice: hasEnglishVoice() });
     if (level.game !== 'VC') recordVerbs(state, result.answers);
     const passed = { ...finishVerbLevel(state, level.zone, level.key, { stars: outcome.stars, win }), zoneUp: false, zone: level.zone, boss: level.boss, need: verbNeed(level.key), replay: level.status === 'done' };
     app.save();
     const words = VERBS.map(v => ({ key: v.key, en: trio(v), ko: [v.ko] }))
       .concat(round.pair.verbs.filter(p => !VERBS.some(v => v.en === p.en)).map(p => ({ key: p.en, en: p.en, ko: [p.feel] })));
     app.lastResult = {
-      result, outcome, gameId: level.game, game, words, scene, back: BACK, retry: `#verb/play?z=${level.zone}&k=${level.key}`,
+      result, outcome, missions, gameId: level.game, game, words, scene, back: BACK, retry: `#verb/play?z=${level.zone}&k=${level.key}`,
       passed, zoneClear: passed.first && level.boss, mapBossWin: level.boss && win,
     };
     go('#result', { replace: true });

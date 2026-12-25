@@ -65,6 +65,16 @@
 .home-screen button:focus-visible { outline: 3px solid #24302b; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .home-cat svg { animation: none; } }
 
+/* 오늘의 미션 */
+.home-missions { display: flex; flex-direction: column; gap: 6px; }
+.home-missions b { font-size: 16px; }
+.home-missions.met b { color: var(--accent); }
+.home-missions small { font-size: 13px; color: #55625c; }
+.home-screen .home-mission { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 12px; border-radius: 14px; background: #f1f5f3; text-align: left; font-size: 15px; font-weight: 700; word-break: keep-all; }
+.home-mission-ic { flex: none; width: 24px; text-align: center; }
+.home-mission .n { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+.home-screen .home-mission.done { background: #e3f3ea; color: #1f6b48; }
+
 /* 게임 목록 */
 .gl-bar { padding: 6px 16px 6px 6px; gap: 6px; }
 .gl-title h2 { font-size: 18px; letter-spacing: -.02em; }

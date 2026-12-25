@@ -26,6 +26,8 @@ import { daysBetween } from '../../core/date.js';
 import { grammarSummary } from './grammar.js';
 import { buildDex, PACK_SIZE } from '../../core/dex.js';
 import { packLabel } from './dex.js';
+import { todayMissions, MISSION_STARS } from '../../core/missions.js';
+import { hasEnglishVoice } from '../tts.js';
 
 export function availableStars(state) {
   return state.stats.stars - state.stats.starsSpent;
@@ -108,6 +110,18 @@ function dexCard(state) {
       h('small', {}, dex.ready.length ? `다 모은 묶음 ${dex.ready.length}개! 금색으로 바꿔 봐 ✨` : dex.next ? `‘${packLabel(dex.next).title}’ ${PACK_SIZE - dex.next.got}장만 더 모으면 완성!` : '세 번 맞힌 단어가 카드가 돼')));
 }
 
+// 오늘의 미션 3개: 누르면 그 미션을 할 수 있는 곳으로 간다
+function missionCard({ list, left, chest }) {
+  if (chest) return h('div', { class: 'home-panel home-missions met' }, h('b', {}, '📋 오늘의 미션 끝!'), h('small', {}, '내일 새로운 미션 3개가 기다려'));
+  return h('div', { class: 'home-panel home-missions' },
+    h('span', { class: 'home-map-row' }, h('b', {}, '📋 오늘의 미션'), h('small', {}, `${list.length - left} / ${list.length}`)),
+    list.map(m => h('button', { class: `home-mission${m.done ? ' done' : ''}`, disabled: m.done, onclick: () => go(m.go) },
+      h('span', { class: 'home-mission-ic', 'aria-hidden': 'true' }, m.done ? '✔' : m.icon),
+      h('span', { class: 'grow' }, m.text),
+      h('span', { class: 'n' }, m.done ? '완료' : m.target > 1 ? `${m.n} / ${m.target}` : `⭐ ${MISSION_STARS}`))),
+    h('small', {}, `하나마다 별 ${MISSION_STARS}개, 다 하면 보물상자 🎁`));
+}
+
 function grammarMapCard(state) {
   const sum = grammarSummary(state);
   return h('button', { class: 'home-panel home-map g-quiz', onclick: () => go('#grammar') },
@@ -123,6 +137,9 @@ export function homeScreen(el) {
   const today = app.today();
   if (useShields(state, today)) app.save();
   const prog = dayProgress(state, today, app.basicIndex);
+  const hadMissions = !!state.days[today]?.missions;
+  const missions = todayMissions(state, app.basicIndex, today, { hasVoice: hasEnglishVoice() });
+  if (!hadMissions) app.save();
   const ev = activeEvents(state, today);
   const lv = levelFromXp(state.stats.xp);
   const { map, zone, scene } = currentScene();
@@ -177,6 +194,7 @@ export function homeScreen(el) {
       prog.eased ? h('small', { class: 'home-goal-tip' }, prog.parts[0].target ? '복습할 단어가 많아서 새 단어를 줄였어' : '복습할 단어가 많아서 새 단어는 잠깐 쉬어') : null),
     h('button', { class: 'home-start', onclick: () => go('#play/quick') }, '바로 시작'),
     notes,
+    missionCard(missions),
     dueCard(state, today),
     notesCard(state),
     dexCard(state),
